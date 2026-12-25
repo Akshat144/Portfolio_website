@@ -6,25 +6,28 @@ export default function Hero() {
   const sectionRef = useRef(null);
   const portraitRef = useRef(null);
   const wordmarkRef = useRef(null);
+  const leftImgRef = useRef(null);
+  const centerImgRef = useRef(null);
+  const rightImgRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(wordmarkRef.current, {
         y: 80,
         opacity: 0,
-        duration: 1.1,
+        duration: 1.05,
         ease: 'power4.out'
       });
       gsap.from(portraitRef.current, {
-        y: 60,
+        y: 50,
         opacity: 0,
-        duration: 1.25,
-        delay: 0.12,
+        duration: 1.15,
+        delay: 0.1,
         ease: 'power3.out'
       });
     }, sectionRef);
 
-    // Smooth pointer-follow head/torso tilt + hover lens
+    // Smooth real multi-angle head-turn tracking mouse X position
     let targetX = 0;
     let targetY = 0;
     let curX = 0;
@@ -34,8 +37,8 @@ export default function Hero() {
     const onMove = (e) => {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
-      targetX = ((e.clientX - rect.width / 2) / rect.width) * 2;
-      targetY = ((e.clientY - rect.height / 2) / rect.height) * 2;
+      targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.width / 2) / (rect.width * 0.42))));
+      targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.height / 2) / (rect.height * 0.5))));
 
       if (portraitRef.current) {
         const pRect = portraitRef.current.getBoundingClientRect();
@@ -53,13 +56,27 @@ export default function Hero() {
     };
 
     const animate = () => {
-      curX += (targetX - curX) * 0.08;
+      curX += (targetX - curX) * 0.11;
       curY += (targetY - curY) * 0.08;
+
+      // Crossfade genuinely turned head poses based on pointer X:
+      // curX = -1 -> full left-turned head & eyes
+      // curX =  0 -> front center head & eyes
+      // curX = +1 -> full right-turned head & eyes
+      const leftOp = Math.max(0, Math.min(1, -curX * 1.18));
+      const rightOp = Math.max(0, Math.min(1, curX * 1.18));
+      const centerOp = Math.max(0, 1 - Math.max(leftOp, rightOp) * 0.92);
+
+      if (leftImgRef.current) leftImgRef.current.style.opacity = leftOp.toFixed(3);
+      if (centerImgRef.current) centerImgRef.current.style.opacity = centerOp.toFixed(3);
+      if (rightImgRef.current) rightImgRef.current.style.opacity = rightOp.toFixed(3);
+
+      // Subtle anchored head micro-tilt (no sliding whole photo around!)
       if (portraitRef.current) {
-        portraitRef.current.style.transform = `rotateY(${curX * 11}deg) rotateX(${-curY * 7}deg) translate3d(${curX * 18}px, ${curY * 10}px, 0)`;
+        portraitRef.current.style.transform = `rotateX(${(-curY * 2.5).toFixed(2)}deg) rotateY(${(curX * 4).toFixed(2)}deg)`;
       }
       if (wordmarkRef.current) {
-        wordmarkRef.current.style.transform = `scaleY(1.16) translate3d(${-curX * 14}px, ${-curY * 6}px, 0)`;
+        wordmarkRef.current.style.transform = `scaleY(1.16) translate3d(${(-curX * 10).toFixed(1)}px, ${(-curY * 4).toFixed(1)}px, 0)`;
       }
       rafId = requestAnimationFrame(animate);
     };
@@ -76,14 +93,6 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section">
-      {/* Subtle red topographic contour lines */}
-      <svg className="topo-svg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path d="M-80 220 C240 120, 440 360, 760 210 C1080 60, 1260 280, 1520 180" stroke="#d9142b" strokeWidth="1" />
-        <path d="M-80 310 C220 210, 460 440, 780 290 C1100 140, 1260 360, 1520 260" stroke="#d9142b" strokeWidth="0.7" />
-        <path d="M-80 640 C260 510, 490 770, 820 620 C1120 480, 1280 710, 1520 600" stroke="#38ff7a" strokeWidth="0.55" opacity="0.55" />
-        <path d="M-80 740 C280 610, 520 840, 860 700 C1140 580, 1280 790, 1520 690" stroke="#d9142b" strokeWidth="0.7" />
-      </svg>
-
       {/* Tall squished AKSHAT wordmark behind portrait */}
       <div className="hero-wordmark-wrap">
         <h1 ref={wordmarkRef} className="squish-word hero-wordmark">
@@ -91,13 +100,30 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Masked Akshat Portrait tracking pointer */}
+      {/* Multi-angle Masked Portrait that genuinely turns to face the pointer */}
       <div className="hero-portrait-stage">
         <div ref={portraitRef} className="hero-portrait-inner">
           <img
+            ref={centerImgRef}
             src="./assets/hero-masked.jpg"
-            alt="Akshat Agrawal in masked cyber-ronin suit"
-            className="hero-portrait-img"
+            alt="Akshat Agrawal facing center"
+            className="hero-portrait-img hero-angle"
+          />
+          <img
+            ref={leftImgRef}
+            src="./assets/hero-left.jpg"
+            alt=""
+            aria-hidden="true"
+            className="hero-portrait-img hero-angle"
+            style={{ opacity: 0 }}
+          />
+          <img
+            ref={rightImgRef}
+            src="./assets/hero-right.jpg"
+            alt=""
+            aria-hidden="true"
+            className="hero-portrait-img hero-angle"
+            style={{ opacity: 0 }}
           />
           <div className="hero-lens-overlay" />
           <div className="hero-lens-ring" />
@@ -108,7 +134,7 @@ export default function Hero() {
         <span className="mono-label">01 // AI ENGINEER &amp; BUILDER</span>
         <p>
           Production RAG pipelines, multi-agent systems, and high-craft interfaces.
-          No slide-deck fluff.
+          Move your pointer to track.
         </p>
       </div>
 

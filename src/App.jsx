@@ -34,24 +34,16 @@ export default function App() {
 
   return (
     <div className="app-root">
-      {/* Continuous Shattering Asteroid Background */}
+      {/* Continuous 3-Stage Exploding Asteroid Background */}
       <AsteroidBackdrop />
 
-      {/* Vignette & Deep Shadows */}
+      {/* Deep atmospheric vignette */}
       <div className="vignette-layer" aria-hidden="true" />
-
-      {/* Persistent Architectural 10% Green + Red Corner Frame */}
-      <div className="frame-borders" aria-hidden="true">
-        <span className="frame-corner tl" />
-        <span className="frame-corner tr" />
-        <span className="frame-corner bl" />
-        <span className="frame-corner br" />
-      </div>
 
       {/* Liquid Crimson + Green Pointer Splash */}
       <CursorSplash />
 
-      {/* Minimal Bare Editorial Header (Zero Pills / Zero AI Slop) */}
+      {/* Minimal Bare Editorial Header (Zero Pills / Zero Outer Border) */}
       <header className="site-header">
         <a href="#hero" className="brand-link">
           {PROFILE.name}
