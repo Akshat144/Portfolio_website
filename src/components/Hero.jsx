@@ -4,7 +4,7 @@ import { PROFILE } from '../data/portfolioData';
 export default function Hero() {
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
-  const revealRef = useRef(null);
+  const revealWrapRef = useRef(null);
   const ringRef = useRef(null);
   const wordmarkRef = useRef(null);
 
@@ -33,21 +33,22 @@ export default function Hero() {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      // Pure linear left (0) -> center (0.5) -> right (1) with zero jumps or spinning!
+      // Smooth linear left (0) -> center (0.5) -> right (1)
       targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
 
-      if (revealRef.current && ringRef.current) {
+      if (revealWrapRef.current && ringRef.current) {
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
         const cx = rect.width * 0.5;
         const cy = rect.height * 0.56;
         const dist = Math.hypot(px - cx, py - cy);
-        const nearFace = dist < Math.min(rect.width * 0.24, 230);
+        const nearFace = dist < Math.min(rect.width * 0.25, 250);
 
-        revealRef.current.style.clipPath = nearFace
-          ? `circle(86px at ${px}px ${py}px)`
+        // Full-section wrapper coordinates match cursor pixel-for-pixel!
+        revealWrapRef.current.style.clipPath = nearFace
+          ? `circle(96px at ${px}px ${py}px)`
           : `circle(0px at ${px}px ${py}px)`;
-        revealRef.current.style.opacity = nearFace ? '1' : '0';
+        revealWrapRef.current.style.opacity = nearFace ? '1' : '0';
 
         ringRef.current.style.left = `${px}px`;
         ringRef.current.style.top = `${py}px`;
@@ -57,19 +58,17 @@ export default function Hero() {
 
     const onLeave = () => {
       targetRatio = 0.5;
-      if (revealRef.current) {
-        revealRef.current.style.opacity = '0';
-        revealRef.current.style.clipPath = 'circle(0px at 50% 50%)';
+      if (revealWrapRef.current) {
+        revealWrapRef.current.style.opacity = '0';
+        revealWrapRef.current.style.clipPath = 'circle(0px at 50% 50%)';
       }
       if (ringRef.current) ringRef.current.style.opacity = '0';
     };
 
     const tick = () => {
       const scrollNorm = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
-
-      // Smoothly return helmet to CENTER as user scrolls down into Story handoff
       const desired = targetRatio * (1 - scrollNorm) + 0.5 * scrollNorm;
-      curRatio += (desired - curRatio) * 0.08;
+      curRatio += (desired - curRatio) * 0.09;
 
       if (ready && video && video.duration > 0) {
         const targetTime = curRatio * Math.max(0, video.duration - 0.06);
@@ -78,20 +77,18 @@ export default function Hero() {
         }
       }
 
-      // Seamless handoff transform: helmet stays IN FRONT of AKSHAT, then grows & glides down into Story
       if (video) {
-        const scale = 1 + scrollNorm * 0.36;
-        const ty = scrollNorm * 140;
-        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.55) / 0.45));
+        const scale = 1 + scrollNorm * 0.26;
+        const ty = scrollNorm * 90;
+        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.6) / 0.4));
         video.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         video.style.opacity = opacity.toFixed(3);
       }
 
-      // AKSHAT wordmark stays BEHIND helmet and fades upward slightly on scroll
       if (wordmarkRef.current) {
-        const tx = (0.5 - curRatio) * 20;
-        const wy = -scrollNorm * 70;
-        const wOp = Math.max(0, 1 - scrollNorm * 1.2);
+        const tx = (0.5 - curRatio) * 18;
+        const wy = -scrollNorm * 65;
+        const wOp = Math.max(0, 1 - scrollNorm * 1.15);
         wordmarkRef.current.style.transform = `scaleY(1.12) translate3d(${tx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
         wordmarkRef.current.style.opacity = wOp.toFixed(3);
       }
@@ -114,35 +111,39 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section-v4">
-      {/* Layer 1: AKSHAT wordmark BEHIND the transparent hero helmet (z-index: 2) */}
+      {/* AKSHAT sits BEHIND the solid masked robot */}
       <div className="hero-wordmark-wrap-v4">
         <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v4">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* Layer 2: TRUE transparent-alpha VP9 WebM helmet IN FRONT of AKSHAT (z-index: 5) */}
+      {/* Soft dark radial halo strictly behind the robot so solid black armor pops cleanly */}
+      <div className="hero-robot-halo" aria-hidden="true" />
+
+      {/* Solid HD matte-black carbon robot head video (zero colorkey holes, zero watermark!) */}
       <video
         ref={videoRef}
-        src="./assets/hero-head.webm"
+        src="./assets/hero-head.mp4"
         muted
         playsInline
         preload="auto"
-        className="hero-head-video-v4"
+        className="hero-head-video-v5"
       />
 
-      {/* Layer 3: Real Akshat face revealed ONLY inside circular hover lens over mask (z-index: 6) */}
-      <img
-        ref={revealRef}
-        src="./assets/hero-unmasked.jpg"
-        alt="Akshat Agrawal revealed under mask"
-        className="hero-unmask-layer-v4"
-      />
+      {/* Full-section hover reveal wrapper — clip-path coordinates match mouse pixel-for-pixel! */}
+      <div ref={revealWrapRef} className="hero-unmask-wrap-v5">
+        <img
+          src="./assets/hero-unmasked.jpg"
+          alt="Akshat Agrawal revealed under mask"
+          className="hero-unmask-img-v5"
+        />
+      </div>
       <div ref={ringRef} className="hero-lens-ring-v4" />
 
       <div className="hero-meta-left">
         <span className="mono-label">01 // AI ENGINEER &amp; BUILDER</span>
-        <p>Move cursor left or right to turn smoothly. Hover over the mask to reveal the face.</p>
+        <p>Move left or right to turn the helmet. Hover over the mask to reveal the face beneath.</p>
       </div>
 
       <div className="hero-meta-right">

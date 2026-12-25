@@ -1589,3 +1589,194 @@ body {
     width: 94vw;
   }
 }
+
+/* =========================================
+   V5 HD PLANET, SOLID ROBOT + DARK HALO,
+   SMOOTH FADE TRANSITIONS & READABLE COPY
+   ========================================= */
+.asteroid-video-hd {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100vw;
+  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%) scale(1);
+  object-fit: cover;
+  opacity: 0.82;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hero-robot-halo {
+  position: absolute;
+  bottom: -6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 82vw);
+  height: min(68vh, 560px);
+  background: radial-gradient(ellipse 55% 60% at 50% 56%, rgba(4, 4, 5, 0.94) 38%, rgba(4, 4, 5, 0.6) 66%, transparent 92%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.hero-head-video-v5 {
+  position: relative;
+  z-index: 5;
+  width: min(760px, 80vw);
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  background: #000;
+  -webkit-mask-image: radial-gradient(ellipse 58% 72% at 50% 48%, #000 44%, transparent 95%);
+  mask-image: radial-gradient(ellipse 58% 72% at 50% 48%, #000 44%, transparent 95%);
+  pointer-events: none;
+  margin-bottom: -6px;
+  will-change: transform, opacity;
+}
+
+/* Exact full-section wrapper so hover clip-path matches mouse coords pixel-for-pixel */
+.hero-unmask-wrap-v5 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  clip-path: circle(0px at 50% 50%);
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.hero-unmask-img-v5 {
+  height: min(66vh, 540px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+  margin-bottom: -4px;
+}
+
+/* Solid HD Story Robot inside soft feathered black backdrop */
+.story-video-rig-v5 {
+  position: relative;
+  width: min(620px, 52vw);
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 50% / 38%;
+  box-shadow: 0 0 90px 44px rgba(0, 0, 0, 0.92);
+  -webkit-mask-image: radial-gradient(ellipse 68% 78% at 50% 50%, #000 50%, transparent 98%);
+  mask-image: radial-gradient(ellipse 68% 78% at 50% 50%, #000 50%, transparent 98%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.story-hero-video-v5 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Continuous scroll-linked bidirectional fade layers */
+.story-copy-layer-v5 {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.story-copy-layer-v5.align-left {
+  justify-content: flex-start;
+}
+.story-copy-layer-v5.align-right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.story-beat-scrim {
+  max-width: 490px;
+  padding: 24px 28px;
+  background: radial-gradient(ellipse at center, rgba(6, 6, 7, 0.78) 0%, rgba(6, 6, 7, 0.42) 65%, transparent 100%);
+}
+
+.story-statement-v5 {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5.4vw, 5rem);
+  line-height: 0.91;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin: 14px 0 22px;
+  text-shadow:
+    -4px 4px 0px rgba(217, 20, 43, 0.8),
+    2px -2px 0px rgba(56, 255, 122, 0.36),
+    0 16px 40px rgba(0, 0, 0, 0.96);
+}
+
+.story-lead-v5 {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #e4ded4;
+  border-left: 2px solid var(--red);
+  padding-left: 18px;
+  margin-bottom: 30px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+}
+.story-copy-layer-v5.align-right .story-lead-v5 {
+  border-left: none;
+  border-right: 2px solid var(--red);
+  padding-left: 0;
+  padding-right: 18px;
+}
+
+.story-metrics-v5 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 390px;
+}
+.story-copy-layer-v5.align-right .story-metrics-v5 {
+  margin-left: auto;
+}
+.story-copy-layer-v5.align-right .beat-progress {
+  justify-content: flex-end;
+}
+
+.metric-val-v5 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  line-height: 1;
+  color: var(--bone);
+  text-shadow: -3px 3px 0px var(--red-deep), 2px -1px 0px rgba(56, 255, 122, 0.34);
+}
+
+@media (max-width: 900px) {
+  .story-video-rig-v5 {
+    width: 92vw;
+    opacity: 0.45;
+  }
+  .story-copy-layer-v5,
+  .story-copy-layer-v5.align-right {
+    padding: 0 20px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .story-copy-layer-v5.align-right .story-lead-v5 {
+    border-right: none;
+    border-left: 2px solid var(--red);
+    padding-right: 0;
+    padding-left: 18px;
+  }
+  .story-copy-layer-v5.align-right .beat-progress {
+    justify-content: flex-start;
+  }
+}
