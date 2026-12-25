@@ -49,7 +49,6 @@ const BEATS = [
 
 export default function StorySection() {
   const wrapperRef = useRef(null);
-  const rigRef = useRef(null);
   const videoRef = useRef(null);
   const [beatIndex, setBeatIndex] = useState(0);
 
@@ -77,7 +76,7 @@ export default function StorySection() {
         const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
         const p = Math.min(1, Math.max(0, -rect.top / scrollable));
 
-        // Map generous 620vh scroll progress 0 -> 1 directly to seamless 39.1s hero-story.mp4
+        // Scroll drives full 39.1s transparent alpha hero-story.webm forward/backward
         if (ready && video.duration > 0) {
           const target = p * Math.max(0, video.duration - 0.12);
           smoothTime += (target - smoothTime) * 0.13;
@@ -89,32 +88,36 @@ export default function StorySection() {
         const nextBeat = p < 0.25 ? 0 : p < 0.52 ? 1 : p < 0.78 ? 2 : 3;
         setBeatIndex((prev) => (prev === nextBeat ? prev : nextBeat));
 
-        // Keep video cleanly opposite the text column (never swallowing the copy!)
-        if (rigRef.current) {
-          let xVw = 23;
-          let scale = 0.96;
-          if (p < 0.25) {
-            const t = p / 0.25;
-            xVw = 23 - t * 2;
-            scale = 0.94 + t * 0.06;
-          } else if (p < 0.52) {
-            const t = (p - 0.25) / 0.27;
-            const ease = t * t * (3 - 2 * t);
-            xVw = 21 - ease * 44; // RIGHT -> LEFT
-            scale = 1.0 + Math.sin(t * Math.PI) * 0.06;
-          } else if (p < 0.78) {
-            const t = (p - 0.52) / 0.26;
-            const ease = t * t * (3 - 2 * t);
-            xVw = -23 + ease * 46; // LEFT -> RIGHT
-            scale = 1.0 + Math.sin(t * Math.PI) * 0.05;
-          } else {
-            const t = (p - 0.78) / 0.22;
-            const ease = t * t * (3 - 2 * t);
-            xVw = 23 - ease * 46; // RIGHT -> LEFT (opposite right-aligned finale copy)
-            scale = 1.0 + ease * 0.08;
-          }
-          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0) scale(${scale.toFixed(3)})`;
+        // Seamless transfer from hero CENTER (p = 0) -> grows bigger -> glides RIGHT -> LEFT -> RIGHT -> LEFT
+        let xVw = 0;
+        let scale = 0.88;
+        if (p < 0.08) {
+          // Entry handoff from Hero: starts centered, zooms up smoothly as full body reveals
+          const t = p / 0.08;
+          xVw = t * 23;
+          scale = 0.88 + t * 0.22;
+        } else if (p < 0.25) {
+          const t = (p - 0.08) / 0.17;
+          xVw = 23;
+          scale = 1.1 + t * 0.06;
+        } else if (p < 0.52) {
+          const t = (p - 0.25) / 0.27;
+          const ease = t * t * (3 - 2 * t);
+          xVw = 23 - ease * 46; // RIGHT -> LEFT
+          scale = 1.16 + Math.sin(t * Math.PI) * 0.08;
+        } else if (p < 0.78) {
+          const t = (p - 0.52) / 0.26;
+          const ease = t * t * (3 - 2 * t);
+          xVw = -23 + ease * 46; // LEFT -> RIGHT
+          scale = 1.16 + Math.sin(t * Math.PI) * 0.06;
+        } else {
+          const t = (p - 0.78) / 0.22;
+          const ease = t * t * (3 - 2 * t);
+          xVw = 23 - ease * 23; // RIGHT -> CENTER explosion
+          scale = 1.16 + ease * 0.18;
         }
+
+        video.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0) scale(${scale.toFixed(3)})`;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -131,21 +134,19 @@ export default function StorySection() {
   return (
     <section id="story" ref={wrapperRef} className="story-pin-wrapper-v3">
       <div className="story-sticky-stage">
-        {/* Seamless Moving Full-Body Video (opposite the text column, pure #000 bg = invisible!) */}
+        {/* Transparent VP9 alpha video floating cleanly with ZERO black box */}
         <div className="story-suit-layer">
-          <div ref={rigRef} className="story-video-rig-v3">
-            <video
-              ref={videoRef}
-              src="./assets/hero-story.mp4"
-              muted
-              playsInline
-              preload="auto"
-              className="story-hero-video-v3"
-            />
-          </div>
+          <video
+            ref={videoRef}
+            src="./assets/hero-story.webm"
+            muted
+            playsInline
+            preload="auto"
+            className="story-hero-video-v4"
+          />
         </div>
 
-        {/* Dedicated Side Copy Column */}
+        {/* Side Copy Column */}
         <div className={`story-copy-overlay-v3 align-${beat.align}`}>
           <div key={beatIndex} className="story-beat-inner-v3">
             <span className="mono-label">{beat.kicker}</span>

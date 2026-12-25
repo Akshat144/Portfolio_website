@@ -1493,3 +1493,99 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* =========================================
+   V4 TRUE ALPHA WEBM + PROPER LAYERING
+   ========================================= */
+.hero-section-v4 {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  padding: 64px 36px 0;
+}
+
+/* AKSHAT sits BEHIND the transparent helmet cutout */
+.hero-wordmark-wrap-v4 {
+  position: absolute;
+  top: clamp(78px, 14vh, 145px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-wordmark-v4 {
+  display: inline-block;
+  font-size: clamp(5rem, 17vw, 15.5rem);
+  color: var(--bone);
+  transform: scaleY(1.12);
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+/* TRUE alpha-channel WebM helmet sits IN FRONT of AKSHAT — ZERO black box! */
+.hero-head-video-v4 {
+  position: relative;
+  z-index: 5;
+  width: min(820px, 84vw);
+  height: auto;
+  max-height: 74vh;
+  object-fit: contain;
+  background: transparent;
+  pointer-events: none;
+  margin-bottom: -10px;
+  will-change: transform, opacity;
+}
+
+.hero-unmask-layer-v4 {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: min(68vh, 560px);
+  width: auto;
+  opacity: 0;
+  clip-path: circle(0px at 50% 50%);
+  transition: opacity 0.16s ease;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.hero-lens-ring-v4 {
+  position: absolute;
+  width: 172px;
+  height: 172px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(217, 20, 43, 0.92);
+  box-shadow:
+    0 0 0 3px rgba(56, 255, 122, 0.24),
+    0 0 32px rgba(217, 20, 43, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 7;
+  transition: opacity 0.16s ease;
+}
+
+/* TRUE alpha-channel WebM story hero — floats cleanly over exploding planet & beside text! */
+.story-hero-video-v4 {
+  width: min(680px, 60vw);
+  height: auto;
+  background: transparent;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (max-width: 900px) {
+  .hero-head-video-v4 {
+    width: 98vw;
+  }
+  .story-hero-video-v4 {
+    width: 94vw;
+  }
+}
