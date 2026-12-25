@@ -1,64 +1,62 @@
 import { useEffect, useRef } from 'react';
 
 export default function AsteroidBackdrop() {
-  const stage1Ref = useRef(null);
-  const stage2Ref = useRef(null);
-  const stage3Ref = useRef(null);
+  const videoRef = useRef(null);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
     let rafId;
+    let smoothTime = 0;
+    let ready = false;
 
-    const render = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-
-      // Smooth 3-stage explosion progression:
-      // 0.00 -> 0.42: Intact cracked asteroid zooms & fractures open into crimson molten fissures
-      // 0.28 -> 0.78: Mid-explosion cracks widen and blast outward
-      // 0.52 -> 1.00: Full shattered rock cloud expands wide and fades gently into the contact finale
-      const o1 = p < 0.28 ? 0.85 : Math.max(0, 0.85 * (1 - (p - 0.28) / 0.26));
-      const o2 =
-        p < 0.14
-          ? 0
-          : p < 0.42
-            ? Math.min(0.92, ((p - 0.14) / 0.28) * 0.92)
-            : Math.max(0, 0.92 * (1 - (p - 0.42) / 0.3));
-      const o3 =
-        p < 0.38
-          ? 0
-          : p < 0.7
-            ? Math.min(0.88, ((p - 0.38) / 0.32) * 0.88)
-            : Math.max(0.28, 0.88 - ((p - 0.7) / 0.3) * 0.6);
-
-      const scale = 1 + p * 0.95;
-      const rot = p * 22;
-      const yShift = -p * 60;
-
-      if (stage1Ref.current) {
-        stage1Ref.current.style.opacity = o1.toFixed(3);
-        stage1Ref.current.style.transform = `translate(-50%, calc(-50% + ${yShift}px)) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
-      }
-      if (stage2Ref.current) {
-        stage2Ref.current.style.opacity = o2.toFixed(3);
-        stage2Ref.current.style.transform = `translate(-50%, calc(-50% + ${yShift}px)) scale(${(scale * 1.03).toFixed(3)}) rotate(${(rot * 1.15).toFixed(2)}deg)`;
-      }
-      if (stage3Ref.current) {
-        stage3Ref.current.style.opacity = o3.toFixed(3);
-        stage3Ref.current.style.transform = `translate(-50%, calc(-50% + ${yShift}px)) scale(${(scale * 1.08).toFixed(3)}) rotate(${(rot * 1.3).toFixed(2)}deg)`;
-      }
-
-      rafId = requestAnimationFrame(render);
+    const onLoaded = () => {
+      ready = true;
+      video.pause();
+      video.currentTime = 0;
     };
 
-    rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    if (video.readyState >= 1) onLoaded();
+    else video.addEventListener('loadedmetadata', onLoaded);
+
+    const tick = () => {
+      if (ready && video.duration > 0) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        const target = progress * Math.max(0, video.duration - 0.08);
+
+        smoothTime += (target - smoothTime) * 0.14;
+        if (Math.abs(video.currentTime - smoothTime) > 0.02 && !video.seeking) {
+          video.currentTime = smoothTime;
+        }
+
+        // Subtle scale + atmospheric fade across page depth
+        const scale = 1.04 + progress * 0.18;
+        const opacity = progress < 0.85 ? 0.72 : Math.max(0.28, 0.72 - ((progress - 0.85) / 0.15) * 0.44);
+        video.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        video.style.opacity = opacity.toFixed(3);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      video.removeEventListener('loadedmetadata', onLoaded);
+    };
   }, []);
 
   return (
     <div className="asteroid-stage" aria-hidden="true">
-      <img ref={stage1Ref} src="./assets/asteroid.jpg" alt="" className="asteroid-img" />
-      <img ref={stage2Ref} src="./assets/asteroid-crack.jpg" alt="" className="asteroid-img" />
-      <img ref={stage3Ref} src="./assets/asteroid-explode.jpg" alt="" className="asteroid-img" />
+      <video
+        ref={videoRef}
+        src="./assets/bg-planet.mp4"
+        muted
+        playsInline
+        preload="auto"
+        className="asteroid-video"
+      />
     </div>
   );
 }

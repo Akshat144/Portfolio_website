@@ -4,11 +4,11 @@ import { PROFILE } from '../data/portfolioData';
 
 export default function Hero() {
   const sectionRef = useRef(null);
-  const portraitRef = useRef(null);
+  const stageRef = useRef(null);
+  const videoRef = useRef(null);
+  const revealRef = useRef(null);
+  const ringRef = useRef(null);
   const wordmarkRef = useRef(null);
-  const leftImgRef = useRef(null);
-  const centerImgRef = useRef(null);
-  const rightImgRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -18,7 +18,7 @@ export default function Hero() {
         duration: 1.05,
         ease: 'power4.out'
       });
-      gsap.from(portraitRef.current, {
+      gsap.from(stageRef.current, {
         y: 50,
         opacity: 0,
         duration: 1.15,
@@ -27,114 +27,132 @@ export default function Hero() {
       });
     }, sectionRef);
 
-    // Smooth real multi-angle head-turn tracking mouse X position
-    let targetX = 0;
-    let targetY = 0;
-    let curX = 0;
-    let curY = 0;
+    const video = videoRef.current;
+    let ready = false;
+    let targetRatio = 0.08;
+    let curRatio = 0.08;
     let rafId;
+
+    const onLoaded = () => {
+      ready = true;
+      if (video) {
+        video.pause();
+        video.currentTime = 0;
+      }
+    };
+
+    if (video) {
+      if (video.readyState >= 1) onLoaded();
+      else video.addEventListener('loadedmetadata', onLoaded);
+    }
 
     const onMove = (e) => {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
-      targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.width / 2) / (rect.width * 0.42))));
-      targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.height / 2) / (rect.height * 0.5))));
 
-      if (portraitRef.current) {
-        const pRect = portraitRef.current.getBoundingClientRect();
-        const mx = ((e.clientX - pRect.left) / pRect.width) * 100;
-        const my = ((e.clientY - pRect.top) / pRect.height) * 100;
-        portraitRef.current.style.setProperty('--mx', `${mx}%`);
-        portraitRef.current.style.setProperty('--my', `${my}%`);
+      // Map horizontal pointer across hero -> scrub head-turn video seamlessly
+      targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
+
+      if (stageRef.current && revealRef.current && ringRef.current) {
+        const sRect = stageRef.current.getBoundingClientRect();
+        const px = e.clientX - sRect.left;
+        const py = e.clientY - sRect.top;
         const inside =
-          e.clientX >= pRect.left &&
-          e.clientX <= pRect.right &&
-          e.clientY >= pRect.top &&
-          e.clientY <= pRect.bottom;
-        portraitRef.current.style.setProperty('--lens-opacity', inside ? '1' : '0');
+          e.clientX >= sRect.left &&
+          e.clientX <= sRect.right &&
+          e.clientY >= sRect.top &&
+          e.clientY <= sRect.bottom;
+
+        revealRef.current.style.clipPath = inside
+          ? `circle(105px at ${px}px ${py}px)`
+          : `circle(0px at ${px}px ${py}px)`;
+        revealRef.current.style.opacity = inside ? '1' : '0';
+
+        ringRef.current.style.left = `${px}px`;
+        ringRef.current.style.top = `${py}px`;
+        ringRef.current.style.opacity = inside ? '1' : '0';
       }
     };
 
-    const animate = () => {
-      curX += (targetX - curX) * 0.11;
-      curY += (targetY - curY) * 0.08;
-
-      // Crossfade genuinely turned head poses based on pointer X:
-      // curX = -1 -> full left-turned head & eyes
-      // curX =  0 -> front center head & eyes
-      // curX = +1 -> full right-turned head & eyes
-      const leftOp = Math.max(0, Math.min(1, -curX * 1.18));
-      const rightOp = Math.max(0, Math.min(1, curX * 1.18));
-      const centerOp = Math.max(0, 1 - Math.max(leftOp, rightOp) * 0.92);
-
-      if (leftImgRef.current) leftImgRef.current.style.opacity = leftOp.toFixed(3);
-      if (centerImgRef.current) centerImgRef.current.style.opacity = centerOp.toFixed(3);
-      if (rightImgRef.current) rightImgRef.current.style.opacity = rightOp.toFixed(3);
-
-      // Subtle anchored head micro-tilt (no sliding whole photo around!)
-      if (portraitRef.current) {
-        portraitRef.current.style.transform = `rotateX(${(-curY * 2.5).toFixed(2)}deg) rotateY(${(curX * 4).toFixed(2)}deg)`;
+    const onLeave = () => {
+      if (revealRef.current) {
+        revealRef.current.style.opacity = '0';
+        revealRef.current.style.clipPath = 'circle(0px at 50% 42%)';
       }
+      if (ringRef.current) {
+        ringRef.current.style.opacity = '0';
+      }
+    };
+
+    const tick = () => {
+      // Smoothly return head toward front/center as user begins scrolling out of hero
+      const scrollNorm = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.5));
+      const desired = targetRatio * (1 - scrollNorm) + 0.06 * scrollNorm;
+      curRatio += (desired - curRatio) * 0.1;
+
+      if (ready && video && video.duration > 0) {
+        const targetTime = curRatio * Math.max(0, video.duration - 0.1);
+        if (Math.abs(video.currentTime - targetTime) > 0.03 && !video.seeking) {
+          video.currentTime = targetTime;
+        }
+      }
+
       if (wordmarkRef.current) {
-        wordmarkRef.current.style.transform = `scaleY(1.16) translate3d(${(-curX * 10).toFixed(1)}px, ${(-curY * 4).toFixed(1)}px, 0)`;
+        wordmarkRef.current.style.transform = `scaleY(1.16) translate3d(${((0.5 - curRatio) * 24).toFixed(1)}px, 0, 0)`;
       }
-      rafId = requestAnimationFrame(animate);
+
+      rafId = requestAnimationFrame(tick);
     };
 
+    const sectionEl = sectionRef.current;
     window.addEventListener('mousemove', onMove, { passive: true });
-    rafId = requestAnimationFrame(animate);
+    sectionEl?.addEventListener('mouseleave', onLeave);
+    rafId = requestAnimationFrame(tick);
 
     return () => {
       ctx.revert();
       cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMove);
+      sectionEl?.removeEventListener('mouseleave', onLeave);
+      video?.removeEventListener('loadedmetadata', onLoaded);
     };
   }, []);
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section">
-      {/* Tall squished AKSHAT wordmark behind portrait */}
+      {/* Tall squished AKSHAT wordmark behind masked helmet */}
       <div className="hero-wordmark-wrap">
         <h1 ref={wordmarkRef} className="squish-word hero-wordmark">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* Multi-angle Masked Portrait that genuinely turns to face the pointer */}
-      <div className="hero-portrait-stage">
-        <div ref={portraitRef} className="hero-portrait-inner">
-          <img
-            ref={centerImgRef}
-            src="./assets/hero-masked.jpg"
-            alt="Akshat Agrawal facing center"
-            className="hero-portrait-img hero-angle"
-          />
-          <img
-            ref={leftImgRef}
-            src="./assets/hero-left.jpg"
-            alt=""
-            aria-hidden="true"
-            className="hero-portrait-img hero-angle"
-            style={{ opacity: 0 }}
-          />
-          <img
-            ref={rightImgRef}
-            src="./assets/hero-right.jpg"
-            alt=""
-            aria-hidden="true"
-            className="hero-portrait-img hero-angle"
-            style={{ opacity: 0 }}
-          />
-          <div className="hero-lens-overlay" />
-          <div className="hero-lens-ring" />
-        </div>
+      {/* Full-helmet masked head-turn video + hover lens revealing real face ONLY inside the circle */}
+      <div className="hero-video-stage" ref={stageRef}>
+        <video
+          ref={videoRef}
+          src="./assets/hero-head.mp4"
+          muted
+          playsInline
+          preload="auto"
+          className="hero-head-video"
+        />
+
+        {/* Real face revealed ONLY inside circular hover lens over the mask */}
+        <img
+          ref={revealRef}
+          src="./assets/hero-unmasked.jpg"
+          alt="Akshat Agrawal revealed under mask"
+          className="hero-unmask-layer"
+        />
+
+        <div ref={ringRef} className="hero-lens-ring-video" />
       </div>
 
       <div className="hero-meta-left">
         <span className="mono-label">01 // AI ENGINEER &amp; BUILDER</span>
         <p>
-          Production RAG pipelines, multi-agent systems, and high-craft interfaces.
-          Move your pointer to track.
+          Move across the screen to turn the helmet. Hover directly on the mask to reveal the face beneath.
         </p>
       </div>
 

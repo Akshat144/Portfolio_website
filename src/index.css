@@ -1143,3 +1143,116 @@ body {
     opacity: 0.45;
   }
 }
+
+/* =========================================
+   REAL VIDEO SCRUBBING + HOVER FACE REVEAL
+   ========================================= */
+.asteroid-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 102vw;
+  min-height: 102vh;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%) scale(1.04);
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  opacity: 0.72;
+  filter: contrast(1.1) saturate(1.05) brightness(0.92);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hero-video-stage {
+  position: relative;
+  z-index: 5;
+  width: min(860px, 94vw);
+  aspect-ratio: 16 / 9;
+  max-height: 76vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -10px;
+  cursor: crosshair;
+  overflow: visible;
+}
+
+.hero-head-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  filter: contrast(1.16) brightness(0.96);
+  -webkit-mask-image: radial-gradient(ellipse 68% 82% at 50% 48%, #000 52%, transparent 98%);
+  mask-image: radial-gradient(ellipse 68% 82% at 50% 48%, #000 52%, transparent 98%);
+  pointer-events: none;
+}
+
+/* Real Akshat face revealed ONLY inside circular hover lens */
+.hero-unmask-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center 22%;
+  opacity: 0;
+  clip-path: circle(0px at 50% 42%);
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+  filter: contrast(1.08) brightness(1.04);
+}
+
+.hero-lens-ring-video {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(217, 20, 43, 0.9);
+  box-shadow:
+    0 0 0 4px rgba(56, 255, 122, 0.2),
+    0 0 40px rgba(217, 20, 43, 0.5),
+    inset 0 0 22px rgba(217, 20, 43, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.story-pin-wrapper-v2 {
+  position: relative;
+  height: 380vh;
+}
+
+.story-video-rig {
+  position: relative;
+  width: min(820px, 88vw);
+  aspect-ratio: 16 / 9;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.story-hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  filter: contrast(1.18) brightness(0.96);
+  -webkit-mask-image: radial-gradient(ellipse 74% 82% at 50% 50%, #000 46%, transparent 96%);
+  mask-image: radial-gradient(ellipse 74% 82% at 50% 50%, #000 46%, transparent 96%);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .story-pin-wrapper-v2 {
+    height: 300vh;
+  }
+  .story-video-rig {
+    width: 96vw;
+    opacity: 0.65;
+  }
+  .hero-video-stage {
+    width: 98vw;
+  }
+}

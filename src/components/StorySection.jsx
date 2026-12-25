@@ -3,7 +3,7 @@ import { HOTSPOTS } from '../data/portfolioData';
 
 const BEATS = [
   {
-    kicker: '02 // PRODUCTION MINDSET',
+    kicker: '02 // POWER UP',
     heading: ['Built for', 'production.', 'Not slides.'],
     copy:
       'CS (AI) undergraduate at Medicaps University engineering retrieval agents, multi-agent systems, and voice-first apps that survive real users.',
@@ -25,7 +25,7 @@ const BEATS = [
     align: 'right'
   },
   {
-    kicker: '04 // FULL-STACK & VOICE',
+    kicker: '04 // ENERGY & EXECUTION',
     heading: ['From voice', 'ledgers to', 'live web.'],
     copy:
       'Shipped BolKirana for Hindi/English voice grocery ordering, plus the side-scrolling InAmigos Foundation storytelling site in a 2-week sprint.',
@@ -34,81 +34,123 @@ const BEATS = [
       { val: '15+', cap: 'Interactive UI Modules' }
     ],
     align: 'left'
+  },
+  {
+    kicker: '05 // IMPACT',
+    heading: ['Ready to', 'ship what', 'comes next.'],
+    copy:
+      'Two internships completed, 5 hackathons in one month, and production apps already live in users’ hands.',
+    metrics: [
+      { val: '02', cap: 'Internships Completed' },
+      { val: '05', cap: 'Nov 2026 Hackathons' }
+    ],
+    align: 'right'
   }
 ];
 
 export default function StorySection() {
   const wrapperRef = useRef(null);
-  const suitRef = useRef(null);
+  const rigRef = useRef(null);
+  const videoRef = useRef(null);
   const [beatIndex, setBeatIndex] = useState(0);
   const [activeId, setActiveId] = useState('optics');
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let ready = false;
+    let smoothTime = 0;
     let rafId;
 
-    const update = () => {
+    const onLoaded = () => {
+      ready = true;
+      video.pause();
+      video.currentTime = 0;
+    };
+
+    if (video.readyState >= 1) onLoaded();
+    else video.addEventListener('loadedmetadata', onLoaded);
+
+    const tick = () => {
       const el = wrapperRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
         const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-        const raw = -rect.top / scrollable;
-        const p = Math.min(1, Math.max(0, raw));
+        const p = Math.min(1, Math.max(0, -rect.top / scrollable));
 
-        // 3 smooth scroll beats:
-        // Beat 0 (0.00 - 0.34): Suit on RIGHT, copy on LEFT
-        // Beat 1 (0.34 - 0.68): Suit travels smoothly across to LEFT & scales in, copy on RIGHT
-        // Beat 2 (0.68 - 1.00): Suit returns to RIGHT with full hotspot specs, copy on LEFT
-        const nextBeat = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+        // Map scroll progress 0 -> 1 directly to seamless 39.1s hero-story.mp4
+        if (ready && video.duration > 0) {
+          const target = p * Math.max(0, video.duration - 0.12);
+          smoothTime += (target - smoothTime) * 0.14;
+          if (Math.abs(video.currentTime - smoothTime) > 0.03 && !video.seeking) {
+            video.currentTime = smoothTime;
+          }
+        }
+
+        // Beat switching
+        const nextBeat = p < 0.25 ? 0 : p < 0.52 ? 1 : p < 0.78 ? 2 : 3;
         setBeatIndex((prev) => (prev === nextBeat ? prev : nextBeat));
 
-        if (suitRef.current) {
-          let xPct = 24; // right side
-          let scale = 1;
-          let rotY = -8;
-          if (p < 0.34) {
-            const t = p / 0.34;
-            xPct = 26 - t * 2;
-            scale = 0.96 + t * 0.08;
-            rotY = -10 + t * 4;
-          } else if (p < 0.68) {
-            const t = (p - 0.34) / 0.34;
-            // Glide smoothly from right (+24vw) to left (-24vw)
-            xPct = 24 - Math.sin(Math.min(1, t * 1.45) * (Math.PI / 2)) * 48;
-            scale = 1.04 + Math.sin(t * Math.PI) * 0.14;
-            rotY = -6 + Math.min(1, t * 1.45) * 18;
+        // Ball-style horizontal glide across the viewport as you scroll:
+        // Beat 0 -> RIGHT (+22vw)
+        // Beat 1 -> glides LEFT (-22vw)
+        // Beat 2 -> glides RIGHT (+20vw)
+        // Beat 3 -> glides CENTER (0vw) & zooms dramatically as armor explodes
+        if (rigRef.current) {
+          let xVw = 22;
+          let scale = 1.0;
+          if (p < 0.25) {
+            const t = p / 0.25;
+            xVw = 22 - t * 2;
+            scale = 1.0 + t * 0.06;
+          } else if (p < 0.52) {
+            const t = (p - 0.25) / 0.27;
+            const ease = t * t * (3 - 2 * t);
+            xVw = 20 - ease * 42;
+            scale = 1.06 + Math.sin(t * Math.PI) * 0.12;
+          } else if (p < 0.78) {
+            const t = (p - 0.52) / 0.26;
+            const ease = t * t * (3 - 2 * t);
+            xVw = -22 + ease * 42;
+            scale = 1.08 + Math.sin(t * Math.PI) * 0.08;
           } else {
-            const t = (p - 0.68) / 0.32;
-            // Glide back from left (-24vw) to right (+22vw)
-            xPct = -24 + Math.sin(Math.min(1, t * 1.35) * (Math.PI / 2)) * 46;
-            scale = 1.08 - t * 0.08;
-            rotY = 12 - t * 18;
+            const t = (p - 0.78) / 0.22;
+            const ease = t * t * (3 - 2 * t);
+            xVw = 20 - ease * 20;
+            scale = 1.08 + ease * 0.22;
           }
-
-          suitRef.current.style.transform = `translate3d(${xPct.toFixed(2)}vw, 0, 0) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
+          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0) scale(${scale.toFixed(3)})`;
         }
       }
-      rafId = requestAnimationFrame(update);
+      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      video.removeEventListener('loadedmetadata', onLoaded);
+    };
   }, []);
 
   const beat = BEATS[beatIndex];
 
   return (
-    <section id="story" ref={wrapperRef} className="story-pin-wrapper">
+    <section id="story" ref={wrapperRef} className="story-pin-wrapper-v2">
       <div className="story-sticky-stage">
-        {/* Moving Full-Height Masked Bodysuit (travels right -> left -> right on scroll) */}
+        {/* Moving Full-Body Hero Video (forward on scroll down, reverses on scroll up) */}
         <div className="story-suit-layer">
-          <div ref={suitRef} className="story-suit-rig">
-            <img
-              src="./assets/suit-side.jpg"
-              alt="Akshat Agrawal in masked armored suit"
-              className="suit-side-img"
+          <div ref={rigRef} className="story-video-rig">
+            <video
+              ref={videoRef}
+              src="./assets/hero-story.mp4"
+              muted
+              playsInline
+              preload="auto"
+              className="story-hero-video"
             />
             {beatIndex === 2 &&
-              HOTSPOTS.map((spot) => (
+              HOTSPOTS.slice(0, 2).map((spot) => (
                 <div
                   key={spot.id}
                   className={`hotspot-node ${activeId === spot.id ? 'active' : ''}`}
