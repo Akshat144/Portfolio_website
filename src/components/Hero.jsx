@@ -43,7 +43,7 @@ export default function Hero() {
         const nearFace = dist < Math.min(rect.width * 0.25, 240);
 
         revealWrapRef.current.style.clipPath = nearFace
-          ? `circle(92px at ${px}px ${py}px)`
+          ? `circle(40px at ${px}px ${py}px)`
           : `circle(0px at ${px}px ${py}px)`;
         revealWrapRef.current.style.opacity = nearFace ? '1' : '0';
 
@@ -108,21 +108,21 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section-v6">
-      {/* AKSHAT sits BEHIND the robot head */}
+      {/* AKSHAT sits BEHIND the solid transparent-alpha robot */}
       <div className="hero-wordmark-wrap-v6">
         <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v6">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* ZERO black halo div, ZERO box! Pure clean video blended cleanly */}
+      {/* SOLID armor + TRUE alpha-channel WebM: sits cleanly IN FRONT of AKSHAT with zero black box! */}
       <video
         ref={videoRef}
-        src="./assets/hero-head.mp4"
+        src="./assets/hero-head.webm"
         muted
         playsInline
         preload="auto"
-        className="hero-head-video-v6"
+        className="hero-head-video-v7"
       />
 
       {/* Full-section hover unmask lens */}

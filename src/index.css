@@ -1967,3 +1967,57 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* =========================================
+   V7 DEFINITIVE FIX:
+   - Restore .content-stack z-index so ALL sections below hero appear!
+   - Larger bot in BOTH Hero & Story!
+   - Solid transparent-alpha hero bot IN FRONT of AKSHAT!
+   - Cursor reveal ring shrunk by >50% (80px)!
+   ========================================= */
+.content-stack {
+  position: relative;
+  z-index: 10 !important;
+}
+
+.hero-wordmark-wrap-v6 {
+  top: clamp(56px, 9vh, 108px) !important;
+  z-index: 2 !important;
+}
+
+.hero-head-video-v7 {
+  position: relative;
+  z-index: 5;
+  width: min(1040px, 94vw);
+  height: auto;
+  max-height: 86vh;
+  object-fit: contain;
+  background: transparent;
+  mix-blend-mode: normal;
+  pointer-events: none;
+  margin-bottom: -6px;
+  will-change: transform, opacity;
+}
+
+.hero-unmask-img-v5 {
+  height: min(82vh, 720px) !important;
+}
+
+.hero-lens-ring-v4 {
+  width: 80px !important;
+  height: 80px !important;
+}
+
+.story-video-rig-v6 {
+  width: min(740px, 54vw) !important;
+}
+
+@media (max-width: 900px) {
+  .hero-head-video-v7 {
+    width: 100vw;
+    max-height: 76vh;
+  }
+  .story-video-rig-v6 {
+    width: 96vw !important;
+  }
+}
