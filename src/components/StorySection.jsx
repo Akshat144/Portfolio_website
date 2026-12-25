@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react';
 
+// Strict Move-First, Text-Second choreography:
+// Every beat only fades text IN after the robot has completely settled on the opposite side!
 const BEATS = [
   {
-    start: 0.0,
-    end: 0.25,
+    // Robot settled at RIGHT (+25vw) from 0.04 -> 0.22
+    textIn: 0.06,
+    textFullStart: 0.09,
+    textFullEnd: 0.19,
+    textOut: 0.22,
     kicker: '02 // POWER UP',
     heading: ['Built for', 'production.', 'Not slides.'],
     copy:
@@ -15,8 +20,11 @@ const BEATS = [
     align: 'left'
   },
   {
-    start: 0.25,
-    end: 0.52,
+    // Robot glides RIGHT->LEFT during 0.22->0.32 (ALL text hidden!), settles LEFT (-25vw) during 0.32->0.48
+    textIn: 0.32,
+    textFullStart: 0.35,
+    textFullEnd: 0.45,
+    textOut: 0.48,
     kicker: '03 // RAG & MULTI-AGENT CORE',
     heading: ['Agents that', 'actually', 'retrieve.'],
     copy:
@@ -28,8 +36,11 @@ const BEATS = [
     align: 'right'
   },
   {
-    start: 0.52,
-    end: 0.78,
+    // Robot glides LEFT->RIGHT during 0.48->0.58 (ALL text hidden!), settles RIGHT (+25vw) during 0.58->0.74
+    textIn: 0.58,
+    textFullStart: 0.61,
+    textFullEnd: 0.71,
+    textOut: 0.74,
     kicker: '04 // ENERGY & EXECUTION',
     heading: ['From voice', 'ledgers to', 'live web.'],
     copy:
@@ -41,8 +52,11 @@ const BEATS = [
     align: 'left'
   },
   {
-    start: 0.78,
-    end: 1.0,
+    // Robot glides RIGHT->LEFT during 0.74->0.83 (ALL text hidden!), settles LEFT (-25vw) during 0.83->0.98
+    textIn: 0.83,
+    textFullStart: 0.86,
+    textFullEnd: 0.95,
+    textOut: 0.98,
     kicker: '05 // IMPACT',
     heading: ['Ready to', 'ship what', 'comes next.'],
     copy:
@@ -55,19 +69,21 @@ const BEATS = [
   }
 ];
 
-function computeBeatEnvelope(p, start, end) {
-  const span = end - start;
-  const fade = Math.min(0.055, span * 0.24);
-  if (p <= start || p >= end) return { opacity: 0, y: p <= start ? 28 : -28 };
-  if (p < start + fade) {
-    const t = (p - start) / fade;
-    return { opacity: t, y: (1 - t) * 26 };
+function envelope(p, b) {
+  if (p <= b.textIn || p >= b.textOut) return { opacity: 0, y: p <= b.textIn ? 22 : -22 };
+  if (p < b.textFullStart) {
+    const t = (p - b.textIn) / (b.textFullStart - b.textIn);
+    return { opacity: t, y: (1 - t) * 20 };
   }
-  if (p > end - fade) {
-    const t = (end - p) / fade;
-    return { opacity: t, y: -(1 - t) * 26 };
+  if (p > b.textFullEnd) {
+    const t = (b.textOut - p) / (b.textOut - b.textFullEnd);
+    return { opacity: t, y: -(1 - t) * 20 };
   }
   return { opacity: 1, y: 0 };
+}
+
+function easeInOut(t) {
+  return t * t * (3 - 2 * t);
 }
 
 export default function StorySection() {
@@ -75,7 +91,6 @@ export default function StorySection() {
   const rigRef = useRef(null);
   const videoRef = useRef(null);
   const beatRefs = useRef([]);
-  const barRefs = useRef([]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -101,7 +116,6 @@ export default function StorySection() {
         const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
         const p = Math.min(1, Math.max(0, -rect.top / scrollable));
 
-        // Drive crisp 1280x720 solid-armor hero-story.mp4 forward & backward
         if (ready && video.duration > 0) {
           const target = p * Math.max(0, video.duration - 0.12);
           smoothTime += (target - smoothTime) * 0.13;
@@ -110,48 +124,38 @@ export default function StorySection() {
           }
         }
 
-        // Smooth continuous bidirectional fade IN/OUT for every beat (zero abrupt snaps!)
+        // Strict Move-First, Text-Second fade envelopes (zero overlap, smooth reverse!)
         BEATS.forEach((b, i) => {
           const node = beatRefs.current[i];
-          const env = computeBeatEnvelope(p, b.start, b.end);
-          if (node) {
-            node.style.opacity = env.opacity.toFixed(3);
-            node.style.transform = `translate3d(0, ${env.y.toFixed(1)}px, 0)`;
-            node.style.visibility = env.opacity > 0.01 ? 'visible' : 'hidden';
-          }
-          const bar = barRefs.current[i];
-          if (bar) {
-            const active = p >= b.start && p <= b.end;
-            bar.style.width = active ? '56px' : '30px';
-            bar.style.background = active ? 'var(--green)' : 'rgba(242, 237, 228, 0.22)';
-          }
+          if (!node) return;
+          const env = envelope(p, b);
+          node.style.opacity = env.opacity.toFixed(3);
+          node.style.transform = `translate3d(0, ${env.y.toFixed(1)}px, 0)`;
+          node.style.visibility = env.opacity > 0.01 ? 'visible' : 'hidden';
         });
 
-        // Robot glides cleanly to the opposite half of the screen (never overlapping text!)
+        // Robot moves ONLY during the quiet gaps when ALL text is hidden!
         if (rigRef.current) {
-          let xVw = 24;
-          let scale = 0.96;
-          if (p < 0.25) {
-            const t = p / 0.25;
-            xVw = 22 + t * 2;
-            scale = 0.95 + t * 0.05;
-          } else if (p < 0.52) {
-            const t = (p - 0.25) / 0.27;
-            const ease = t * t * (3 - 2 * t);
-            xVw = 24 - ease * 48; // RIGHT -> LEFT
-            scale = 1.0 + Math.sin(t * Math.PI) * 0.06;
-          } else if (p < 0.78) {
-            const t = (p - 0.52) / 0.26;
-            const ease = t * t * (3 - 2 * t);
-            xVw = -24 + ease * 48; // LEFT -> RIGHT
-            scale = 1.0 + Math.sin(t * Math.PI) * 0.05;
+          let xVw = 25;
+          if (p < 0.06) {
+            // Entry from center hero -> settles RIGHT
+            xVw = easeInOut(p / 0.06) * 25;
+          } else if (p < 0.22) {
+            xVw = 25; // Parked cleanly RIGHT while Beat 0 displays LEFT
+          } else if (p < 0.32) {
+            xVw = 25 - easeInOut((p - 0.22) / 0.1) * 50; // Travel RIGHT -> LEFT
+          } else if (p < 0.48) {
+            xVw = -25; // Parked cleanly LEFT while Beat 1 displays RIGHT
+          } else if (p < 0.58) {
+            xVw = -25 + easeInOut((p - 0.48) / 0.1) * 50; // Travel LEFT -> RIGHT
+          } else if (p < 0.74) {
+            xVw = 25; // Parked cleanly RIGHT while Beat 2 displays LEFT
+          } else if (p < 0.83) {
+            xVw = 25 - easeInOut((p - 0.74) / 0.09) * 50; // Travel RIGHT -> LEFT
           } else {
-            const t = (p - 0.78) / 0.22;
-            const ease = t * t * (3 - 2 * t);
-            xVw = 24 - ease * 48; // RIGHT -> LEFT
-            scale = 1.0 + ease * 0.08;
+            xVw = -25; // Parked cleanly LEFT while Beat 3 displays RIGHT
           }
-          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0) scale(${scale.toFixed(3)})`;
+          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0)`;
         }
       }
       rafId = requestAnimationFrame(tick);
@@ -167,57 +171,51 @@ export default function StorySection() {
   return (
     <section id="story" ref={wrapperRef} className="story-pin-wrapper-v3">
       <div className="story-sticky-stage">
-        {/* Solid crisp HD robot video inside soft black atmospheric halo */}
+        {/* Clean robot video — NO oval, NO border-radius, NO giant box-shadow! */}
         <div className="story-suit-layer">
-          <div ref={rigRef} className="story-video-rig-v5">
+          <div ref={rigRef} className="story-video-rig-v6">
             <video
               ref={videoRef}
               src="./assets/hero-story.mp4"
               muted
               playsInline
               preload="auto"
-              className="story-hero-video-v5"
+              className="story-hero-video-v6"
             />
           </div>
         </div>
 
-        {/* All 4 beats permanently mounted with smooth scroll-linked fade IN/OUT (forward & reverse!) */}
+        {/* Dedicated half-screen text columns (42% max width, strictly opposite parked robot) */}
         {BEATS.map((beat, i) => (
           <div
             key={beat.kicker}
             ref={(el) => {
               beatRefs.current[i] = el;
             }}
-            className={`story-copy-layer-v5 align-${beat.align}`}
-            style={{ opacity: i === 0 ? 1 : 0 }}
+            className={`story-copy-layer-v6 align-${beat.align}`}
+            style={{ opacity: 0, visibility: 'hidden' }}
           >
-            <div className="story-beat-scrim">
+            <div className="story-beat-inner-v6">
               <span className="mono-label">{beat.kicker}</span>
-              <h2 className="story-statement-v5">
+              <h2 className="story-statement-v6">
                 {beat.heading.map((line) => (
                   <span key={line} className="block-line">
                     {line}
                   </span>
                 ))}
               </h2>
-              <p className="story-lead-v5">{beat.copy}</p>
-              <div className="story-metrics-v5">
+              <p className="story-lead-v6">{beat.copy}</p>
+              <div className="story-metrics-v6">
                 {beat.metrics.map((m) => (
                   <div key={m.cap} className="metric-block">
-                    <div className="metric-val-v5">{m.val}</div>
+                    <div className="metric-val-v6">{m.val}</div>
                     <div className="metric-cap">{m.cap}</div>
                   </div>
                 ))}
               </div>
               <div className="beat-progress">
                 {BEATS.map((_, idx) => (
-                  <span
-                    key={idx}
-                    ref={(el) => {
-                      if (idx === i) barRefs.current[i] = el;
-                    }}
-                    className={`beat-bar ${idx === i ? 'active' : ''}`}
-                  />
+                  <span key={idx} className={`beat-bar ${idx === i ? 'active' : ''}`} />
                 ))}
               </div>
             </div>

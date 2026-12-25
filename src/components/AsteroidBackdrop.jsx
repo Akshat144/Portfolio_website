@@ -31,10 +31,8 @@ export default function AsteroidBackdrop() {
           video.currentTime = smoothTime;
         }
 
-        // Clean zoomed-out cinema framing (keeps 1080p planet crisp, never overly zoomed)
-        const scale = 1.0 + progress * 0.05;
-        const opacity = progress < 0.85 ? 0.82 : Math.max(0.32, 0.82 - ((progress - 0.85) / 0.15) * 0.5);
-        video.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        // Keep full crisp 1080p frame un-zoomed so every crater & spark stays razor sharp
+        const opacity = progress < 0.88 ? 0.9 : Math.max(0.38, 0.9 - ((progress - 0.88) / 0.12) * 0.52);
         video.style.opacity = opacity.toFixed(3);
       }
       rafId = requestAnimationFrame(tick);
@@ -55,7 +53,7 @@ export default function AsteroidBackdrop() {
         muted
         playsInline
         preload="auto"
-        className="asteroid-video-hd"
+        className="asteroid-video-v6"
       />
     </div>
   );

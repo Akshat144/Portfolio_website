@@ -11,7 +11,6 @@ export default function Hero() {
   useEffect(() => {
     const video = videoRef.current;
     let ready = false;
-    // Monotonic 5.2s clip: 0.0s = LEFT, 2.6s = CENTER, 5.2s = RIGHT
     let targetRatio = 0.5;
     let curRatio = 0.5;
     let rafId;
@@ -33,7 +32,6 @@ export default function Hero() {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      // Smooth linear left (0) -> center (0.5) -> right (1)
       targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
 
       if (revealWrapRef.current && ringRef.current) {
@@ -42,11 +40,10 @@ export default function Hero() {
         const cx = rect.width * 0.5;
         const cy = rect.height * 0.56;
         const dist = Math.hypot(px - cx, py - cy);
-        const nearFace = dist < Math.min(rect.width * 0.25, 250);
+        const nearFace = dist < Math.min(rect.width * 0.25, 240);
 
-        // Full-section wrapper coordinates match cursor pixel-for-pixel!
         revealWrapRef.current.style.clipPath = nearFace
-          ? `circle(96px at ${px}px ${py}px)`
+          ? `circle(92px at ${px}px ${py}px)`
           : `circle(0px at ${px}px ${py}px)`;
         revealWrapRef.current.style.opacity = nearFace ? '1' : '0';
 
@@ -78,16 +75,16 @@ export default function Hero() {
       }
 
       if (video) {
-        const scale = 1 + scrollNorm * 0.26;
-        const ty = scrollNorm * 90;
-        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.6) / 0.4));
+        const scale = 1 + scrollNorm * 0.22;
+        const ty = scrollNorm * 80;
+        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.62) / 0.38));
         video.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         video.style.opacity = opacity.toFixed(3);
       }
 
       if (wordmarkRef.current) {
         const tx = (0.5 - curRatio) * 18;
-        const wy = -scrollNorm * 65;
+        const wy = -scrollNorm * 60;
         const wOp = Math.max(0, 1 - scrollNorm * 1.15);
         wordmarkRef.current.style.transform = `scaleY(1.12) translate3d(${tx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
         wordmarkRef.current.style.opacity = wOp.toFixed(3);
@@ -110,28 +107,25 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="hero" ref={sectionRef} className="hero-section-v4">
-      {/* AKSHAT sits BEHIND the solid masked robot */}
-      <div className="hero-wordmark-wrap-v4">
-        <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v4">
+    <section id="hero" ref={sectionRef} className="hero-section-v6">
+      {/* AKSHAT sits BEHIND the robot head */}
+      <div className="hero-wordmark-wrap-v6">
+        <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v6">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* Soft dark radial halo strictly behind the robot so solid black armor pops cleanly */}
-      <div className="hero-robot-halo" aria-hidden="true" />
-
-      {/* Solid HD matte-black carbon robot head video (zero colorkey holes, zero watermark!) */}
+      {/* ZERO black halo div, ZERO box! Pure clean video blended cleanly */}
       <video
         ref={videoRef}
         src="./assets/hero-head.mp4"
         muted
         playsInline
         preload="auto"
-        className="hero-head-video-v5"
+        className="hero-head-video-v6"
       />
 
-      {/* Full-section hover reveal wrapper — clip-path coordinates match mouse pixel-for-pixel! */}
+      {/* Full-section hover unmask lens */}
       <div ref={revealWrapRef} className="hero-unmask-wrap-v5">
         <img
           src="./assets/hero-unmasked.jpg"

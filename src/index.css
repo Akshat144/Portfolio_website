@@ -1780,3 +1780,190 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* =========================================
+   V6 ZERO OVALS, ZERO SHADOW BOX OVER NAME,
+   UN-ZOOMED 1080P PLANET, STRICT NON-OVERLAP
+   ========================================= */
+.asteroid-video-v6 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  opacity: 0.9;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.hero-section-v6 {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  padding: 64px 36px 0;
+}
+
+.hero-wordmark-wrap-v6 {
+  position: absolute;
+  top: clamp(72px, 12vh, 130px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-wordmark-v6 {
+  display: inline-block;
+  font-size: clamp(5rem, 17vw, 15.5rem);
+  color: var(--bone);
+  transform: scaleY(1.12);
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+/* Pure clean video with ZERO dark rectangle halo sitting over AKSHAT */
+.hero-head-video-v6 {
+  position: relative;
+  z-index: 5;
+  width: min(740px, 78vw);
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  background: transparent;
+  pointer-events: none;
+  margin-bottom: -4px;
+  will-change: transform, opacity;
+}
+
+/* Clean story robot video — NO border-radius oval, NO giant box-shadow! */
+.story-video-rig-v6 {
+  position: relative;
+  width: min(560px, 44vw);
+  aspect-ratio: 16 / 9;
+  background: transparent;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.story-hero-video-v6 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: lighten;
+  background: transparent;
+}
+
+/* Strictly separated half-screen copy column (44% max width) */
+.story-copy-layer-v6 {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 56px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.story-copy-layer-v6.align-left {
+  justify-content: flex-start;
+}
+.story-copy-layer-v6.align-right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.story-beat-inner-v6 {
+  width: min(460px, 44vw);
+}
+
+.story-statement-v6 {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 4.7rem);
+  line-height: 0.91;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin: 14px 0 20px;
+  text-shadow:
+    -4px 4px 0px rgba(217, 20, 43, 0.8),
+    2px -2px 0px rgba(56, 255, 122, 0.36),
+    0 14px 36px rgba(0, 0, 0, 0.96);
+}
+
+.story-lead-v6 {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #e6e0d6;
+  border-left: 2px solid var(--red);
+  padding-left: 18px;
+  margin-bottom: 28px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.96);
+}
+.story-copy-layer-v6.align-right .story-lead-v6 {
+  border-left: none;
+  border-right: 2px solid var(--red);
+  padding-left: 0;
+  padding-right: 18px;
+}
+
+.story-metrics-v6 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 390px;
+}
+.story-copy-layer-v6.align-right .story-metrics-v6 {
+  margin-left: auto;
+}
+.story-copy-layer-v6.align-right .beat-progress {
+  justify-content: flex-end;
+}
+
+.metric-val-v6 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 3.5vw, 3.1rem);
+  line-height: 1;
+  color: var(--bone);
+  text-shadow: -3px 3px 0px var(--red-deep), 2px -1px 0px rgba(56, 255, 122, 0.34);
+}
+
+/* Remove stacking-context trap on content-stack so mix-blend-mode works cleanly! */
+.content-stack {
+  z-index: auto;
+}
+
+@media (max-width: 900px) {
+  .story-video-rig-v6 {
+    width: 92vw;
+    opacity: 0.4;
+  }
+  .story-copy-layer-v6,
+  .story-copy-layer-v6.align-right {
+    padding: 0 22px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .story-beat-inner-v6 {
+    width: 100%;
+  }
+  .story-copy-layer-v6.align-right .story-lead-v6 {
+    border-right: none;
+    border-left: 2px solid var(--red);
+    padding-right: 0;
+    padding-left: 18px;
+  }
+  .story-copy-layer-v6.align-right .beat-progress {
+    justify-content: flex-start;
+  }
+}
