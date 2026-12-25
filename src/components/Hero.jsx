@@ -4,7 +4,6 @@ import { PROFILE } from '../data/portfolioData';
 
 export default function Hero() {
   const sectionRef = useRef(null);
-  const stageRef = useRef(null);
   const videoRef = useRef(null);
   const revealRef = useRef(null);
   const ringRef = useRef(null);
@@ -13,15 +12,15 @@ export default function Hero() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from(wordmarkRef.current, {
-        y: 80,
+        y: 60,
         opacity: 0,
-        duration: 1.05,
+        duration: 1.0,
         ease: 'power4.out'
       });
-      gsap.from(stageRef.current, {
-        y: 50,
+      gsap.from(videoRef.current, {
+        y: 40,
         opacity: 0,
-        duration: 1.15,
+        duration: 1.1,
         delay: 0.1,
         ease: 'power3.out'
       });
@@ -29,15 +28,16 @@ export default function Hero() {
 
     const video = videoRef.current;
     let ready = false;
-    let targetRatio = 0.08;
-    let curRatio = 0.08;
+    let targetTime = 0.6;
+    let curTime = 0.6;
+    let mouseXNorm = 0;
     let rafId;
 
     const onLoaded = () => {
       ready = true;
       if (video) {
         video.pause();
-        video.currentTime = 0;
+        video.currentTime = 0.6;
       }
     };
 
@@ -50,55 +50,63 @@ export default function Hero() {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      // Map horizontal pointer across hero -> scrub head-turn video seamlessly
-      targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.width / 2) / (rect.width * 0.45))));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.height / 2) / (rect.height * 0.45))));
+      mouseXNorm = nx;
 
-      if (stageRef.current && revealRef.current && ringRef.current) {
-        const sRect = stageRef.current.getBoundingClientRect();
-        const px = e.clientX - sRect.left;
-        const py = e.clientY - sRect.top;
-        const inside =
-          e.clientX >= sRect.left &&
-          e.clientX <= sRect.right &&
-          e.clientY >= sRect.top &&
-          e.clientY <= sRect.bottom;
+      // Exact verified timestamp map from hero-head.mp4:
+      // center: ~0.6s | right: ~2.6s | down: ~5.4s | left: ~8.8s | up: ~13.5s
+      if (Math.abs(ny) > 0.55 && Math.abs(nx) < 0.45) {
+        targetTime = ny > 0 ? 5.4 : 13.5;
+      } else if (nx >= 0.08) {
+        targetTime = 0.8 + nx * 2.1; // 0.8s -> 2.9s (turns right)
+      } else if (nx <= -0.08) {
+        targetTime = 7.2 + Math.abs(nx) * 2.4; // 7.2s -> 9.6s (turns left)
+      } else {
+        targetTime = 0.6; // dead center
+      }
 
-        revealRef.current.style.clipPath = inside
-          ? `circle(105px at ${px}px ${py}px)`
+      if (revealRef.current && ringRef.current) {
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.54;
+        const dist = Math.hypot(px - cx, py - cy);
+        const nearFace = dist < Math.min(rect.width * 0.28, 280);
+
+        revealRef.current.style.clipPath = nearFace
+          ? `circle(88px at ${px}px ${py}px)`
           : `circle(0px at ${px}px ${py}px)`;
-        revealRef.current.style.opacity = inside ? '1' : '0';
+        revealRef.current.style.opacity = nearFace ? '1' : '0';
 
         ringRef.current.style.left = `${px}px`;
         ringRef.current.style.top = `${py}px`;
-        ringRef.current.style.opacity = inside ? '1' : '0';
+        ringRef.current.style.opacity = nearFace ? '1' : '0';
       }
     };
 
     const onLeave = () => {
       if (revealRef.current) {
         revealRef.current.style.opacity = '0';
-        revealRef.current.style.clipPath = 'circle(0px at 50% 42%)';
+        revealRef.current.style.clipPath = 'circle(0px at 50% 50%)';
       }
-      if (ringRef.current) {
-        ringRef.current.style.opacity = '0';
-      }
+      if (ringRef.current) ringRef.current.style.opacity = '0';
     };
 
     const tick = () => {
-      // Smoothly return head toward front/center as user begins scrolling out of hero
-      const scrollNorm = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.5));
-      const desired = targetRatio * (1 - scrollNorm) + 0.06 * scrollNorm;
-      curRatio += (desired - curRatio) * 0.1;
+      const scrollNorm = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.55));
+      const desired = targetTime * (1 - scrollNorm) + 0.6 * scrollNorm;
+      curTime += (desired - curTime) * 0.12;
 
       if (ready && video && video.duration > 0) {
-        const targetTime = curRatio * Math.max(0, video.duration - 0.1);
-        if (Math.abs(video.currentTime - targetTime) > 0.03 && !video.seeking) {
-          video.currentTime = targetTime;
+        const clamped = Math.max(0, Math.min(video.duration - 0.1, curTime));
+        if (Math.abs(video.currentTime - clamped) > 0.04 && !video.seeking) {
+          video.currentTime = clamped;
         }
       }
 
       if (wordmarkRef.current) {
-        wordmarkRef.current.style.transform = `scaleY(1.16) translate3d(${((0.5 - curRatio) * 24).toFixed(1)}px, 0, 0)`;
+        wordmarkRef.current.style.transform = `scaleY(1.12) translate3d(${(-mouseXNorm * 12).toFixed(1)}px, 0, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -119,41 +127,36 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="hero" ref={sectionRef} className="hero-section">
-      {/* Tall squished AKSHAT wordmark behind masked helmet */}
-      <div className="hero-wordmark-wrap">
-        <h1 ref={wordmarkRef} className="squish-word hero-wordmark">
+    <section id="hero" ref={sectionRef} className="hero-section-v3">
+      {/* Tall squished AKSHAT wordmark */}
+      <div className="hero-wordmark-wrap-v3">
+        <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v3">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* Full-helmet masked head-turn video + hover lens revealing real face ONLY inside the circle */}
-      <div className="hero-video-stage" ref={stageRef}>
-        <video
-          ref={videoRef}
-          src="./assets/hero-head.mp4"
-          muted
-          playsInline
-          preload="auto"
-          className="hero-head-video"
-        />
+      {/* Direct sibling video with pure #000 bg + mix-blend-mode: lighten (NO dark box, NO watermark!) */}
+      <video
+        ref={videoRef}
+        src="./assets/hero-head.mp4"
+        muted
+        playsInline
+        preload="auto"
+        className="hero-head-video-v3"
+      />
 
-        {/* Real face revealed ONLY inside circular hover lens over the mask */}
-        <img
-          ref={revealRef}
-          src="./assets/hero-unmasked.jpg"
-          alt="Akshat Agrawal revealed under mask"
-          className="hero-unmask-layer"
-        />
-
-        <div ref={ringRef} className="hero-lens-ring-video" />
-      </div>
+      {/* Real Akshat face revealed ONLY inside circular hover lens over the mask */}
+      <img
+        ref={revealRef}
+        src="./assets/hero-unmasked.jpg"
+        alt="Akshat Agrawal revealed under mask"
+        className="hero-unmask-layer-v3"
+      />
+      <div ref={ringRef} className="hero-lens-ring-v3" />
 
       <div className="hero-meta-left">
         <span className="mono-label">01 // AI ENGINEER &amp; BUILDER</span>
-        <p>
-          Move across the screen to turn the helmet. Hover directly on the mask to reveal the face beneath.
-        </p>
+        <p>Move cursor to turn the helmet. Hover directly over the mask to reveal the face beneath.</p>
       </div>
 
       <div className="hero-meta-right">
