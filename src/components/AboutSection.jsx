@@ -39,21 +39,29 @@ export default function AboutSection() {
         }
       });
 
-      gsap.utils.toArray('.approach-tile').forEach((tile, i) => {
-        gsap.fromTo(
+      const tiles = gsap.utils.toArray('.approach-tile');
+      gsap.set(tiles, { x: 200, opacity: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ref.current,
+          start: 'top 82%',
+          end: 'top 18%',
+          scrub: 0.45
+        }
+      });
+
+      // Strict one-by-one sequential horizontal entrance as the user scrolls
+      tiles.forEach((tile, i) => {
+        tl.to(
           tile,
-          { x: 140 + i * 95, opacity: 0 },
           {
             x: 0,
             opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: ref.current,
-              start: `top ${92 - i * 6}%`,
-              end: `top ${42 - i * 4}%`,
-              scrub: 0.45
-            }
-          }
+            duration: 1,
+            ease: 'power2.out'
+          },
+          i * 0.92
         );
       });
     }, ref);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, ShieldCheck } from 'lucide-react';
+import { Award } from 'lucide-react';
 import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -184,10 +184,6 @@ export default function ExperienceSection() {
               <h3 className="certs-heading">
                 Certifications &amp; <span className="dim">Training</span>
               </h3>
-            </div>
-            <div className="certs-badge">
-              <ShieldCheck size={14} aria-hidden="true" />
-              <span>{credentials.length} Verified</span>
             </div>
           </div>
 
