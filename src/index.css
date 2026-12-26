@@ -603,7 +603,7 @@ button {
    ABOUT & 3D MORPH CALLOUT
    ========================================= */
 .about-section {
-  padding: clamp(96px, 12vw, 152px) clamp(20px, 5vw, 72px);
+  padding: clamp(52px, 6vw, 80px) clamp(20px, 5vw, 72px);
 }
 
 .about-inner {
@@ -682,13 +682,13 @@ button {
    ========================================= */
 .projects-pin-section {
   position: relative;
-  padding: 96px 0 64px;
+  padding: 78px 0 28px;
   overflow: hidden;
 }
 
 .projects-head {
   max-width: 1280px;
-  margin: 0 auto 40px;
+  margin: 0 auto 18px;
   padding: 0 clamp(20px, 5vw, 72px);
   display: flex;
   align-items: flex-end;
@@ -697,30 +697,23 @@ button {
   flex-wrap: wrap;
 }
 
-.projects-hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
 .projects-track {
   display: flex;
-  gap: 28px;
-  padding: 16px clamp(20px, 5vw, 72px) 32px;
+  gap: 22px;
+  padding: 10px clamp(20px, 5vw, 72px) 18px;
   width: max-content;
   will-change: transform;
 }
 
 .proj-card {
-  width: clamp(320px, 34vw, 440px);
-  min-height: 410px;
+  width: clamp(320px, 31vw, 410px);
+  min-height: 0;
+  height: auto;
   flex-shrink: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 28px;
+  border-radius: 16px;
+  padding: 22px 24px;
   backdrop-filter: blur(18px);
   display: flex;
   flex-direction: column;
@@ -764,7 +757,7 @@ button {
   color: var(--text-dim);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .proj-status {
@@ -787,48 +780,48 @@ button {
 
 .proj-metric {
   font-family: var(--font-display);
-  font-size: 2.8rem;
+  font-size: 2.35rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
   color: #fff;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .proj-metric-label {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--accent-bright);
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .proj-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.32rem;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .proj-summary {
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--text-soft);
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .proj-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 
 .proj-tag {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--text-soft);
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -838,10 +831,10 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #fff;
@@ -968,7 +961,7 @@ button {
    BENTO ACHIEVEMENTS GRID
    ========================================= */
 .bento-section {
-  padding: clamp(88px, 11vw, 144px) clamp(20px, 5vw, 72px);
+  padding: clamp(48px, 5.5vw, 76px) clamp(20px, 5vw, 72px);
 }
 
 .bento-inner {
@@ -977,7 +970,7 @@ button {
 }
 
 .bento-head {
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 
 .bento-grid {
@@ -1064,16 +1057,16 @@ button {
    SELF-DRAWING EXPERIENCE TIMELINE
    ========================================= */
 .timeline-section {
-  padding: clamp(88px, 11vw, 144px) clamp(20px, 5vw, 72px);
+  padding: clamp(56px, 6.5vw, 88px) clamp(20px, 5vw, 72px);
 }
 
 .timeline-inner {
-  max-width: 1100px;
+  max-width: 1160px;
   margin: 0 auto;
 }
 
 .timeline-head {
-  margin-bottom: 56px;
+  margin-bottom: 40px;
 }
 
 .timeline-wrap {
@@ -1103,8 +1096,8 @@ button {
 
 .timeline-item {
   position: relative;
-  padding: 26px 28px;
-  margin-bottom: 22px;
+  padding: 24px 26px;
+  margin-bottom: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -1120,7 +1113,7 @@ button {
 .timeline-dot {
   position: absolute;
   left: -39px;
-  top: 32px;
+  top: 30px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -1135,7 +1128,7 @@ button {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-bright);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .timeline-role {
@@ -1148,76 +1141,170 @@ button {
 .timeline-org {
   font-size: 13px;
   color: var(--text-dim);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .timeline-detail {
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--text-soft);
 }
 
+/* =========================================
+   REDESIGNED CERTIFICATIONS & TRAINING
+   ========================================= */
 .certs-block {
   margin-top: 64px;
 }
 
-.certs-title {
+.certs-header-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
 }
 
-.certs-title span {
-  color: var(--accent-bright);
-}
-
-.certs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.cert-pill {
-  padding: 15px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  backdrop-filter: blur(12px);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-soft);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: border-color 0.25s ease, color 0.25s ease;
-}
-
-.cert-pill:hover {
-  border-color: rgba(220, 38, 38, 0.5);
+.certs-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
   color: #fff;
 }
 
-.cert-pill .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+.certs-heading .dim {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.certs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 38, 38, 0.38);
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--accent-bright);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.creds-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cred-card {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+
+.cred-card:hover {
+  border-color: rgba(220, 38, 38, 0.55);
+  background: var(--surface-hover);
+  transform: translateY(-3px);
+}
+
+.cred-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cred-monogram {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.cred-card:hover .cred-monogram {
   background: var(--accent);
-  flex-shrink: 0;
+  border-color: var(--accent);
+}
+
+.cred-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.cred-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+
+.cred-cat {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.cred-issuer {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+
+.cred-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.cred-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
 /* =========================================
    CONTACT FOOTER
    ========================================= */
 .footer-section {
-  padding: clamp(96px, 12vw, 148px) clamp(20px, 5vw, 72px) 40px;
+  padding: clamp(68px, 8vw, 108px) clamp(20px, 5vw, 72px) 36px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(180deg, rgba(7, 7, 8, 0.2) 0%, rgba(7, 7, 8, 0.88) 100%);
 }
@@ -1232,7 +1319,7 @@ button {
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   gap: clamp(40px, 6vw, 88px);
   align-items: start;
-  margin-bottom: 64px;
+  margin-bottom: 48px;
 }
 
 .footer-headline {
@@ -1362,10 +1449,8 @@ button {
     margin: 0 auto;
     max-width: 280px;
   }
-  .bento-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .certs-grid {
+  .bento-grid,
+  .creds-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .projects-track {
@@ -1381,7 +1466,7 @@ button {
 
 @media (max-width: 640px) {
   .bento-grid,
-  .certs-grid {
+  .creds-grid {
     grid-template-columns: 1fr;
   }
   .hero-bottom-bar {

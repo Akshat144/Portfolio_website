@@ -98,10 +98,6 @@ export default function Hero({ ready }) {
 
       <div className="hero-bottom-bar hero-fade-in">
         <span>{PROFILE.degree}</span>
-        <div className="scroll-cue">
-          <span className="mouse" aria-hidden="true" />
-          <span>Scroll to morph 3D scene</span>
-        </div>
       </div>
     </section>
   );

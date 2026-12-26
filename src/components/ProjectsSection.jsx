@@ -27,9 +27,9 @@ export default function ProjectsSection() {
         scrollTrigger: {
           trigger: section,
           pin: true,
-          scrub: 0.75,
+          scrub: 0.65,
           start: 'top top',
-          end: () => `+=${Math.max(900, getDistance() * 1.15)}`,
+          end: () => `+=${Math.max(700, getDistance())}`,
           invalidateOnRefresh: true
         }
       });
@@ -71,7 +71,6 @@ export default function ProjectsSection() {
             Shipped <span className="dim">Projects</span>
           </h2>
         </div>
-        <div className="projects-hint">Scroll down to glide → Click card for details</div>
       </div>
 
       <div ref={trackRef} className="projects-track">
