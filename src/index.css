@@ -912,3 +912,72 @@ a {
 .works-band .works-sticky-head {
   background: #ece5d7;
 }
+
+/* Compact Hero so Headline, Buttons, Real Photo & Running Marquee ALL fit above the fold! */
+.hero {
+  min-height: auto !important;
+  padding: 78px clamp(20px, 5vw, 56px) 18px !important;
+  justify-content: flex-start !important;
+}
+.hero-kicker {
+  margin-bottom: 12px !important;
+}
+.hero-headline {
+  font-size: clamp(2.8rem, 6vw, 5.2rem) !important;
+  line-height: 0.96 !important;
+}
+.hero-sub {
+  margin-top: 14px !important;
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
+}
+.hero-actions {
+  margin-top: 20px !important;
+}
+.hero-portrait-card {
+  max-width: 300px !important;
+  aspect-ratio: 3 / 3.7 !important;
+}
+.hero-portrait-img {
+  object-position: center 12% !important;
+}
+.hero-foot {
+  margin-top: 18px !important;
+  padding-top: 12px !important;
+  font-size: 10px !important;
+}
+.diag-marquee-shell {
+  padding: 12px 0 18px !important;
+}
+.marquee-band {
+  padding: 12px 0 !important;
+}
+
+/* Zigzag Experience Timeline */
+.zigzag-wrap {
+  padding-left: 78px !important;
+}
+.zigzag-svg {
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 56px;
+  height: calc(100% - 12px);
+  pointer-events: none;
+}
+.zigzag-dot {
+  left: -52px !important;
+}
+
+@media (max-width: 960px) {
+  .zigzag-wrap {
+    padding-left: 62px !important;
+  }
+  .zigzag-svg {
+    width: 44px;
+    left: 2px;
+  }
+  .zigzag-dot {
+    left: -42px !important;
+  }
+}

@@ -3,20 +3,29 @@ import { EXPERIENCE, HACKATHONS, CERTIFICATIONS } from '../data/portfolioData';
 
 export default function Experience() {
   const wrapRef = useRef(null);
-  const railRef = useRef(null);
+  const pathRef = useRef(null);
   const itemsRef = useRef([]);
 
   useEffect(() => {
+    const path = pathRef.current;
+    let totalLen = 0;
+    if (path && path.getTotalLength) {
+      totalLen = path.getTotalLength();
+      path.style.strokeDasharray = `${totalLen}`;
+      path.style.strokeDashoffset = `${totalLen * 0.85}`;
+    }
+
     let rafId;
     const tick = () => {
       const el = wrapRef.current;
-      if (el && railRef.current) {
+      if (el && path && totalLen > 0) {
         const rect = el.getBoundingClientRect();
         const trigger = window.innerHeight * 0.78;
         const total = Math.max(1, rect.height - 60);
-        const progress = Math.min(1, Math.max(0.12, (trigger - rect.top) / total));
+        const progress = Math.min(1, Math.max(0.14, (trigger - rect.top) / total));
 
-        railRef.current.style.transform = `scaleY(${progress.toFixed(3)})`;
+        // Draw zigzag line downward smoothly with scroll
+        path.style.strokeDashoffset = `${(totalLen * (1 - progress)).toFixed(2)}`;
 
         itemsRef.current.forEach((node, idx) => {
           if (!node) return;
@@ -38,10 +47,43 @@ export default function Experience() {
           Where I&apos;ve <span className="serif-italic">built.</span>
         </h2>
 
-        <div ref={wrapRef} className="timeline-wrap">
-          <div className="timeline-bg-rail" aria-hidden="true">
-            <div ref={railRef} className="timeline-progress-rail" />
-          </div>
+        <div ref={wrapRef} className="timeline-wrap zigzag-wrap">
+          {/* Scroll-Drawn Vermilion -> Emerald Zigzag SVG Line */}
+          <svg
+            className="zigzag-svg"
+            viewBox="0 0 60 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="zzGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#d4261e" />
+                <stop offset="50%" stopColor="#a81d2b" />
+                <stop offset="100%" stopColor="#0d8f4d" />
+              </linearGradient>
+            </defs>
+            {/* Subtle base track */}
+            <path
+              d="M30,0 L52,110 L8,240 L52,370 L8,500 L52,630 L8,760 L52,890 L30,1000"
+              fill="none"
+              stroke="rgba(13, 12, 11, 0.12)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            {/* Animated scroll-drawn red -> green zigzag */}
+            <path
+              ref={pathRef}
+              d="M30,0 L52,110 L8,240 L52,370 L8,500 L52,630 L8,760 L52,890 L30,1000"
+              fill="none"
+              stroke="url(#zzGrad)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
 
           <div className="timeline-list">
             {EXPERIENCE.map((item, idx) => (
@@ -52,7 +94,7 @@ export default function Experience() {
                 }}
                 className={`tl-item ${idx === 0 ? 'lit' : ''}`}
               >
-                <span className="tl-dot" aria-hidden="true" />
+                <span className="tl-dot zigzag-dot" aria-hidden="true" />
                 <div className="tl-card">
                   <div className="tl-top">
                     <span className="tl-period">{item.period}</span>
