@@ -102,7 +102,7 @@ export default function ExperienceSection() {
       const rows = gsap.utils.toArray('.cert-row');
       rows.forEach((row, idx) => {
         const rule = row.querySelector('.cert-row-rule');
-        const fromX = idx % 2 === 0 ? -24 : 24;
+        const fromX = idx % 2 === 0 ? -18 : 18;
 
         gsap.fromTo(
           row,
@@ -113,8 +113,8 @@ export default function ExperienceSection() {
             ease: 'none',
             scrollTrigger: {
               trigger: row,
-              start: 'top 78%',
-              end: 'top 54%',
+              start: 'top 97%',
+              end: 'top 82%',
               scrub: true,
               invalidateOnRefresh: true
             }
@@ -130,8 +130,8 @@ export default function ExperienceSection() {
               ease: 'none',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 76%',
-                end: 'top 48%',
+                start: 'top 96%',
+                end: 'top 78%',
                 scrub: true,
                 invalidateOnRefresh: true
               }
