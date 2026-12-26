@@ -39,7 +39,7 @@ export default function RevealHeading({
   return (
     <div ref={wrapRef} className="rh-wrap">
       {eyebrow && (
-        <span className="hero-mask">
+        <span className="hero-mask rh-eyebrow-mask">
           <div className="section-eyebrow rh-line">{eyebrow}</div>
         </span>
       )}

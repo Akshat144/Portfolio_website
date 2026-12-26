@@ -1297,12 +1297,24 @@ button {
     line-height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.timeline-head .rh-eyebrow-mask,
+.wins-stack-head.sticky-wins-head .rh-eyebrow-mask,
+.certs-header-row .rh-eyebrow-mask,
+.about-compact-head .rh-eyebrow-mask,
+.footer-head .rh-eyebrow-mask {
+  max-height: 44px;
+  opacity: 1;
+  transition:
+    max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
 .timeline-head .section-eyebrow,
 .wins-stack-head.sticky-wins-head .section-eyebrow,
 .certs-header-row .section-eyebrow,
 .about-compact-head .section-eyebrow,
 .footer-head .section-eyebrow {
-  transition: margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: margin-bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .timeline-head.is-overlapping .section-title,
@@ -1315,12 +1327,21 @@ button {
   line-height: 1.08;
 }
 
+.timeline-head.is-overlapping .rh-eyebrow-mask,
+.wins-stack-head.sticky-wins-head.is-overlapping .rh-eyebrow-mask,
+.certs-header-row.is-overlapping .rh-eyebrow-mask,
+.about-compact-head.is-overlapping .rh-eyebrow-mask,
+.footer-head.is-overlapping .rh-eyebrow-mask {
+  max-height: 0;
+  opacity: 0;
+}
+
 .timeline-head.is-overlapping .section-eyebrow,
 .wins-stack-head.sticky-wins-head.is-overlapping .section-eyebrow,
 .certs-header-row.is-overlapping .section-eyebrow,
 .about-compact-head.is-overlapping .section-eyebrow,
 .footer-head.is-overlapping .section-eyebrow {
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .timeline-wrap {
