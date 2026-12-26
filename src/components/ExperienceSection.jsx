@@ -63,6 +63,8 @@ export default function ExperienceSection() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       const path = spiralPathRef.current;
+      const cards = gsap.utils.toArray('.timeline-card');
+
       if (path) {
         const length = path.getTotalLength();
         gsap.set(path, {
@@ -77,7 +79,15 @@ export default function ExperienceSection() {
             trigger: '.timeline-wrap',
             start: 'top 50%',
             end: 'bottom 50%',
-            scrub: true
+            scrub: true,
+            onUpdate: (self) => {
+              const total = cards.length;
+              cards.forEach((card, idx) => {
+                // Light up card & glowing border as the crimson spiral tip reaches it
+                const threshold = (idx + 0.35) / total;
+                card.classList.toggle('is-lit', self.progress >= threshold);
+              });
+            }
           }
         });
       }
@@ -111,12 +121,13 @@ export default function ExperienceSection() {
           {
             x: 0,
             opacity: 1,
-            ease: 'power2.out',
+            ease: 'none',
             scrollTrigger: {
               trigger: row,
-              start: 'top 95%',
-              end: 'top 74%',
-              scrub: 0.35
+              start: 'top 78%',
+              end: 'top 54%',
+              scrub: true,
+              invalidateOnRefresh: true
             }
           }
         );
@@ -130,9 +141,10 @@ export default function ExperienceSection() {
               ease: 'none',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 94%',
-                end: 'top 68%',
-                scrub: 0.35
+                start: 'top 76%',
+                end: 'top 48%',
+                scrub: true,
+                invalidateOnRefresh: true
               }
             }
           );

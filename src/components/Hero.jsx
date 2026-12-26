@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -173,10 +172,6 @@ export default function Hero({ ready }) {
           <span className="portrait-corner bl" aria-hidden="true" />
           <span className="portrait-corner br" aria-hidden="true" />
         </div>
-      </div>
-
-      <div className="hero-bottom-bar hero-fade-in">
-        <span>{PROFILE.degree}</span>
       </div>
     </section>
   );

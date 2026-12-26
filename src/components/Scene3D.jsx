@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-const PARTICLE_COUNT = 2200;
+const OUTER_COUNT = 3200;
+const INNER_COUNT = 1100;
 
 function smoothstep(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
 }
 
-function buildFormations(count) {
+function buildOuterFormations(count) {
   const sphere = new Float32Array(count * 3);
   const torusKnot = new Float32Array(count * 3);
   const tunnel = new Float32Array(count * 3);
@@ -19,6 +20,7 @@ function buildFormations(count) {
   const white = new THREE.Color('#e5e7eb');
   const crimson = new THREE.Color('#dc2626');
   const brightRed = new THREE.Color('#f43f5e');
+  const amber = new THREE.Color('#f59e0b');
   const dimSlate = new THREE.Color('#52525b');
   const tmpColor = new THREE.Color();
 
@@ -26,20 +28,21 @@ function buildFormations(count) {
     const i3 = i * 3;
     const t = i / count;
 
-    // 1. Hero Formation: Fibonacci Geodesic Sphere + Outer Orbital Ring
-    if (i < count * 0.72) {
-      const y = 1 - (i / (count * 0.72 - 1)) * 2;
+    // 1. Hero Formation: Outer Saturn Fibonacci Sphere + Multi-Band Tilted Ring
+    if (i < count * 0.66) {
+      const y = 1 - (i / (count * 0.66 - 1)) * 2;
       const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
       const theta = goldenAngle * i;
-      const r = 2.65 + Math.sin(i * 0.13) * 0.08;
+      const r = 2.75 + Math.sin(i * 0.13) * 0.08;
       sphere[i3] = Math.cos(theta) * radiusAtY * r;
       sphere[i3 + 1] = y * r;
       sphere[i3 + 2] = Math.sin(theta) * radiusAtY * r;
     } else {
-      const ringAngle = (i / (count * 0.28)) * Math.PI * 2 * 3;
-      const ringR = 4.1 + (Math.sin(i * 1.7) * 0.45);
+      const ringAngle = (i / (count * 0.34)) * Math.PI * 2 * 5;
+      const band = i % 3 === 0 ? 4.55 : i % 2 === 0 ? 4.05 : 3.6;
+      const ringR = band + Math.sin(i * 1.7) * 0.28;
       sphere[i3] = Math.cos(ringAngle) * ringR;
-      sphere[i3 + 1] = Math.sin(i * 0.9) * 0.22;
+      sphere[i3 + 1] = Math.sin(i * 0.9) * 0.16;
       sphere[i3 + 2] = Math.sin(ringAngle) * ringR;
     }
 
@@ -47,16 +50,16 @@ function buildFormations(count) {
     const u = t * Math.PI * 2 * 3;
     const p = 2;
     const q = 3;
-    const kr = Math.cos(q * u) + 2.35;
-    const spread = (Math.sin(i * 12.9898) * 0.18);
+    const kr = Math.cos(q * u) + 2.45;
+    const spread = Math.sin(i * 12.9898) * 0.2;
     torusKnot[i3] = kr * Math.cos(p * u) * 1.28 + spread;
-    torusKnot[i3 + 1] = kr * Math.sin(p * u) * 1.28 + Math.cos(i * 7.1) * 0.18;
-    torusKnot[i3 + 2] = -Math.sin(q * u) * 1.5 + Math.sin(i * 3.3) * 0.2;
+    torusKnot[i3 + 1] = kr * Math.sin(p * u) * 1.28 + Math.cos(i * 7.1) * 0.2;
+    torusKnot[i3 + 2] = -Math.sin(q * u) * 1.55 + Math.sin(i * 3.3) * 0.22;
 
     // 3. Projects Formation: Hyperspace Cylinder Tunnel
     const tunAngle = i * 0.37;
-    const tunRadius = 3.2 + (i % 5) * 0.38;
-    const tunZ = (t - 0.5) * 16;
+    const tunRadius = 3.25 + (i % 6) * 0.36;
+    const tunZ = (t - 0.5) * 17;
     tunnel[i3] = Math.cos(tunAngle) * tunRadius;
     tunnel[i3 + 1] = Math.sin(tunAngle) * tunRadius;
     tunnel[i3 + 2] = tunZ;
@@ -64,15 +67,17 @@ function buildFormations(count) {
     // 4. Experience / Footer Formation: Rotating Double Helix Spine
     const strand = i % 2 === 0 ? 0 : Math.PI;
     const hAngle = t * Math.PI * 6 + strand;
-    const hRadius = i % 9 === 0 ? (t - 0.5) * 2.2 : 2.35;
+    const hRadius = i % 9 === 0 ? (t - 0.5) * 2.2 : 2.4;
     helix[i3] = Math.cos(hAngle) * hRadius;
-    helix[i3 + 1] = (t - 0.5) * 9.5;
+    helix[i3 + 1] = (t - 0.5) * 9.8;
     helix[i3 + 2] = Math.sin(hAngle) * hRadius;
 
-    // Palette: mostly crisp white/slate with ~24% crimson signal nodes
-    if (i % 5 === 0) {
+    // Rich 3-accent palette: white + crimson/rose + warm amber/gold
+    if (i % 9 === 0) {
+      tmpColor.copy(amber);
+    } else if (i % 5 === 0) {
       tmpColor.copy(crimson);
-    } else if (i % 13 === 0) {
+    } else if (i % 11 === 0) {
       tmpColor.copy(brightRed);
     } else if (i % 3 === 0) {
       tmpColor.copy(dimSlate);
@@ -86,6 +91,72 @@ function buildFormations(count) {
   }
 
   return { sphere, torusKnot, tunnel, helix, colors };
+}
+
+function buildInnerFormations(count) {
+  const coreSphere = new Float32Array(count * 3);
+  const lissajous = new Float32Array(count * 3);
+  const innerTunnel = new Float32Array(count * 3);
+  const neuralAxis = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const amber = new THREE.Color('#fbbf24');
+  const warmOrange = new THREE.Color('#f59e0b');
+  const crimson = new THREE.Color('#ef4444');
+  const white = new THREE.Color('#f4f4f5');
+  const tmpColor = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    const i3 = i * 3;
+    const t = i / count;
+
+    // 1. Inner Core Sphere nested inside Saturn
+    const y = 1 - (i / (count - 1)) * 2;
+    const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i * 1.15;
+    const r = i % 4 === 0 ? 1.55 : 1.15 + Math.sin(i * 0.27) * 0.1;
+    coreSphere[i3] = Math.cos(theta) * radiusAtY * r;
+    coreSphere[i3 + 1] = y * r;
+    coreSphere[i3 + 2] = Math.sin(theta) * radiusAtY * r;
+
+    // 2. Inner Tilted Lissajous Knot inside About Torus Knot
+    const a = t * Math.PI * 2 * 4;
+    lissajous[i3] = Math.sin(3 * a + Math.PI / 2) * 1.55;
+    lissajous[i3 + 1] = Math.sin(2 * a) * 1.55;
+    lissajous[i3 + 2] = Math.sin(5 * a) * 1.15;
+
+    // 3. Narrower Inner Dot Vortex inside Projects Tunnel
+    const va = i * 0.52;
+    const vr = 1.45 + (i % 4) * 0.22;
+    innerTunnel[i3] = Math.cos(va) * vr;
+    innerTunnel[i3 + 1] = Math.sin(va) * vr;
+    innerTunnel[i3 + 2] = (t - 0.5) * 14;
+
+    // 4. Dense Central Neural Axis inside Double Helix
+    const na = t * Math.PI * 12;
+    const nr = 0.55 + Math.sin(t * Math.PI * 6) * 0.35;
+    neuralAxis[i3] = Math.cos(na) * nr;
+    neuralAxis[i3 + 1] = (t - 0.5) * 9.0;
+    neuralAxis[i3 + 2] = Math.sin(na) * nr;
+
+    // Warm Amber-Gold + Crimson glowing inner core palette
+    if (i % 3 === 0) {
+      tmpColor.copy(amber);
+    } else if (i % 5 === 0) {
+      tmpColor.copy(warmOrange);
+    } else if (i % 2 === 0) {
+      tmpColor.copy(crimson);
+    } else {
+      tmpColor.copy(white);
+    }
+
+    colors[i3] = tmpColor.r;
+    colors[i3 + 1] = tmpColor.g;
+    colors[i3 + 2] = tmpColor.b;
+  }
+
+  return { coreSphere, lissajous, innerTunnel, neuralAxis, colors };
 }
 
 export default function Scene3D() {
@@ -112,7 +183,7 @@ export default function Scene3D() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070708, 0.055);
+    scene.fog = new THREE.FogExp2(0x070708, 0.052);
 
     const camera = new THREE.PerspectiveCamera(
       48,
@@ -125,46 +196,62 @@ export default function Scene3D() {
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    // Morphing Particle Cloud
-    const formations = buildFormations(PARTICLE_COUNT);
-    const currentPos = new Float32Array(formations.sphere);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(currentPos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(formations.colors, 3));
+    // Outer Morphing Particle Cloud (3,200 dots)
+    const outerForm = buildOuterFormations(OUTER_COUNT);
+    const outerPos = new Float32Array(outerForm.sphere);
+    const outerGeo = new THREE.BufferGeometry();
+    outerGeo.setAttribute('position', new THREE.BufferAttribute(outerPos, 3));
+    outerGeo.setAttribute('color', new THREE.BufferAttribute(outerForm.colors, 3));
 
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.068,
+    const outerMat = new THREE.PointsMaterial({
+      size: 0.062,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
+    const outerPoints = new THREE.Points(outerGeo, outerMat);
+    worldGroup.add(outerPoints);
 
-    const points = new THREE.Points(geo, particleMat);
-    worldGroup.add(points);
+    // Inner Counter-Rotating Dotted Core (1,100 dots — warm amber + crimson)
+    const innerForm = buildInnerFormations(INNER_COUNT);
+    const innerPos = new Float32Array(innerForm.coreSphere);
+    const innerGeo = new THREE.BufferGeometry();
+    innerGeo.setAttribute('position', new THREE.BufferAttribute(innerPos, 3));
+    innerGeo.setAttribute('color', new THREE.BufferAttribute(innerForm.colors, 3));
 
-    // Subtle Distant Ambient Starfield
-    const starCount = 450;
+    const innerMat = new THREE.PointsMaterial({
+      size: 0.056,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const innerPoints = new THREE.Points(innerGeo, innerMat);
+    worldGroup.add(innerPoints);
+
+    // Distant Ambient Starfield
+    const starCount = 520;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
-      starPos[i * 3] = (Math.random() - 0.5) * 32;
-      starPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+      starPos[i * 3] = (Math.random() - 0.5) * 34;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
       starPos[i * 3 + 2] = -6 - Math.random() * 18;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
     const starMat = new THREE.PointsMaterial({
       color: 0xffffff,
-      size: 0.04,
+      size: 0.038,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.36,
       depthWrite: false
     });
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // State tracking
     const targetMouse = { x: 0, y: 0 };
     const mouse = { x: 0, y: 0 };
     let targetScroll = 0;
@@ -199,46 +286,59 @@ export default function Scene3D() {
       rafId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
 
-      // Smooth damped interpolation
       mouse.x += (targetMouse.x - mouse.x) * 0.055;
       mouse.y += (targetMouse.y - mouse.y) * 0.055;
       scroll += (targetScroll - scroll) * 0.06;
 
-      // Compute blend weights across 4 formations
-      const w1 = smoothstep(0.14, 0.36, scroll); // sphere -> torusKnot
-      const w2 = smoothstep(0.42, 0.62, scroll); // torusKnot -> tunnel
-      const w3 = smoothstep(0.68, 0.88, scroll); // tunnel -> helix
+      const w1 = smoothstep(0.14, 0.36, scroll);
+      const w2 = smoothstep(0.42, 0.62, scroll);
+      const w3 = smoothstep(0.68, 0.88, scroll);
 
-      const posAttr = geo.attributes.position;
-      const arr = posAttr.array;
-
-      for (let i = 0; i < PARTICLE_COUNT * 3; i++) {
-        let val = formations.sphere[i];
-        val = val + (formations.torusKnot[i] - val) * w1;
-        val = val + (formations.tunnel[i] - val) * w2;
-        val = val + (formations.helix[i] - val) * w3;
-        arr[i] = val;
+      // Morph outer cloud
+      const outerAttr = outerGeo.attributes.position;
+      const oArr = outerAttr.array;
+      for (let i = 0; i < OUTER_COUNT * 3; i++) {
+        let val = outerForm.sphere[i];
+        val = val + (outerForm.torusKnot[i] - val) * w1;
+        val = val + (outerForm.tunnel[i] - val) * w2;
+        val = val + (outerForm.helix[i] - val) * w3;
+        oArr[i] = val;
       }
-      posAttr.needsUpdate = true;
+      outerAttr.needsUpdate = true;
+
+      // Morph inner core cloud
+      const innerAttr = innerGeo.attributes.position;
+      const iArr = innerAttr.array;
+      for (let i = 0; i < INNER_COUNT * 3; i++) {
+        let val = innerForm.coreSphere[i];
+        val = val + (innerForm.lissajous[i] - val) * w1;
+        val = val + (innerForm.innerTunnel[i] - val) * w2;
+        val = val + (innerForm.neuralAxis[i] - val) * w3;
+        iArr[i] = val;
+      }
+      innerAttr.needsUpdate = true;
 
       // Dynamic camera choreography synced to scroll
       const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.6;
       camera.position.z = baseZ;
       camera.position.x = mouse.x * 0.85 + Math.sin(scroll * Math.PI * 2) * 1.35;
-      camera.position.y = mouse.y * 0.55 + (w2 * 0.25) - (w3 * 0.4);
+      camera.position.y = mouse.y * 0.55 + w2 * 0.25 - w3 * 0.4;
       camera.lookAt(0, 0, 0);
 
-      // Rotate entire world smoothly with time + scroll + pointer
+      // Outer world rotation
       worldGroup.rotation.y = elapsed * 0.1 + scroll * Math.PI * 2.2 + mouse.x * 0.22;
       worldGroup.rotation.x = Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.16 + w1 * 0.45 - w2 * 0.35;
 
-      // Shift geometry horizontally on Hero slightly right so left headline stays razor-sharp
-      const heroShiftX = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
-      worldGroup.position.x = heroShiftX;
+      // Inner core counter-rotates smoothly for rich 3D depth
+      innerPoints.rotation.y = -elapsed * 0.34 - scroll * Math.PI * 1.5;
+      innerPoints.rotation.z = elapsed * 0.16 + w1 * 0.8;
 
-      particleMat.size = 0.068 + w2 * 0.025;
+      // Shift slightly right on Hero so left headline stays crisp
+      worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
 
-      // Gentle ambient star drift
+      outerMat.size = 0.062 + w2 * 0.022;
+      innerMat.size = 0.056 + Math.sin(elapsed * 1.8) * 0.008;
+
       stars.rotation.y = elapsed * 0.015;
       stars.rotation.x = mouse.y * 0.04;
 
@@ -252,8 +352,10 @@ export default function Scene3D() {
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
-      geo.dispose();
-      particleMat.dispose();
+      outerGeo.dispose();
+      outerMat.dispose();
+      innerGeo.dispose();
+      innerMat.dispose();
       starGeo.dispose();
       starMat.dispose();
       renderer.dispose();

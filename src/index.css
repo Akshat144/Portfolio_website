@@ -1195,13 +1195,18 @@ button {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 28px;
   align-items: center;
-  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+}
+
+.timeline-card:hover,
+.timeline-card.is-lit {
+  border-color: rgba(239, 68, 68, 0.78);
+  border-left-color: #ef4444;
+  background: rgba(28, 16, 18, 0.88);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.26), inset 0 0 24px rgba(220, 38, 38, 0.08);
 }
 
 .timeline-card:hover {
-  border-color: rgba(220, 38, 38, 0.65);
-  border-left-color: var(--accent);
-  background: var(--surface-hover);
   transform: translateX(4px);
 }
 
@@ -1222,6 +1227,13 @@ button {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
   font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.timeline-card.is-lit .timeline-card-index {
+  color: #fff;
+  background: rgba(220, 38, 38, 0.25);
+  border-color: rgba(239, 68, 68, 0.6);
 }
 
 .timeline-dot {
@@ -1234,7 +1246,14 @@ button {
   border-radius: 50%;
   background: var(--bg);
   border: 2px solid var(--accent);
-  box-shadow: 0 0 12px rgba(220, 38, 38, 0.8);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.timeline-card.is-lit .timeline-dot {
+  background: #ef4444;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.95), 0 0 32px rgba(220, 38, 38, 0.55);
+  transform: translateY(-50%) scale(1.18);
 }
 
 .timeline-period {

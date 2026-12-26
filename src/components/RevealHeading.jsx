@@ -16,17 +16,18 @@ export default function RevealHeading({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.rh-line',
-        { yPercent: 112, opacity: 0 },
+        { yPercent: 115, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          ease: 'power2.out',
-          stagger: 0.14,
+          ease: 'none',
+          stagger: 0.18,
           scrollTrigger: {
             trigger: wrapRef.current,
-            start: 'top 94%',
-            end: 'top 64%',
-            scrub: 0.4
+            start: 'top 80%',
+            end: 'top 46%',
+            scrub: true,
+            invalidateOnRefresh: true
           }
         }
       );
