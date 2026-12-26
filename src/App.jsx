@@ -7,6 +7,7 @@ import Hero from './components/Hero';
 import Works from './components/Works';
 import Experience from './components/Experience';
 import Footer from './components/Footer';
+import DiagonalTransition from './components/DiagonalTransition';
 import { MARQUEE_ITEMS, PRINCIPLES } from './data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const progressRef = useRef(null);
   const curtainRef = useRef(null);
+  const marqueeRef = useRef(null);
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -58,6 +60,24 @@ export default function App() {
       }
     });
 
+    // Subtle scroll-linked tilt sweep on the diagonal marquee ribbon
+    if (marqueeRef.current) {
+      gsap.fromTo(
+        marqueeRef.current,
+        { rotate: -2.4 },
+        {
+          rotate: 0.8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: marqueeRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6
+          }
+        }
+      );
+    }
+
     // Subtle scroll reveal for principle cards & proof cards
     const reveals = gsap.utils.toArray('.reveal-card');
     reveals.forEach((el) => {
@@ -96,15 +116,17 @@ export default function App() {
       <Navbar />
       <Hero />
 
-      {/* Vermilion Kinetic Marquee Band */}
-      <div className="marquee-band" aria-hidden="true">
-        <div className="marquee-track">
-          {repeated.map((item, idx) => (
-            <span key={idx}>
-              {item}
-              <span className="marquee-sep">✦</span>
-            </span>
-          ))}
+      {/* Diagonal Ink -> Vermilion Marquee -> Warm Bone Paper */}
+      <div className="diag-marquee-shell" aria-hidden="true">
+        <div ref={marqueeRef} className="marquee-band diag-marquee">
+          <div className="marquee-track">
+            {repeated.map((item, idx) => (
+              <span key={idx}>
+                {item}
+                <span className="marquee-sep">✦</span>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -126,11 +148,21 @@ export default function App() {
           </div>
         </section>
 
-        <Works />
+        <DiagonalTransition from="#f4efe6" to="#ece5d7" accent="#0d8f4d" direction="right" />
+
+        <div className="works-band">
+          <Works />
+        </div>
+
+        <DiagonalTransition from="#ece5d7" to="#f4efe6" accent="#d4261e" direction="left" />
+
         <Experience />
       </main>
+
+      <DiagonalTransition from="#f4efe6" to="#0d0c0b" accent="#d4261e" direction="right" />
 
       <Footer />
     </div>
   );
 }
+
