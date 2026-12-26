@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, BadgeCheck, Code2, Cpu, RotateCw, Sparkles } from 'lucide-react';
+import { BadgeCheck, Plus } from 'lucide-react';
 import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
 import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const CERT_CATEGORIES = ['All', 'AI & Data', 'Core CS', 'Engineering', 'Applied'];
 
 const CERT_NOTES = {
   'AI for Data Analysis (Coursera)': 'Applied AI workflows for exploratory analysis, insights generation, and structured reporting.',
@@ -42,19 +40,6 @@ function parseCert(raw, idx) {
   };
 }
 
-function getCategoryIcon(category) {
-  switch (category) {
-    case 'AI & Data':
-      return Sparkles;
-    case 'Engineering':
-      return Code2;
-    case 'Applied':
-      return Cpu;
-    default:
-      return Award;
-  }
-}
-
 // Generate a true coiled spring / helix spiral SVG path with uniform vertical pitch
 function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
   const cx = width / 2;
@@ -79,33 +64,10 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
-  const certGridRef = useRef(null);
-  const hasScrolledCertsRef = useRef(false);
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [flippedMap, setFlippedMap] = useState({});
+  const [openIdx, setOpenIdx] = useState(0);
 
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
   const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
-
-  const categoryCounts = useMemo(() => {
-    const counts = { All: credentials.length };
-    credentials.forEach((c) => {
-      counts[c.category] = (counts[c.category] || 0) + 1;
-    });
-    return counts;
-  }, [credentials]);
-
-  const visibleCreds = useMemo(
-    () =>
-      activeCategory === 'All'
-        ? credentials
-        : credentials.filter((c) => c.category === activeCategory),
-    [activeCategory, credentials]
-  );
-
-  const toggleFlip = (title) => {
-    setFlippedMap((prev) => ({ ...prev, [title]: !prev[title] }));
-  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -152,39 +114,48 @@ export default function ExperienceSection() {
         }
       });
 
-      // Unique 3D perspective unfold wave for the credential cards on first scroll
-      const certCards = gsap.utils.toArray('.cert-vault-card');
-      if (certCards.length) {
-        gsap.fromTo(
-          certCards,
-          {
-            rotateX: -56,
-            y: 44,
-            scale: 0.92,
-            opacity: 0,
-            transformPerspective: 1000,
-            transformOrigin: 'center top'
-          },
-          {
-            rotateX: 0,
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.7,
-            ease: 'power3.out',
-            stagger: { amount: 0.42, from: 'start' },
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: '.cert-vault-grid',
-              start: 'top 88%',
-              once: true,
-              onEnter: () => {
-                hasScrolledCertsRef.current = true;
+      // Unique clip-path curtain unmask + hairline sweep for Certifications ledger list
+      const rows = gsap.utils.toArray('.cert-ledger-item');
+      rows.forEach((row) => {
+        const line = row.querySelector('.cert-ledger-line');
+        const main = row.querySelector('.cert-ledger-main');
+
+        if (main) {
+          gsap.fromTo(
+            main,
+            { clipPath: 'inset(0 100% 0 0)', opacity: 0.15 },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              opacity: 1,
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'clipPath',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 94%',
+                once: true
               }
             }
-          }
-        );
-      }
+          );
+        }
+
+        if (line) {
+          gsap.fromTo(
+            line,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 0.75,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 94%',
+                once: true
+              }
+            }
+          );
+        }
+      });
     }, ref);
 
     const root = ref.current;
@@ -198,55 +169,58 @@ export default function ExperienceSection() {
         },
         {
           head: root.querySelector('.certs-header-row'),
-          content: root.querySelector('.cert-vault-shell'),
+          content: root.querySelector('.cert-ledger'),
           offset: -4
         }
       ];
     });
 
+    const updateFocusedCert = () => {
+      if (!root) return;
+      const certRows = Array.from(root.querySelectorAll('.cert-ledger-item'));
+      if (!certRows.length) return;
+      const focusLine = window.innerHeight * 0.56;
+      let activeIdx = -1;
+      let closestDist = Infinity;
+
+      certRows.forEach((row, idx) => {
+        const rect = row.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.8 && rect.bottom >= 85) {
+          const center = rect.top + rect.height / 2;
+          const dist = Math.abs(center - focusLine);
+          if (dist < closestDist) {
+            closestDist = dist;
+            activeIdx = idx;
+          }
+        }
+      });
+
+      certRows.forEach((row, idx) => {
+        row.classList.toggle('is-lit', idx === activeIdx);
+      });
+    };
+
     const handleRefresh = () => {
       ScrollTrigger.refresh();
+      updateFocusedCert();
     };
+    window.addEventListener('scroll', updateFocusedCert, { passive: true });
+    window.addEventListener('resize', updateFocusedCert);
     window.addEventListener('load', handleRefresh);
     if (document.fonts?.ready) {
       document.fonts.ready.then(handleRefresh);
     }
     ScrollTrigger.refresh();
+    updateFocusedCert();
 
     return () => {
+      window.removeEventListener('scroll', updateFocusedCert);
+      window.removeEventListener('resize', updateFocusedCert);
       window.removeEventListener('load', handleRefresh);
       unbindOverlap();
       ctx.revert();
     };
   }, []);
-
-  // Re-trigger snappy 3D unfold wave when user switches category filter
-  useEffect(() => {
-    if (!hasScrolledCertsRef.current || !certGridRef.current) return;
-    const cards = certGridRef.current.querySelectorAll('.cert-vault-card');
-    if (!cards.length) return;
-    gsap.fromTo(
-      cards,
-      {
-        rotateX: -48,
-        y: 26,
-        scale: 0.94,
-        opacity: 0,
-        transformPerspective: 950,
-        transformOrigin: 'center top'
-      },
-      {
-        rotateX: 0,
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        duration: 0.48,
-        ease: 'power3.out',
-        stagger: 0.045,
-        clearProps: 'transform'
-      }
-    );
-  }, [activeCategory]);
 
   return (
     <section id="experience" ref={ref} className="timeline-section">
@@ -320,99 +294,44 @@ export default function ExperienceSection() {
             </RevealHeading>
           </div>
 
-          <div className="cert-vault-shell">
-            <div className="cert-filter-bar" role="tablist" aria-label="Filter certifications by track">
-              {CERT_CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat;
-                return (
+          <ul className="cert-ledger">
+            {credentials.map((cred, idx) => {
+              const isOpen = openIdx === idx;
+              return (
+                <li
+                  key={cred.title}
+                  className={`cert-ledger-item ${isOpen ? 'is-open' : ''}`}
+                >
                   <button
-                    key={cat}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`cert-filter-pill ${isActive ? 'is-active' : ''}`}
-                    onClick={() => setActiveCategory(cat)}
+                    className="cert-ledger-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                   >
-                    <span>{cat}</span>
-                    <span className="cert-filter-count">{categoryCounts[cat] || 0}</span>
+                    <div className="cert-ledger-main">
+                      <span className="cert-ledger-num">{cred.num}</span>
+                      <span className="cert-ledger-title">{cred.title}</span>
+                      <span className="cert-ledger-issuer">{cred.issuer}</span>
+                      <span className="cert-ledger-toggle" aria-hidden="true">
+                        <Plus size={15} />
+                      </span>
+                    </div>
                   </button>
-                );
-              })}
-            </div>
 
-            <div ref={certGridRef} className="cert-vault-grid">
-              {visibleCreds.map((cred) => {
-                const Icon = getCategoryIcon(cred.category);
-                const isFlipped = Boolean(flippedMap[cred.title]);
-                return (
-                  <div
-                    key={cred.title}
-                    className={`cert-vault-card ${isFlipped ? 'is-flipped' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isFlipped}
-                    aria-label={`${cred.title} by ${cred.issuer}. Press to flip for details.`}
-                    onClick={() => toggleFlip(cred.title)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleFlip(cred.title);
-                      }
-                    }}
-                  >
-                    <div className="cert-vault-beam" aria-hidden="true" />
-                    <div className="cert-flipper">
-                      {/* FRONT FACE */}
-                      <div className="cert-face cert-front">
-                        <span className="cert-sheen" aria-hidden="true" />
-                        <div className="cert-card-top">
-                          <span className="cert-emblem" aria-hidden="true">
-                            <Icon size={16} />
-                          </span>
-                          <span className="cert-card-num">{cred.num}</span>
-                        </div>
-
-                        <div className="cert-card-body">
-                          <div className="cert-issuer-line">{cred.issuer}</div>
-                          <h3 className="cert-card-title">{cred.title}</h3>
-                        </div>
-
-                        <div className="cert-card-foot">
-                          <span className="cert-track-badge">{cred.category}</span>
-                          <span className="cert-flip-hint">
-                            <RotateCw size={12} /> Flip
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* BACK FACE */}
-                      <div className="cert-face cert-back">
-                        <div className="cert-card-top">
-                          <span className="cert-verified-pill">
-                            <BadgeCheck size={13} /> Verified
-                          </span>
-                          <span className="cert-card-num">{cred.num}</span>
-                        </div>
-
-                        <div className="cert-back-body">
-                          <div className="cert-back-issuer">{cred.issuer}</div>
-                          <p className="cert-back-note">{cred.note}</p>
-                        </div>
-
-                        <div className="cert-card-foot">
-                          <span className="cert-track-badge is-bright">{cred.category}</span>
-                          <span className="cert-flip-hint">
-                            <RotateCw size={12} /> Front
-                          </span>
-                        </div>
-                        <span className="cert-back-bar" aria-hidden="true" />
-                      </div>
+                  <div className="cert-ledger-panel">
+                    <div className="cert-ledger-panel-inner">
+                      <span className="cert-ledger-verified">
+                        <BadgeCheck size={13} /> {cred.category}
+                      </span>
+                      <p className="cert-ledger-note">{cred.note}</p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+
+                  <span className="cert-ledger-line" aria-hidden="true" />
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>

@@ -19,21 +19,13 @@ export default function ProjectsSection() {
       if (!track || !section) return;
 
       const cards = gsap.utils.toArray('.proj-card');
-      const updateFocusedCard = () => {
-        const centerX = window.innerWidth / 2;
-        let closestIdx = 0;
-        let closestDist = Infinity;
+      const updateFocusedCard = (progress = 0) => {
+        const total = cards.length;
+        if (!total) return;
+        const clamped = Math.max(0, Math.min(1, progress));
+        const activeIdx = Math.min(total - 1, Math.max(0, Math.round(clamped * (total - 1))));
         cards.forEach((card, idx) => {
-          const rect = card.getBoundingClientRect();
-          const cardCenter = rect.left + rect.width / 2;
-          const dist = Math.abs(cardCenter - centerX);
-          if (dist < closestDist) {
-            closestDist = dist;
-            closestIdx = idx;
-          }
-        });
-        cards.forEach((card, idx) => {
-          card.classList.toggle('is-focused', idx === closestIdx);
+          card.classList.toggle('is-focused', idx === activeIdx);
         });
       };
 
@@ -49,12 +41,12 @@ export default function ProjectsSection() {
           start: 'top top',
           end: () => `+=${Math.max(700, getDistance())}`,
           invalidateOnRefresh: true,
-          onUpdate: updateFocusedCard,
-          onRefresh: updateFocusedCard
+          onUpdate: (self) => updateFocusedCard(self.progress),
+          onRefresh: (self) => updateFocusedCard(self.progress)
         }
       });
 
-      updateFocusedCard();
+      updateFocusedCard(0);
     }, sectionRef);
 
     ScrollTrigger.refresh();
@@ -121,10 +113,13 @@ export default function ProjectsSection() {
                 </span>
               </div>
 
-              <div className="proj-metric">{project.metric}</div>
-              <div className="proj-metric-label">{project.metricLabel}</div>
-
               <h3 className="proj-title">{project.title}</h3>
+
+              <div className="proj-metric-row">
+                <span className="proj-metric">{project.metric}</span>
+                <span className="proj-metric-label">{project.metricLabel}</span>
+              </div>
+
               <p className="proj-summary">{project.summary}</p>
             </div>
 

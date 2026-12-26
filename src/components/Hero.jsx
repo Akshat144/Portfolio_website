@@ -14,8 +14,8 @@ const ROLES = [
 
 export default function Hero({ ready }) {
   const heroRef = useRef(null);
-  const gridRef = useRef(null);
-  const portraitRef = useRef(null);
+  const stageRef = useRef(null);
+  const cutoutRef = useRef(null);
   const [roleIdx, setRoleIdx] = useState(0);
 
   useEffect(() => {
@@ -28,15 +28,16 @@ export default function Hero({ ready }) {
   // Pre-hide elements on mount so there is ZERO static flash before reveal
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.set('.hero-line-in', { yPercent: 115, opacity: 0 });
+      gsap.set('.hero-line-in', { yPercent: 112, opacity: 0 });
+      gsap.set('.hero-occ-word', { yPercent: 40, opacity: 0 });
       gsap.set('.hero-fade-in', { y: 24, opacity: 0 });
-      gsap.set(portraitRef.current, { clipPath: 'inset(18% 0% 18% 0% round 16px)', opacity: 0, scale: 1.06 });
+      gsap.set(cutoutRef.current, { y: 48, opacity: 0, scale: 0.97 });
 
       // Cinematic Hero -> Approach exit transition on scroll
-      gsap.to(gridRef.current, {
-        y: -56,
-        scale: 0.94,
-        opacity: 0.28,
+      gsap.to(stageRef.current, {
+        y: -52,
+        scale: 0.95,
+        opacity: 0.25,
         ease: 'none',
         scrollTrigger: {
           trigger: heroRef.current,
@@ -54,21 +55,31 @@ export default function Hero({ ready }) {
   useEffect(() => {
     if (!ready) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.14 });
+      const tl = gsap.timeline({ delay: 0.12 });
       tl.to('.hero-line-in', {
         yPercent: 0,
         opacity: 1,
         duration: 0.9,
-        ease: 'power4.out',
-        stagger: 0.1
+        ease: 'power4.out'
       })
         .to(
-          portraitRef.current,
+          '.hero-occ-word',
           {
-            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.78,
+            ease: 'power3.out',
+            stagger: 0.1
+          },
+          '-=0.58'
+        )
+        .to(
+          cutoutRef.current,
+          {
+            y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1,
+            duration: 0.95,
             ease: 'power4.out'
           },
           '-=0.72'
@@ -78,60 +89,46 @@ export default function Hero({ ready }) {
           {
             y: 0,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.7,
             ease: 'power3.out',
-            stagger: 0.07
+            stagger: 0.08
           },
-          '-=0.68'
+          '-=0.62'
         );
     }, heroRef);
 
     return () => ctx.revert();
   }, [ready]);
 
-  const handlePortraitMove = (e) => {
-    const el = portraitRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to(el, {
-      rotateY: x * 10,
-      rotateX: -y * 8,
-      duration: 0.4,
-      ease: 'power2.out',
-      transformPerspective: 900
-    });
-  };
-
-  const handlePortraitLeave = () => {
-    const el = portraitRef.current;
-    if (!el) return;
-    gsap.to(el, {
-      rotateY: 0,
-      rotateX: 0,
-      duration: 0.6,
-      ease: 'power3.out'
-    });
-  };
-
   return (
-    <section id="home" ref={heroRef} className="hero">
-      <div ref={gridRef} className="hero-grid">
-        <div className="hero-copy">
-          <h1 className="hero-title">
-            <span className="hero-mask">
-              <span className="hero-line-in" style={{ display: 'block' }}>
-                Akshat
-              </span>
+    <section id="home" ref={heroRef} className="hero hero-editorial">
+      <div ref={stageRef} className="hero-editorial-stage">
+        {/* Giant Name spanning across the top */}
+        <h1 className="hero-giant-name">
+          <span className="hero-mask">
+            <span className="hero-line-in">
+              AKSHAT AGRAWAL<span className="accent">.</span>
             </span>
-            <span className="hero-mask">
-              <span className="hero-line-in" style={{ display: 'block' }}>
-                Agrawal<span className="accent">.</span>
-              </span>
-            </span>
-          </h1>
+          </span>
+        </h1>
 
+        {/* Occupation split behind left & right of the cutout portrait */}
+        <div className="hero-occupation" aria-hidden="true">
+          <span className="hero-occ-word hero-occ-left">AI SYSTEMS</span>
+          <span className="hero-occ-word hero-occ-right">ENGINEER</span>
+        </div>
+
+        {/* Center Background-Removed Portrait Cutout */}
+        <div ref={cutoutRef} className="hero-cutout-wrap">
+          <img
+            src="./assets/editorial-portrait-cutout.png"
+            alt="Akshat Agrawal"
+            className="hero-cutout-img"
+          />
+        </div>
+
+        {/* Left-side content stack */}
+        <div className="hero-left-panel">
           <div className="hero-role-row hero-fade-in">
             <span className="hero-role-slash">//</span>
             <span key={roleIdx} className="hero-role-text">
@@ -154,23 +151,6 @@ export default function Hero({ ready }) {
               <ArrowUpRight size={16} />
             </a>
           </div>
-        </div>
-
-        <div
-          ref={portraitRef}
-          className="portrait-placeholder has-image"
-          onMouseMove={handlePortraitMove}
-          onMouseLeave={handlePortraitLeave}
-        >
-          <img
-            src="./assets/editorial-portrait.jpg"
-            alt="Akshat Agrawal"
-            className="portrait-img"
-          />
-          <span className="portrait-corner tl" aria-hidden="true" />
-          <span className="portrait-corner tr" aria-hidden="true" />
-          <span className="portrait-corner bl" aria-hidden="true" />
-          <span className="portrait-corner br" aria-hidden="true" />
         </div>
       </div>
     </section>

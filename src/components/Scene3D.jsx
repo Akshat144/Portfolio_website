@@ -351,13 +351,8 @@ export default function Scene3D() {
       innerPoints.rotation.y = -elapsed * 0.28 - scroll * Math.PI * 1.2 * (1 - w3 * 0.5);
       innerPoints.rotation.z = (elapsed * 0.14 + w1 * 0.72) * (1 - w3);
 
-      // Desktop: shift slightly right of center on Hero so the circular planet is visible clear of the portrait
-      // Mobile/tablet: stay centered behind stacked content
-      if (isWide) {
-        worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 0.35;
-      } else {
-        worldGroup.position.x = 0;
-      }
+      // Center the 3D planet cleanly behind the centered editorial Hero portrait cutout
+      worldGroup.position.x = 0;
 
       outerMat.size = (0.062 + w2 * 0.02 - w3 * 0.01) * sizeScale;
       outerMat.opacity = 0.88 - w3 * 0.28;
