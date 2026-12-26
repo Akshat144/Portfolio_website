@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, ShieldCheck } from 'lucide-react';
@@ -31,25 +31,32 @@ function parseCert(raw, idx) {
   };
 }
 
-// Smooth vertical spiral SVG path down the left margin of the timeline
-const SPIRAL_PATH = [
-  'M 28 0',
-  'C 52 28, 52 62, 28 90',
-  'C 4 118, 4 152, 28 180',
-  'C 52 208, 52 242, 28 270',
-  'C 4 298, 4 332, 28 360',
-  'C 52 388, 52 422, 28 450',
-  'C 4 478, 4 512, 28 540',
-  'C 52 568, 52 602, 28 630',
-  'C 4 658, 4 692, 28 720',
-  'C 52 748, 52 782, 28 810',
-  'C 4 838, 4 872, 28 900',
-  'C 52 928, 52 962, 28 1000'
-].join(' ');
+// Generate a true coiled spring / helix spiral SVG path with uniform vertical pitch
+function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
+  const cx = width / 2;
+  const rx = 20;
+  const ry = 22;
+  const pitch = (height - 2 * ry) / loops;
+  const stepsPerLoop = 28;
+  const totalSteps = loops * stepsPerLoop;
+  const parts = [];
+
+  for (let i = 0; i <= totalSteps; i++) {
+    const t = i / stepsPerLoop;
+    const angle = t * Math.PI * 2;
+    const x = cx + Math.sin(angle) * rx;
+    // Uniform vertical progression minus cos*ry creates genuine overlapping coiled loops
+    const y = ry + t * pitch - Math.cos(angle) * ry * 0.62;
+    parts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+
+  return parts.join(' ');
+}
 
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
+  const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -61,15 +68,15 @@ export default function ExperienceSection() {
           strokeDashoffset: length
         });
 
-        // Calibrated so the glowing tip tracks directly at the vertical middle of the viewport
+        // scrub: true with uniform pitch locks the leading red coil tip right at the vertical middle (50%) of the screen
         gsap.to(path, {
           strokeDashoffset: 0,
           ease: 'none',
           scrollTrigger: {
             trigger: '.timeline-wrap',
-            start: 'top 52%',
+            start: 'top 50%',
             end: 'bottom 50%',
-            scrub: 0.35
+            scrub: true
           }
         });
       }
@@ -122,21 +129,23 @@ export default function ExperienceSection() {
             aria-hidden="true"
           >
             <path
-              d={SPIRAL_PATH}
+              d={spiralPath}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.12)"
-              strokeWidth="2.5"
+              stroke="rgba(255, 255, 255, 0.14)"
+              strokeWidth="2"
               vectorEffect="non-scaling-stroke"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
             <path
               ref={spiralPathRef}
-              d={SPIRAL_PATH}
+              d={spiralPath}
               fill="none"
               stroke="url(#spiralGrad)"
-              strokeWidth="3"
+              strokeWidth="2.5"
               vectorEffect="non-scaling-stroke"
               strokeLinecap="round"
+              strokeLinejoin="round"
               className="timeline-spiral-active"
             />
             <defs>

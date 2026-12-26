@@ -28,9 +28,9 @@ export default function AboutSection() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from('.about-text-reveal', {
-        y: 36,
+        y: 32,
         opacity: 0,
-        duration: 0.75,
+        duration: 0.72,
         ease: 'power3.out',
         stagger: 0.08,
         scrollTrigger: {
@@ -42,16 +42,16 @@ export default function AboutSection() {
       gsap.utils.toArray('.approach-tile').forEach((tile, i) => {
         gsap.fromTo(
           tile,
-          { y: 90 + i * 28, opacity: 0.1 },
+          { x: 140 + i * 95, opacity: 0 },
           {
-            y: 0,
+            x: 0,
             opacity: 1,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: ref.current,
-              start: `top ${90 - i * 6}%`,
-              end: `top ${38 - i * 5}%`,
-              scrub: 0.55
+              start: `top ${92 - i * 6}%`,
+              end: `top ${42 - i * 4}%`,
+              scrub: 0.45
             }
           }
         );

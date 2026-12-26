@@ -1024,7 +1024,16 @@ button {
 
 .wins-stack-head {
   text-align: center;
-  margin-bottom: 44px;
+  margin-bottom: 32px;
+}
+
+.wins-stack-head.sticky-wins-head {
+  position: sticky;
+  top: 60px;
+  z-index: 20;
+  padding: 20px 0 24px;
+  background: linear-gradient(180deg, rgba(7, 7, 8, 0.96) 0%, rgba(7, 7, 8, 0.88) 72%, rgba(7, 7, 8, 0) 100%);
+  pointer-events: none;
 }
 
 .wins-stack-head .section-eyebrow {
@@ -1037,15 +1046,15 @@ button {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding-bottom: 24px;
+  padding-bottom: 32px;
 }
 
 .win-stack-card {
   position: sticky;
-  top: calc(96px + var(--idx) * 16px);
+  top: calc(188px + var(--idx) * 14px);
   width: 100%;
-  height: 224px;
-  padding: 28px 32px;
+  height: 210px;
+  padding: 26px 30px;
   border-radius: 18px;
   background: #101014;
   border: 1px solid rgba(255, 255, 255, 0.14);

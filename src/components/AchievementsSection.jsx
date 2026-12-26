@@ -20,8 +20,8 @@ export default function AchievementsSection() {
           ease: 'none',
           scrollTrigger: {
             trigger: nextCard,
-            start: 'top 80%',
-            end: 'top 25%',
+            start: 'top 78%',
+            end: 'top 32%',
             scrub: true
           }
         });
@@ -39,7 +39,7 @@ export default function AchievementsSection() {
   return (
     <section id="achievements" ref={ref} className="wins-stack-section">
       <div className="wins-stack-inner">
-        <div className="wins-stack-head">
+        <div className="wins-stack-head sticky-wins-head">
           <div className="section-eyebrow">03 / Proof &amp; Rankings</div>
           <h2 className="section-title">
             Competitive <span className="dim">Wins</span>
@@ -59,7 +59,9 @@ export default function AchievementsSection() {
             >
               <div className="win-card-top">
                 <div className="win-rank">{item.rank}</div>
-                <div className="win-index">{String(idx + 1).padStart(2, '0')} / {String(HACKATHONS.length).padStart(2, '0')}</div>
+                <div className="win-index">
+                  {String(idx + 1).padStart(2, '0')} / {String(HACKATHONS.length).padStart(2, '0')}
+                </div>
               </div>
               <div className="win-card-bottom">
                 <div className="win-scale">{item.scale}</div>
