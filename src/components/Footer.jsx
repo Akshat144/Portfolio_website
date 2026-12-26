@@ -24,7 +24,28 @@ export default function Footer() {
     };
     tick();
     const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
+
+    const updateOverlap = () => {
+      const head = document.querySelector('.footer-head');
+      const emailRow = document.querySelector('.footer-email-row');
+      const form = document.querySelector('.footer-form-card');
+      if (!head || !emailRow || !form) return;
+      const hRect = head.getBoundingClientRect();
+      const eRect = emailRow.getBoundingClientRect();
+      const fRect = form.getBoundingClientRect();
+      const overlapping = window.innerWidth <= 900 && eRect.top < hRect.bottom - 4 && fRect.bottom > hRect.top;
+      head.classList.toggle('is-overlapping', overlapping);
+    };
+
+    window.addEventListener('scroll', updateOverlap, { passive: true });
+    window.addEventListener('resize', updateOverlap);
+    updateOverlap();
+
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('scroll', updateOverlap);
+      window.removeEventListener('resize', updateOverlap);
+    };
   }, []);
 
   const copyEmail = async () => {

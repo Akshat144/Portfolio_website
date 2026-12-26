@@ -105,7 +105,33 @@ export default function ExperienceSection() {
       });
     }, ref);
 
-    return () => ctx.revert();
+    const root = ref.current;
+    const updateOverlaps = () => {
+      if (!root) return;
+      const pairs = [
+        ['.timeline-head', '.timeline-wrap'],
+        ['.certs-header-row', '.cert-index']
+      ];
+      pairs.forEach(([headSel, contentSel]) => {
+        const head = root.querySelector(headSel);
+        const content = root.querySelector(contentSel);
+        if (!head || !content) return;
+        const hRect = head.getBoundingClientRect();
+        const cRect = content.getBoundingClientRect();
+        const overlapping = cRect.top < hRect.bottom - 4 && cRect.bottom > hRect.top;
+        head.classList.toggle('is-overlapping', overlapping);
+      });
+    };
+
+    window.addEventListener('scroll', updateOverlaps, { passive: true });
+    window.addEventListener('resize', updateOverlaps);
+    updateOverlaps();
+
+    return () => {
+      window.removeEventListener('scroll', updateOverlaps);
+      window.removeEventListener('resize', updateOverlaps);
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {

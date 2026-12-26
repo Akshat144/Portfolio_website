@@ -83,7 +83,27 @@ export default function AboutSection() {
       });
     });
 
-    return () => mm.revert();
+    const root = ref.current;
+    const updateOverlap = () => {
+      if (!root) return;
+      const head = root.querySelector('.about-compact-head');
+      const grid = root.querySelector('.approach-grid');
+      if (!head || !grid) return;
+      const hRect = head.getBoundingClientRect();
+      const gRect = grid.getBoundingClientRect();
+      const overlapping = window.innerWidth <= 900 && gRect.top < hRect.bottom - 4 && gRect.bottom > hRect.top;
+      head.classList.toggle('is-overlapping', overlapping);
+    };
+
+    window.addEventListener('scroll', updateOverlap, { passive: true });
+    window.addEventListener('resize', updateOverlap);
+    updateOverlap();
+
+    return () => {
+      window.removeEventListener('scroll', updateOverlap);
+      window.removeEventListener('resize', updateOverlap);
+      mm.revert();
+    };
   }, []);
 
   return (
