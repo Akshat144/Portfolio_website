@@ -26,32 +26,25 @@ export default function AboutSection() {
   const ref = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.about-text-reveal', {
-        y: 32,
-        opacity: 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: 'top 80%'
-        }
-      });
+    const mm = gsap.matchMedia();
 
+    mm.add('(min-width: 901px)', () => {
       const tiles = gsap.utils.toArray('.approach-tile');
-      gsap.set(tiles, { x: 200, opacity: 0 });
+      // Start all 3 cards clearly off to the right so even card 01 is visibly animated in as user scrolls
+      gsap.set(tiles, { x: 260, opacity: 0 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: ref.current,
-          start: 'top 82%',
-          end: 'top 18%',
-          scrub: 0.45
+          pin: true,
+          start: 'top top',
+          end: '+=1250',
+          scrub: 0.6,
+          invalidateOnRefresh: true
         }
       });
 
-      // Strict one-by-one sequential horizontal entrance as the user scrolls
+      // Strictly sequential one-by-one glide with a short hold at the end
       tiles.forEach((tile, i) => {
         tl.to(
           tile,
@@ -61,19 +54,41 @@ export default function AboutSection() {
             duration: 1,
             ease: 'power2.out'
           },
-          i * 0.92
+          i * 1.15
         );
       });
-    }, ref);
-    return () => ctx.revert();
+      tl.to({}, { duration: 0.35 });
+    });
+
+    mm.add('(max-width: 900px)', () => {
+      const tiles = gsap.utils.toArray('.approach-tile');
+      tiles.forEach((tile) => {
+        gsap.fromTo(
+          tile,
+          { x: 60, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: tile,
+              start: 'top 86%'
+            }
+          }
+        );
+      });
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (
     <section id="about" ref={ref} className="about-section">
       <div className="about-compact-inner">
         <div className="about-compact-head">
-          <div className="section-eyebrow about-text-reveal">01 / Approach</div>
-          <h2 className="about-statement about-text-reveal">
+          <div className="section-eyebrow">01 / Approach</div>
+          <h2 className="about-statement">
             Less demo fluff. <span className="accent">Real systems</span> that ship.
           </h2>
         </div>

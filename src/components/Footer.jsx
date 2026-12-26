@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Download } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, Loader2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 
 export default function Footer() {
   const [copied, setCopied] = useState(false);
   const [time, setTime] = useState('');
   const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     const tick = () => {
@@ -28,15 +32,53 @@ export default function Footer() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+      window.prompt('Copy email address:', PROFILE.email);
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio Message from ${form.name || 'Visitor'}`);
-    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    if (status === 'sending') return;
+
+    setStatus('sending');
+    setFeedback('');
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+          _subject: `Portfolio message from ${form.name.trim() || 'Visitor'}`,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || data.success === 'false') {
+        throw new Error(data.message || 'Could not send message right now.');
+      }
+
+      setStatus('sent');
+      setFeedback('Message sent directly to Akshat. Thanks for reaching out!');
+      setForm({ name: '', email: '', message: '' });
+      setTimeout(() => {
+        setStatus('idle');
+      }, 4500);
+    } catch (err) {
+      setStatus('error');
+      setFeedback(
+        err?.message ||
+          `Sending failed. Please copy ${PROFILE.email} and email directly.`
+      );
+    }
   };
 
   return (
@@ -59,9 +101,9 @@ export default function Footer() {
                 href={PROFILE.resume}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-ghost"
+                className="btn-ghost btn-fill-red"
               >
-                <Download size={15} /> Resume PDF
+                <Download size={15} /> <span>Resume PDF</span>
               </a>
             </div>
           </div>
@@ -74,6 +116,7 @@ export default function Footer() {
                 type="text"
                 placeholder="Your name"
                 required
+                disabled={status === 'sending'}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
@@ -85,6 +128,7 @@ export default function Footer() {
                 type="email"
                 placeholder="you@company.com"
                 required
+                disabled={status === 'sending'}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -96,18 +140,51 @@ export default function Footer() {
                 rows="3"
                 placeholder="Tell me about the role or project..."
                 required
+                disabled={status === 'sending'}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
               />
             </div>
-            <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-              Send Message <ArrowUpRight size={15} />
+
+            <button
+              type="submit"
+              className="btn-primary btn-fill-white"
+              style={{ width: '100%', justifyContent: 'center' }}
+              disabled={status === 'sending'}
+            >
+              {status === 'sending' ? (
+                <>
+                  <Loader2 size={15} className="spin-icon" />
+                  <span>Sending...</span>
+                </>
+              ) : status === 'sent' ? (
+                <>
+                  <Check size={15} />
+                  <span>Message Sent</span>
+                </>
+              ) : (
+                <>
+                  <span>Send Message</span>
+                  <ArrowUpRight size={15} />
+                </>
+              )}
             </button>
+
+            {feedback && (
+              <p
+                className={`form-feedback ${status === 'error' ? 'is-error' : 'is-success'}`}
+                role="status"
+              >
+                {feedback}
+              </p>
+            )}
           </form>
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 {PROFILE.name} · {PROFILE.location}</span>
+          <span>
+            © 2026 {PROFILE.name} · {PROFILE.location}
+          </span>
           <span>Local Time · {time || 'IST'}</span>
           <div className="footer-socials">
             <a href={PROFILE.github} target="_blank" rel="noreferrer">
