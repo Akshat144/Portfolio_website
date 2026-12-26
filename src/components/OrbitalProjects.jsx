@@ -3,64 +3,62 @@ import { PROJECTS } from '../data/portfolioData';
 
 export default function OrbitalProjects() {
   return (
-    <section id="work" className="stack-projects-section">
-      <div className="stack-header">
-        <span className="mono-label">03 // SELECTED WORKS — STACKED DOSSIER</span>
-        <h2 className="section-heading">Shipped Projects</h2>
+    <section id="work" className="hcards-section">
+      {/* Stays pinned at the top for the ENTIRE duration of the project stack */}
+      <div className="hcards-sticky-header">
+        <span className="mono-label">03 // SELECTED WORKS</span>
+        <h2 className="hcards-heading">Shipped Projects</h2>
       </div>
 
-      <div className="stack-deck">
+      <div className="hcards-deck">
         {PROJECTS.map((proj, idx) => (
           <article
             key={proj.id}
-            className="stack-card"
+            className="hcard"
             style={{
-              top: `${74 + idx * 24}px`,
+              top: `${164 + idx * 22}px`,
               zIndex: idx + 1
             }}
           >
-            <div className="stack-card-tab">
-              <span className="stack-tab-code">{proj.code}</span>
-              <span className="stack-tab-title">{proj.title}</span>
-              <span className="stack-tab-year">{proj.year}</span>
+            <div className="hcard-strip">
+              <span className="hcard-code">{proj.code}</span>
+              <span className="hcard-strip-title">{proj.title}</span>
+              <span className="hcard-year">{proj.year}</span>
             </div>
 
-            <div className="stack-card-body">
-              <div className="stack-card-left">
-                <h3 className="stack-card-heading">{proj.title}</h3>
-                <p className="stack-card-summary">{proj.summary}</p>
-                <div className="dossier-stack">
-                  {proj.stack.map((tech) => (
+            <div className="hcard-body">
+              <div className="hcard-left">
+                <h3 className="hcard-title">{proj.title}</h3>
+                <p className="hcard-summary">{proj.summary}</p>
+                <div className="hcard-stack">
+                  {proj.stack.slice(0, 5).map((tech) => (
                     <span key={tech}>{tech}</span>
                   ))}
                 </div>
-                <div className="dossier-actions">
+              </div>
+
+              <div className="hcard-right">
+                <div className="hcard-metric">{proj.metric}</div>
+                <div className="hcard-metric-label">{proj.metricLabel}</div>
+                <div className="hcard-actions">
                   {proj.liveUrl && (
                     <a
                       href={proj.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-sharp primary"
+                      className="hcard-btn primary"
                     >
-                      Open Live App <ArrowUpRight size={15} />
+                      Live <ArrowUpRight size={13} />
                     </a>
                   )}
                   <a
                     href={proj.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sharp ghost"
+                    className="hcard-btn ghost"
                   >
-                    <Github size={15} /> Source Code
+                    <Github size={13} /> Code
                   </a>
-                </div>
-              </div>
-
-              <div className="stack-card-right">
-                <div className="stack-metric-val">{proj.metric}</div>
-                <div className="stack-metric-label">{proj.metricLabel}</div>
-                <div className="stack-index-num">
-                  {proj.id} / 0{PROJECTS.length}
                 </div>
               </div>
             </div>

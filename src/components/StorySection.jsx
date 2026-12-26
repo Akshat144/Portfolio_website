@@ -117,9 +117,9 @@ export default function StorySection() {
         const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
         const p = Math.min(1, Math.max(0, -rect.top / scrollable));
 
-        // Gentle idle alive-loop when user pauses scrolling inside the story stage
+        // Gentle alive micro-loop when user pauses scrolling
         const idleMs = now - lastScrollAt;
-        const idleAmp = idleMs > 240 && p > 0.05 && p < 0.96 ? 0.55 : 0;
+        const idleAmp = idleMs > 240 && p > 0.04 && p < 0.96 ? 0.55 : 0;
         const idleOffset = Math.sin(now * 0.0014) * idleAmp;
 
         if (ready && video.duration > 0) {
@@ -140,29 +140,31 @@ export default function StorySection() {
           node.style.visibility = env.opacity > 0.01 ? 'visible' : 'hidden';
         });
 
-        // Seamless single-character handoff: starts invisible at p=0 until Hero bot fades out
+        // Solid framed character rig moves smoothly from center -> RIGHT -> LEFT -> RIGHT -> LEFT
         if (rigRef.current) {
-          const entryOp = rect.top > window.innerHeight * 0.25 ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.25 - rect.top) / (window.innerHeight * 0.3)));
+          const entryOp =
+            rect.top > window.innerHeight * 0.25
+              ? 0
+              : Math.min(1, Math.max(0, (window.innerHeight * 0.25 - rect.top) / (window.innerHeight * 0.28)));
           let xVw = 0;
           if (p < 0.08) {
-            xVw = easeInOut(p / 0.08) * 24;
+            xVw = easeInOut(p / 0.08) * 23;
           } else if (p < 0.24) {
-            xVw = 24;
+            xVw = 23;
           } else if (p < 0.34) {
-            xVw = 24 - easeInOut((p - 0.24) / 0.1) * 48;
+            xVw = 23 - easeInOut((p - 0.24) / 0.1) * 46;
           } else if (p < 0.5) {
-            xVw = -24;
+            xVw = -23;
           } else if (p < 0.6) {
-            xVw = -24 + easeInOut((p - 0.5) / 0.1) * 48;
+            xVw = -23 + easeInOut((p - 0.5) / 0.1) * 46;
           } else if (p < 0.76) {
-            xVw = 24;
+            xVw = 23;
           } else if (p < 0.85) {
-            xVw = 24 - easeInOut((p - 0.76) / 0.09) * 48;
+            xVw = 23 - easeInOut((p - 0.76) / 0.09) * 46;
           } else {
-            xVw = -24;
+            xVw = -23;
           }
-          // Subtle alive hover drift when idle
-          const idleY = idleMs > 240 ? Math.sin(now * 0.0018) * 6 : 0;
+          const idleY = idleMs > 240 ? Math.sin(now * 0.0018) * 5 : 0;
           rigRef.current.style.opacity = entryOp.toFixed(3);
           rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, ${idleY.toFixed(1)}px, 0)`;
         }
@@ -180,15 +182,16 @@ export default function StorySection() {
   return (
     <section id="story" ref={wrapperRef} className="story-pin-wrapper-v8">
       <div className="story-sticky-stage">
+        {/* 100% SOLID character inside sleek rounded cinema frame (matches sr2.jpg reference!) */}
         <div className="story-suit-layer">
-          <div ref={rigRef} className="story-video-rig-v8">
+          <div ref={rigRef} className="story-framed-card">
             <video
               ref={videoRef}
-              src="./assets/hero-story.webm"
+              src="./assets/hero-story.mp4"
               muted
               playsInline
               preload="auto"
-              className="story-hero-video-v8"
+              className="story-framed-video"
             />
           </div>
         </div>

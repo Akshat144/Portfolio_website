@@ -1,64 +1,92 @@
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EXPERIENCE, HACKATHONS, CERTIFICATIONS } from '../data/portfolioData';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export default function CredentialsSection() {
-  const ref = useRef(null);
+  const timelineRef = useRef(null);
+  const fillRef = useRef(null);
+  const itemRefs = useRef([]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.cred-reveal', {
-        y: 36,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: ref.current,
-          start: 'top 74%'
-        }
-      });
-    }, ref);
-    return () => ctx.revert();
+    let rafId;
+
+    const tick = () => {
+      const el = timelineRef.current;
+      if (el && fillRef.current) {
+        const rect = el.getBoundingClientRect();
+        const triggerStart = window.innerHeight * 0.78;
+        const total = Math.max(1, rect.height - 60);
+        const progress = Math.min(1, Math.max(0.08, (triggerStart - rect.top) / total));
+
+        // Red -> Green vertical line grows downward smoothly as you scroll!
+        fillRef.current.style.transform = `scaleY(${progress.toFixed(3)})`;
+
+        itemRefs.current.forEach((node, idx) => {
+          if (!node) return;
+          // 1st experience is immediately visible (no zooming intro icon!)
+          const threshold = idx === 0 ? 0 : idx / Math.max(1, EXPERIENCE.length);
+          const lit = progress >= threshold;
+          node.classList.toggle('is-lit', lit);
+        });
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   return (
-    <section id="about" ref={ref} className="credentials-section">
-      <div className="cred-reveal">
-        <span className="mono-label">04 // TRACK RECORD</span>
-        <h2 className="section-heading">Experience &amp; Proof</h2>
+    <section id="about" className="credentials-section-v9">
+      <div className="cred-header-v9">
+        <span className="mono-label">04 // EXPERIENCE &amp; TRACK RECORD</span>
+        <h2 className="section-heading">Experience Timeline</h2>
       </div>
 
-      <div className="cred-grid">
-        <div>
-          {EXPERIENCE.map((item) => (
-            <article key={item.role + item.org} className="exp-row cred-reveal">
-              <div className="exp-period">{item.period}</div>
-              <h3 className="exp-role">{item.role}</h3>
-              <div className="exp-org">{item.org}</div>
-              <p className="exp-detail">{item.detail}</p>
-            </article>
-          ))}
+      {/* Scroll-Driven Red -> Green Vertical Timeline (1st experience immediately visible!) */}
+      <div ref={timelineRef} className="timeline-track">
+        <div className="timeline-rail" aria-hidden="true">
+          <div ref={fillRef} className="timeline-rail-fill" />
         </div>
 
-        <div className="hack-grid">
-          {HACKATHONS.map((h) => (
-            <article key={h.title} className="hack-card cred-reveal">
-              <div>
-                <span className="hack-rank">{h.rank}</span>
-                <span className="hack-scale">{h.scale}</span>
+        <div className="timeline-items">
+          {EXPERIENCE.map((item, idx) => (
+            <article
+              key={item.role + item.org}
+              ref={(el) => {
+                itemRefs.current[idx] = el;
+              }}
+              className={`timeline-item ${idx === 0 ? 'is-lit' : ''}`}
+            >
+              <span className="timeline-dot" aria-hidden="true" />
+              <div className="timeline-card">
+                <div className="exp-period">{item.period}</div>
+                <h3 className="exp-role">{item.role}</h3>
+                <div className="exp-org">{item.org}</div>
+                <p className="exp-detail">{item.detail}</p>
               </div>
-              <h3 className="hack-title">{h.title}</h3>
-              <p className="hack-detail">{h.detail}</p>
             </article>
           ))}
         </div>
       </div>
 
-      <div className="certs-strip cred-reveal">
+      {/* Hackathons & Rankings */}
+      <div className="hack-header-v9">
+        <span className="mono-label">COMPETITIVE &amp; HACKATHONS</span>
+      </div>
+      <div className="hack-grid-v9">
+        {HACKATHONS.map((h) => (
+          <article key={h.title} className="hack-card-v9">
+            <div>
+              <span className="hack-rank">{h.rank}</span>
+              <span className="hack-scale">{h.scale}</span>
+            </div>
+            <h3 className="hack-title">{h.title}</h3>
+            <p className="hack-detail">{h.detail}</p>
+          </article>
+        ))}
+      </div>
+
+      <div className="certs-strip">
         <span className="mono-label">CERTIFICATIONS &amp; TRAINING</span>
         <div className="certs-list">
           {CERTIFICATIONS.map((c) => (
