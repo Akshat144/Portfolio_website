@@ -305,6 +305,11 @@ export default function Scene3D() {
       const w2 = smoothstep(0.42, 0.62, scroll);
       const w3 = smoothstep(0.68, 0.88, scroll);
       const isWide = window.innerWidth > 900;
+      const isPhone = window.innerWidth <= 640;
+      const worldScale = isPhone ? 0.62 : isWide ? 1 : 0.74;
+      const sizeScale = isPhone ? 0.78 : isWide ? 1 : 0.88;
+
+      worldGroup.scale.setScalar(worldScale);
 
       // Morph outer cloud
       const outerAttr = outerGeo.attributes.position;
@@ -332,7 +337,7 @@ export default function Scene3D() {
 
       // Dynamic camera choreography synced to scroll
       const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.8;
-      camera.position.z = isWide ? baseZ : baseZ + 1.4;
+      camera.position.z = isPhone ? baseZ + 2.2 : isWide ? baseZ : baseZ + 1.6;
       camera.position.x = mouse.x * 0.65 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 1.1 * (1 - w3);
       camera.position.y = mouse.y * 0.45 * (1 - w3 * 0.6) + w2 * 0.2 - w3 * 0.25;
       camera.lookAt(0, 0, 0);
@@ -354,9 +359,9 @@ export default function Scene3D() {
         worldGroup.position.x = 0;
       }
 
-      outerMat.size = 0.062 + w2 * 0.02 - w3 * 0.01;
+      outerMat.size = (0.062 + w2 * 0.02 - w3 * 0.01) * sizeScale;
       outerMat.opacity = 0.88 - w3 * 0.28;
-      innerMat.size = 0.056 + Math.sin(elapsed * 1.8) * 0.006 - w3 * 0.008;
+      innerMat.size = (0.056 + Math.sin(elapsed * 1.8) * 0.006 - w3 * 0.008) * sizeScale;
       innerMat.opacity = 0.9 - w3 * 0.42;
 
       stars.rotation.y = elapsed * 0.015;
