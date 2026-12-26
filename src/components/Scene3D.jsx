@@ -346,10 +346,10 @@ export default function Scene3D() {
       innerPoints.rotation.y = -elapsed * 0.28 - scroll * Math.PI * 1.2 * (1 - w3 * 0.5);
       innerPoints.rotation.z = (elapsed * 0.14 + w1 * 0.72) * (1 - w3);
 
-      // Desktop: shift right only on Hero (clear headline); keep Experience/Certs helix centered in the middle
+      // Desktop: shift slightly right of center on Hero so the circular planet is visible clear of the portrait
       // Mobile/tablet: stay centered behind stacked content
       if (isWide) {
-        worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 1.55;
+        worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 0.35;
       } else {
         worldGroup.position.x = 0;
       }

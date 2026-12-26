@@ -32,8 +32,8 @@ export default function AboutSection() {
 
     mm.add('(min-width: 901px)', () => {
       const tiles = gsap.utils.toArray('.approach-tile');
-      // Start all 3 cards clearly off to the right so even card 01 is visibly animated in as user scrolls
-      gsap.set(tiles, { x: 260, opacity: 0 });
+      // Start all 3 cards clearly below so each card visibly glides in vertically as user scrolls
+      gsap.set(tiles, { y: 120, opacity: 0 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -46,12 +46,12 @@ export default function AboutSection() {
         }
       });
 
-      // Strictly sequential one-by-one glide with a short hold at the end
+      // Strictly sequential one-by-one vertical rise with a short hold at the end
       tiles.forEach((tile, i) => {
         tl.to(
           tile,
           {
-            x: 0,
+            y: 0,
             opacity: 1,
             duration: 1,
             ease: 'power2.out'
@@ -67,15 +67,15 @@ export default function AboutSection() {
       tiles.forEach((tile) => {
         gsap.fromTo(
           tile,
-          { x: 84, opacity: 0 },
+          { y: 64, opacity: 0 },
           {
-            x: 0,
+            y: 0,
             opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: tile,
-              start: 'top 90%',
-              end: 'top 56%',
+              start: 'top 92%',
+              end: 'top 58%',
               scrub: true,
               invalidateOnRefresh: true
             }

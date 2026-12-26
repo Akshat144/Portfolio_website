@@ -1,11 +1,26 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Award, BadgeCheck, Code2, Cpu, RotateCw, Sparkles } from 'lucide-react';
 import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
 import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const CERT_CATEGORIES = ['All', 'AI & Data', 'Core CS', 'Engineering', 'Applied'];
+
+const CERT_NOTES = {
+  'AI for Data Analysis (Coursera)': 'Applied AI workflows for exploratory analysis, insights generation, and structured reporting.',
+  'Data Structures & Algorithms': 'Problem-solving foundation across trees, graphs, dynamic programming, and complexity tuning.',
+  'Python Developer': 'Production Python fundamentals, automation scripts, data parsing, and clean modular design.',
+  'Software Engineer & Java': 'Core software engineering assessments covering OOP, Java collections, and algorithmic rigor.',
+  'Java Foundations': 'Oracle-verified mastery of Java syntax, types, control flow, and object-oriented patterns.',
+  'GenAI Data Analytics': 'Industry simulation exploring generative AI analytics pipelines and business storytelling.',
+  'C Programming Training': 'Low-level systems fluency covering pointers, memory management, and compiled execution.',
+  'Robotics Workshop': 'Hands-on hardware/software integration workshop hosted by MANIT Bhopal.',
+  'HackShield & Design Unlocked': 'Competitive security & product design workshops organized by MU ACM.'
+};
 
 function parseCert(raw, idx) {
   const parts = raw.split('—').map((s) => s.trim());
@@ -22,8 +37,22 @@ function parseCert(raw, idx) {
     num: String(idx + 1).padStart(2, '0'),
     issuer,
     title,
-    category
+    category,
+    note: CERT_NOTES[title] || `Verified ${category.toLowerCase()} credential awarded by ${issuer}.`
   };
+}
+
+function getCategoryIcon(category) {
+  switch (category) {
+    case 'AI & Data':
+      return Sparkles;
+    case 'Engineering':
+      return Code2;
+    case 'Applied':
+      return Cpu;
+    default:
+      return Award;
+  }
 }
 
 // Generate a true coiled spring / helix spiral SVG path with uniform vertical pitch
@@ -50,9 +79,33 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
+  const certGridRef = useRef(null);
+  const hasScrolledCertsRef = useRef(false);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [flippedMap, setFlippedMap] = useState({});
 
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
   const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: credentials.length };
+    credentials.forEach((c) => {
+      counts[c.category] = (counts[c.category] || 0) + 1;
+    });
+    return counts;
+  }, [credentials]);
+
+  const visibleCreds = useMemo(
+    () =>
+      activeCategory === 'All'
+        ? credentials
+        : credentials.filter((c) => c.category === activeCategory),
+    [activeCategory, credentials]
+  );
+
+  const toggleFlip = (title) => {
+    setFlippedMap((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -99,46 +152,39 @@ export default function ExperienceSection() {
         }
       });
 
-      const rows = gsap.utils.toArray('.cert-row');
-      rows.forEach((row, idx) => {
-        const rule = row.querySelector('.cert-row-rule');
-        const fromX = idx % 2 === 0 ? -18 : 18;
-
+      // Unique 3D perspective unfold wave for the credential cards on first scroll
+      const certCards = gsap.utils.toArray('.cert-vault-card');
+      if (certCards.length) {
         gsap.fromTo(
-          row,
-          { x: fromX, opacity: 0 },
+          certCards,
           {
-            x: 0,
+            rotateX: -56,
+            y: 44,
+            scale: 0.92,
+            opacity: 0,
+            transformPerspective: 1000,
+            transformOrigin: 'center top'
+          },
+          {
+            rotateX: 0,
+            y: 0,
+            scale: 1,
             opacity: 1,
-            duration: 0.42,
-            ease: 'power2.out',
+            duration: 0.7,
+            ease: 'power3.out',
+            stagger: { amount: 0.42, from: 'start' },
+            clearProps: 'transform',
             scrollTrigger: {
-              trigger: row,
-              start: 'top 99%',
-              toggleActions: 'play none none reverse',
-              invalidateOnRefresh: true
+              trigger: '.cert-vault-grid',
+              start: 'top 88%',
+              once: true,
+              onEnter: () => {
+                hasScrolledCertsRef.current = true;
+              }
             }
           }
         );
-
-        if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.5,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 99%',
-                toggleActions: 'play none none reverse',
-                invalidateOnRefresh: true
-              }
-            }
-          );
-        }
-      });
+      }
     }, ref);
 
     const root = ref.current;
@@ -152,58 +198,55 @@ export default function ExperienceSection() {
         },
         {
           head: root.querySelector('.certs-header-row'),
-          content: root.querySelector('.cert-index'),
+          content: root.querySelector('.cert-vault-shell'),
           offset: -4
         }
       ];
     });
 
-    const updateFocusedCert = () => {
-      if (!root) return;
-      const certRows = Array.from(root.querySelectorAll('.cert-row'));
-      if (!certRows.length) return;
-      const focusLine = window.innerHeight * 0.56;
-      let activeIdx = -1;
-      let closestDist = Infinity;
-
-      certRows.forEach((row, idx) => {
-        const rect = row.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.78 && rect.bottom >= 90) {
-          const center = rect.top + rect.height / 2;
-          const dist = Math.abs(center - focusLine);
-          if (dist < closestDist) {
-            closestDist = dist;
-            activeIdx = idx;
-          }
-        }
-      });
-
-      certRows.forEach((row, idx) => {
-        row.classList.toggle('is-lit', idx === activeIdx);
-      });
-    };
-
     const handleRefresh = () => {
       ScrollTrigger.refresh();
-      updateFocusedCert();
     };
-    window.addEventListener('scroll', updateFocusedCert, { passive: true });
-    window.addEventListener('resize', updateFocusedCert);
     window.addEventListener('load', handleRefresh);
     if (document.fonts?.ready) {
       document.fonts.ready.then(handleRefresh);
     }
     ScrollTrigger.refresh();
-    updateFocusedCert();
 
     return () => {
-      window.removeEventListener('scroll', updateFocusedCert);
-      window.removeEventListener('resize', updateFocusedCert);
       window.removeEventListener('load', handleRefresh);
       unbindOverlap();
       ctx.revert();
     };
   }, []);
+
+  // Re-trigger snappy 3D unfold wave when user switches category filter
+  useEffect(() => {
+    if (!hasScrolledCertsRef.current || !certGridRef.current) return;
+    const cards = certGridRef.current.querySelectorAll('.cert-vault-card');
+    if (!cards.length) return;
+    gsap.fromTo(
+      cards,
+      {
+        rotateX: -48,
+        y: 26,
+        scale: 0.94,
+        opacity: 0,
+        transformPerspective: 950,
+        transformOrigin: 'center top'
+      },
+      {
+        rotateX: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.48,
+        ease: 'power3.out',
+        stagger: 0.045,
+        clearProps: 'transform'
+      }
+    );
+  }, [activeCategory]);
 
   return (
     <section id="experience" ref={ref} className="timeline-section">
@@ -216,58 +259,58 @@ export default function ExperienceSection() {
           </div>
 
           <div className="timeline-wrap timeline-spiral-wrap">
-          <svg
-            className="timeline-spiral-svg"
-            viewBox="0 0 56 1000"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d={spiralPath}
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.14)"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              ref={spiralPathRef}
-              d={spiralPath}
-              fill="none"
-              stroke="url(#spiralGrad)"
-              strokeWidth="2.5"
-              vectorEffect="non-scaling-stroke"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="timeline-spiral-active"
-            />
-            <defs>
-              <linearGradient id="spiralGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#dc2626" />
-                <stop offset="50%" stopColor="#ef4444" />
-                <stop offset="100%" stopColor="#f43f5e" />
-              </linearGradient>
-            </defs>
-          </svg>
+            <svg
+              className="timeline-spiral-svg"
+              viewBox="0 0 56 1000"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d={spiralPath}
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.14)"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                ref={spiralPathRef}
+                d={spiralPath}
+                fill="none"
+                stroke="url(#spiralGrad)"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="timeline-spiral-active"
+              />
+              <defs>
+                <linearGradient id="spiralGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#dc2626" />
+                  <stop offset="50%" stopColor="#ef4444" />
+                  <stop offset="100%" stopColor="#f43f5e" />
+                </linearGradient>
+              </defs>
+            </svg>
 
-          {EXPERIENCE.map((item, idx) => (
-            <article key={`${item.role}-${item.org}`} className="timeline-card">
-              <span className="timeline-dot" aria-hidden="true" />
-              <div className="timeline-card-left">
-                <div className="timeline-card-meta">
-                  <span className="timeline-card-index">{String(idx + 1).padStart(2, '0')}</span>
-                  <span className="timeline-period">{item.period}</span>
+            {EXPERIENCE.map((item, idx) => (
+              <article key={`${item.role}-${item.org}`} className="timeline-card">
+                <span className="timeline-dot" aria-hidden="true" />
+                <div className="timeline-card-left">
+                  <div className="timeline-card-meta">
+                    <span className="timeline-card-index">{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="timeline-period">{item.period}</span>
+                  </div>
+                  <h3 className="timeline-role">{item.role}</h3>
+                  <div className="timeline-org">{item.org}</div>
                 </div>
-                <h3 className="timeline-role">{item.role}</h3>
-                <div className="timeline-org">{item.org}</div>
-              </div>
-              <div className="timeline-card-right">
-                <p className="timeline-detail">{item.detail}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="timeline-card-right">
+                  <p className="timeline-detail">{item.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
 
         <div className="certs-block">
@@ -277,16 +320,98 @@ export default function ExperienceSection() {
             </RevealHeading>
           </div>
 
-          <div className="cert-index">
-            {credentials.map((cred) => (
-              <div key={cred.title} className="cert-row">
-                <span className="cert-row-num">{cred.num}</span>
-                <span className="cert-row-title">{cred.title}</span>
-                <span className="cert-row-issuer">{cred.issuer}</span>
-                <span className="cert-row-cat">{cred.category}</span>
-                <span className="cert-row-rule" aria-hidden="true" />
-              </div>
-            ))}
+          <div className="cert-vault-shell">
+            <div className="cert-filter-bar" role="tablist" aria-label="Filter certifications by track">
+              {CERT_CATEGORIES.map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`cert-filter-pill ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setActiveCategory(cat)}
+                  >
+                    <span>{cat}</span>
+                    <span className="cert-filter-count">{categoryCounts[cat] || 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div ref={certGridRef} className="cert-vault-grid">
+              {visibleCreds.map((cred) => {
+                const Icon = getCategoryIcon(cred.category);
+                const isFlipped = Boolean(flippedMap[cred.title]);
+                return (
+                  <div
+                    key={cred.title}
+                    className={`cert-vault-card ${isFlipped ? 'is-flipped' : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isFlipped}
+                    aria-label={`${cred.title} by ${cred.issuer}. Press to flip for details.`}
+                    onClick={() => toggleFlip(cred.title)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleFlip(cred.title);
+                      }
+                    }}
+                  >
+                    <div className="cert-vault-beam" aria-hidden="true" />
+                    <div className="cert-flipper">
+                      {/* FRONT FACE */}
+                      <div className="cert-face cert-front">
+                        <span className="cert-sheen" aria-hidden="true" />
+                        <div className="cert-card-top">
+                          <span className="cert-emblem" aria-hidden="true">
+                            <Icon size={16} />
+                          </span>
+                          <span className="cert-card-num">{cred.num}</span>
+                        </div>
+
+                        <div className="cert-card-body">
+                          <div className="cert-issuer-line">{cred.issuer}</div>
+                          <h3 className="cert-card-title">{cred.title}</h3>
+                        </div>
+
+                        <div className="cert-card-foot">
+                          <span className="cert-track-badge">{cred.category}</span>
+                          <span className="cert-flip-hint">
+                            <RotateCw size={12} /> Flip
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* BACK FACE */}
+                      <div className="cert-face cert-back">
+                        <div className="cert-card-top">
+                          <span className="cert-verified-pill">
+                            <BadgeCheck size={13} /> Verified
+                          </span>
+                          <span className="cert-card-num">{cred.num}</span>
+                        </div>
+
+                        <div className="cert-back-body">
+                          <div className="cert-back-issuer">{cred.issuer}</div>
+                          <p className="cert-back-note">{cred.note}</p>
+                        </div>
+
+                        <div className="cert-card-foot">
+                          <span className="cert-track-badge is-bright">{cred.category}</span>
+                          <span className="cert-flip-hint">
+                            <RotateCw size={12} /> Front
+                          </span>
+                        </div>
+                        <span className="cert-back-bar" aria-hidden="true" />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
