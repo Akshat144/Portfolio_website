@@ -83,8 +83,8 @@ export default function ExperienceSection() {
             onUpdate: (self) => {
               const total = cards.length;
               cards.forEach((card, idx) => {
-                // Light up card & glowing border as the crimson spiral tip reaches it
-                const threshold = (idx + 0.35) / total;
+                // Light up card & glowing border right as the crimson spiral tip reaches its top edge
+                const threshold = (idx + 0.08) / total;
                 card.classList.toggle('is-lit', self.progress >= threshold);
               });
             }
