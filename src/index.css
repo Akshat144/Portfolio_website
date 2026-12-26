@@ -962,103 +962,131 @@ button {
 }
 
 /* =========================================
-   BENTO ACHIEVEMENTS GRID
+   COMPETITIVE WINS — CENTERED STACKING CARDS
    ========================================= */
-.bento-section {
-  padding: clamp(48px, 5.5vw, 76px) clamp(20px, 5vw, 72px);
+.wins-stack-section {
+  padding: clamp(56px, 6.5vw, 88px) clamp(20px, 5vw, 72px) clamp(72px, 8vw, 112px);
 }
 
-.bento-inner {
+.wins-stack-inner {
   max-width: 1280px;
   margin: 0 auto;
 }
 
-.bento-head {
-  margin-bottom: 32px;
+.wins-stack-head {
+  text-align: center;
+  margin-bottom: 44px;
 }
 
-.bento-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+.wins-stack-head .section-eyebrow {
+  justify-content: center;
 }
 
-.bento-card {
-  padding: 28px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(16px);
+.wins-stack {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 24px;
+}
+
+.win-stack-card {
+  position: sticky;
+  top: calc(96px + var(--idx) * 16px);
+  width: 100%;
+  height: 224px;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: #101014;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 205px;
-  position: relative;
   overflow: hidden;
-  transition: border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center top;
+  transition: border-color 0.25s ease;
 }
 
-.bento-card::after {
+.win-stack-card::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(220, 38, 38, 0.16),
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(220, 38, 38, 0.18),
     transparent 65%
   );
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 
-.bento-card:hover {
-  border-color: rgba(220, 38, 38, 0.55);
-  transform: translateY(-4px);
+.win-stack-card:hover {
+  border-color: rgba(220, 38, 38, 0.65);
 }
 
-.bento-card:hover::after {
+.win-stack-card:hover::after {
   opacity: 1;
 }
 
-.bento-rank {
+.win-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.win-rank {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-size: clamp(2.6rem, 4.5vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
   color: #fff;
-  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
-.bento-card:first-child .bento-rank,
-.bento-card:nth-child(2) .bento-rank {
+.win-stack-card:first-child .win-rank,
+.win-stack-card:nth-child(2) .win-rank {
   color: var(--accent-bright);
 }
 
-.bento-scale {
+.win-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.win-scale {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--accent-bright);
+  margin-bottom: 6px;
 }
 
-.bento-title {
+.win-title {
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 18px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 6px;
 }
 
-.bento-detail {
-  font-size: 13px;
-  line-height: 1.55;
+.win-detail {
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--text-soft);
 }
 
 /* =========================================
-   SELF-DRAWING EXPERIENCE TIMELINE
+   SELF-DRAWING SPIRAL EXPERIENCE TIMELINE
    ========================================= */
 .timeline-section {
   padding: clamp(56px, 6.5vw, 88px) clamp(20px, 5vw, 72px);
@@ -1075,27 +1103,21 @@ button {
 
 .timeline-wrap {
   position: relative;
-  padding-left: 44px;
+  padding-left: 72px;
 }
 
-.timeline-rail {
+.timeline-spiral-svg {
   position: absolute;
-  left: 11px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: rgba(255, 255, 255, 0.1);
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.timeline-progress {
-  position: absolute;
-  left: 11px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--accent) 0%, #f43f5e 100%);
-  transform-origin: top center;
-  box-shadow: 0 0 12px rgba(220, 38, 38, 0.7);
+.timeline-spiral-active {
+  filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.72));
 }
 
 .timeline-item {
@@ -1116,14 +1138,14 @@ button {
 
 .timeline-dot {
   position: absolute;
-  left: -39px;
+  left: -50px;
   top: 30px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--bg);
   border: 2px solid var(--accent);
-  box-shadow: 0 0 14px rgba(220, 38, 38, 0.75);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.8);
 }
 
 .timeline-period {

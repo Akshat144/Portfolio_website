@@ -10,16 +10,21 @@ export default function AchievementsSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.bento-card', {
-        y: 36,
-        opacity: 0,
-        duration: 0.75,
-        ease: 'power3.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: '.bento-grid',
-          start: 'top 80%'
-        }
+      const cards = gsap.utils.toArray('.win-stack-card');
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+        const nextCard = cards[i + 1];
+        gsap.to(card, {
+          scale: 0.94,
+          opacity: 0.65,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top 80%',
+            end: 'top 25%',
+            scrub: true
+          }
+        });
       });
     }, ref);
     return () => ctx.revert();
@@ -32,29 +37,34 @@ export default function AchievementsSection() {
   };
 
   return (
-    <section id="achievements" ref={ref} className="bento-section">
-      <div className="bento-inner">
-        <div className="bento-head">
+    <section id="achievements" ref={ref} className="wins-stack-section">
+      <div className="wins-stack-inner">
+        <div className="wins-stack-head">
           <div className="section-eyebrow">03 / Proof &amp; Rankings</div>
           <h2 className="section-title">
             Competitive <span className="dim">Wins</span>
           </h2>
         </div>
 
-        <div className="bento-grid">
-          {HACKATHONS.map((item) => (
+        <div className="wins-stack">
+          {HACKATHONS.map((item, idx) => (
             <article
               key={item.title}
-              className="bento-card"
+              className="win-stack-card"
+              style={{
+                '--idx': idx,
+                zIndex: idx + 1
+              }}
               onMouseMove={handleMove}
             >
-              <div>
-                <div className="bento-rank">{item.rank}</div>
-                <div className="bento-scale">{item.scale}</div>
+              <div className="win-card-top">
+                <div className="win-rank">{item.rank}</div>
+                <div className="win-index">{String(idx + 1).padStart(2, '0')} / {String(HACKATHONS.length).padStart(2, '0')}</div>
               </div>
-              <div>
-                <h3 className="bento-title">{item.title}</h3>
-                <p className="bento-detail">{item.detail}</p>
+              <div className="win-card-bottom">
+                <div className="win-scale">{item.scale}</div>
+                <h3 className="win-title">{item.title}</h3>
+                <p className="win-detail">{item.detail}</p>
               </div>
             </article>
           ))}

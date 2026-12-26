@@ -31,26 +31,47 @@ function parseCert(raw, idx) {
   };
 }
 
+// Smooth vertical spiral/coiled SVG path down the left margin of the timeline
+const SPIRAL_PATH = [
+  'M 28 0',
+  'C 52 28, 52 62, 28 90',
+  'C 4 118, 4 152, 28 180',
+  'C 52 208, 52 242, 28 270',
+  'C 4 298, 4 332, 28 360',
+  'C 52 388, 52 422, 28 450',
+  'C 4 478, 4 512, 28 540',
+  'C 52 568, 52 602, 28 630',
+  'C 4 658, 4 692, 28 720',
+  'C 52 748, 52 782, 28 810',
+  'C 4 838, 4 872, 28 900',
+  'C 52 928, 52 962, 28 1000'
+].join(' ');
+
 export default function ExperienceSection() {
   const ref = useRef(null);
-  const progressRef = useRef(null);
+  const spiralPathRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        progressRef.current,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
+      const path = spiralPathRef.current;
+      if (path) {
+        const length = path.getTotalLength();
+        gsap.set(path, {
+          strokeDasharray: length,
+          strokeDashoffset: length
+        });
+
+        gsap.to(path, {
+          strokeDashoffset: 0,
           ease: 'none',
           scrollTrigger: {
             trigger: '.timeline-wrap',
-            start: 'top 72%',
-            end: 'bottom 68%',
-            scrub: true
+            start: 'top 74%',
+            end: 'bottom 66%',
+            scrub: 0.4
           }
-        }
-      );
+        });
+      }
 
       gsap.from('.timeline-item', {
         x: -24,
@@ -92,9 +113,39 @@ export default function ExperienceSection() {
           </h2>
         </div>
 
-        <div className="timeline-wrap">
-          <div className="timeline-rail" aria-hidden="true" />
-          <div ref={progressRef} className="timeline-progress" aria-hidden="true" />
+        <div className="timeline-wrap timeline-spiral-wrap">
+          <svg
+            className="timeline-spiral-svg"
+            viewBox="0 0 56 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d={SPIRAL_PATH}
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.12)"
+              strokeWidth="2.5"
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+            />
+            <path
+              ref={spiralPathRef}
+              d={SPIRAL_PATH}
+              fill="none"
+              stroke="url(#spiralGrad)"
+              strokeWidth="3"
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+              className="timeline-spiral-active"
+            />
+            <defs>
+              <linearGradient id="spiralGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#dc2626" />
+                <stop offset="50%" stopColor="#ef4444" />
+                <stop offset="100%" stopColor="#f43f5e" />
+              </linearGradient>
+            </defs>
+          </svg>
 
           {EXPERIENCE.map((item) => (
             <article key={`${item.role}-${item.org}`} className="timeline-item">
