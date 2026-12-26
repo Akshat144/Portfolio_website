@@ -48,11 +48,6 @@ export default function Hero({ ready }) {
     <section id="home" ref={heroRef} className="hero">
       <div className="hero-grid">
         <div>
-          <div className="hero-kicker hero-fade-in">
-            <span className="pulse" aria-hidden="true" />
-            <span>Indore, India · Open to AI &amp; Full-Stack Roles</span>
-          </div>
-
           <h1 className="hero-title">
             <span className="hero-mask">
               <span className="hero-line-in" style={{ display: 'block' }}>
@@ -88,16 +83,16 @@ export default function Hero({ ready }) {
           </div>
         </div>
 
-        <div className="portrait-placeholder hero-fade-in" aria-label="Portrait placeholder">
+        <div className="portrait-placeholder has-image hero-fade-in">
+          <img
+            src="./assets/editorial-portrait.jpg"
+            alt="Akshat Agrawal"
+            className="portrait-img"
+          />
           <span className="portrait-corner tl" aria-hidden="true" />
           <span className="portrait-corner tr" aria-hidden="true" />
           <span className="portrait-corner bl" aria-hidden="true" />
           <span className="portrait-corner br" aria-hidden="true" />
-          <div className="portrait-monogram">A</div>
-          <span className="portrait-tag">Portrait Slot</span>
-          <p className="portrait-sub">
-            Drop your transparent cutout PNG here anytime later
-          </p>
         </div>
       </div>
 
