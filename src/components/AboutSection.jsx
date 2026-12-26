@@ -29,7 +29,7 @@ export default function AboutSection() {
     <section id="about" ref={ref} className="about-section">
       <div className="about-inner">
         <div>
-          <div className="section-eyebrow about-reveal">01 / Approach</div>
+          <div className="section-eyebrow about-reveal">Approach</div>
           <h2 className="about-statement about-reveal">
             Most AI demos break in production. I build{' '}
             <span className="accent">retrieval, guardrails, and interfaces</span> that hold up under

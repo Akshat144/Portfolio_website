@@ -86,9 +86,9 @@ export default function ExperienceSection() {
     <section id="experience" ref={ref} className="timeline-section">
       <div className="timeline-inner">
         <div className="timeline-head">
-          <div className="section-eyebrow">04 / Experience</div>
+          <div className="section-eyebrow">Experience</div>
           <h2 className="section-title">
-            Roles &amp; <span className="dim">Leadership</span>
+            Roles &amp; <span className="dim">leadership</span>
           </h2>
         </div>
 
@@ -111,15 +111,15 @@ export default function ExperienceSection() {
           <div className="certs-header-row">
             <div>
               <div className="section-eyebrow" style={{ marginBottom: 8 }}>
-                04.1 / Verified Credentials
+                Verified credentials
               </div>
               <h3 className="certs-heading">
-                Certifications &amp; <span className="dim">Training</span>
+                Certifications &amp; <span className="dim">training</span>
               </h3>
             </div>
-            <div className="certs-badge">
-              <ShieldCheck size={14} aria-hidden="true" />
-              <span>{credentials.length} Verified</span>
+            <div className="certs-count">
+              <ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>{credentials.length} verified</span>
             </div>
           </div>
 
@@ -131,8 +131,9 @@ export default function ExperienceSection() {
                     {cred.initials}
                   </div>
                   <div className="cred-meta">
-                    <span className="cred-num">{cred.num}</span>
-                    <span className="cred-cat">{cred.category}</span>
+                    <span>{cred.num}</span>
+                    <span>·</span>
+                    <span>{cred.category}</span>
                   </div>
                 </div>
                 <div className="cred-body">
@@ -140,8 +141,8 @@ export default function ExperienceSection() {
                   <h4 className="cred-title">{cred.title}</h4>
                 </div>
                 <div className="cred-foot">
-                  <Award size={13} aria-hidden="true" />
-                  <span>Verified Credential</span>
+                  <Award size={16} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Verified credential</span>
                 </div>
               </article>
             ))}

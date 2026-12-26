@@ -46,29 +46,13 @@ export default function ProjectsSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleCardMove = (e) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const rx = ((y / rect.height) - 0.5) * -7;
-    const ry = ((x / rect.width) - 0.5) * 7;
-    card.style.setProperty('--mx', `${x}px`);
-    card.style.setProperty('--my', `${y}px`);
-    card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-  };
-
-  const handleCardLeave = (e) => {
-    e.currentTarget.style.transform = '';
-  };
-
   return (
     <section id="projects" ref={sectionRef} className="projects-pin-section">
       <div className="projects-head">
         <div>
-          <div className="section-eyebrow">02 / Selected Work</div>
+          <div className="section-eyebrow">Selected work</div>
           <h2 className="section-title">
-            Shipped <span className="dim">Projects</span>
+            Shipped <span className="dim">projects</span>
           </h2>
         </div>
       </div>
@@ -79,8 +63,6 @@ export default function ProjectsSection() {
             key={project.id}
             className="proj-card"
             onClick={() => setActive(project)}
-            onMouseMove={handleCardMove}
-            onMouseLeave={handleCardLeave}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -97,7 +79,7 @@ export default function ProjectsSection() {
                 </span>
                 <span className="proj-status">
                   <span className={`dot ${project.liveUrl ? '' : 'repo'}`} />
-                  {project.liveUrl ? 'Live' : 'Repo'}
+                  {project.liveUrl ? 'Live' : 'Repository'}
                 </span>
               </div>
 
@@ -117,9 +99,9 @@ export default function ProjectsSection() {
                 ))}
               </div>
               <div className="proj-foot">
-                <span>Inspect Case Study</span>
+                <span>Inspect case study</span>
                 <span className="arrow" aria-hidden="true">
-                  <ArrowUpRight size={14} />
+                  <ArrowUpRight size={16} strokeWidth={1.5} />
                 </span>
               </div>
             </div>
@@ -149,7 +131,7 @@ export default function ProjectsSection() {
                 aria-label="Close modal"
                 onClick={() => setActive(null)}
               >
-                <X size={16} />
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
 
@@ -176,7 +158,7 @@ export default function ProjectsSection() {
                   rel="noreferrer"
                   className="btn-primary"
                 >
-                  <ExternalLink size={15} /> Open Live App
+                  <ExternalLink size={16} strokeWidth={1.5} /> Open live app
                 </a>
               )}
               <a
@@ -185,7 +167,7 @@ export default function ProjectsSection() {
                 rel="noreferrer"
                 className="btn-ghost"
               >
-                <Github size={15} /> View Source Code
+                <Github size={16} strokeWidth={1.5} /> Source code
               </a>
             </div>
           </div>

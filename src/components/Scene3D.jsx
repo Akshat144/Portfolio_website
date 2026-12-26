@@ -16,9 +16,9 @@ function buildFormations(count) {
   const colors = new Float32Array(count * 3);
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  const white = new THREE.Color('#e5e7eb');
-  const crimson = new THREE.Color('#dc2626');
-  const brightRed = new THREE.Color('#f43f5e');
+  const white = new THREE.Color('#c8c8cd');
+  const crimson = new THREE.Color('#e5484d');
+  const brightRed = new THREE.Color('#d13b40');
   const dimSlate = new THREE.Color('#52525b');
   const tmpColor = new THREE.Color();
 
@@ -69,12 +69,12 @@ function buildFormations(count) {
     helix[i3 + 1] = (t - 0.5) * 9.5;
     helix[i3 + 2] = Math.sin(hAngle) * hRadius;
 
-    // Palette: mostly crisp white/slate with ~24% crimson signal nodes
-    if (i % 5 === 0) {
+    // Palette: mostly calm neutral graphite/white with subtle signal crimson nodes
+    if (i % 7 === 0) {
       tmpColor.copy(crimson);
-    } else if (i % 13 === 0) {
+    } else if (i % 19 === 0) {
       tmpColor.copy(brightRed);
-    } else if (i % 3 === 0) {
+    } else if (i % 2 === 0) {
       tmpColor.copy(dimSlate);
     } else {
       tmpColor.copy(white);
@@ -112,7 +112,7 @@ export default function Scene3D() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070708, 0.055);
+    scene.fog = new THREE.FogExp2(0x141415, 0.06);
 
     const camera = new THREE.PerspectiveCamera(
       48,
@@ -133,10 +133,10 @@ export default function Scene3D() {
     geo.setAttribute('color', new THREE.BufferAttribute(formations.colors, 3));
 
     const particleMat = new THREE.PointsMaterial({
-      size: 0.068,
+      size: 0.056,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.78,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -151,9 +151,9 @@ export default function Scene3D() {
     const icoGeo = new THREE.IcosahedronGeometry(1.75, 1);
     const icoWire = new THREE.WireframeGeometry(icoGeo);
     const icoMat = new THREE.LineBasicMaterial({
-      color: 0xdc2626,
+      color: 0xe5484d,
       transparent: true,
-      opacity: 0.34
+      opacity: 0.24
     });
     const icoMesh = new THREE.LineSegments(icoWire, icoMat);
     coreGroup.add(icoMesh);
@@ -161,28 +161,28 @@ export default function Scene3D() {
     const innerIcoGeo = new THREE.OctahedronGeometry(0.92, 0);
     const innerWire = new THREE.WireframeGeometry(innerIcoGeo);
     const innerMat = new THREE.LineBasicMaterial({
-      color: 0xffffff,
+      color: 0xededed,
       transparent: true,
-      opacity: 0.28
+      opacity: 0.18
     });
     const innerMesh = new THREE.LineSegments(innerWire, innerMat);
     coreGroup.add(innerMesh);
 
-    const ringGeo1 = new THREE.TorusGeometry(2.95, 0.012, 8, 96);
+    const ringGeo1 = new THREE.TorusGeometry(2.95, 0.01, 8, 96);
     const ringMat1 = new THREE.MeshBasicMaterial({
-      color: 0xdc2626,
+      color: 0xe5484d,
       transparent: true,
-      opacity: 0.42
+      opacity: 0.28
     });
     const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
     ring1.rotation.x = Math.PI * 0.42;
     coreGroup.add(ring1);
 
-    const ringGeo2 = new THREE.TorusGeometry(3.7, 0.008, 8, 120);
+    const ringGeo2 = new THREE.TorusGeometry(3.7, 0.007, 8, 120);
     const ringMat2 = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+      color: 0xededed,
       transparent: true,
-      opacity: 0.16
+      opacity: 0.12
     });
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
     ring2.rotation.x = Math.PI * 0.56;

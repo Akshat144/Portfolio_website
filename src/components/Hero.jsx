@@ -56,13 +56,13 @@ export default function Hero({ ready }) {
             </span>
             <span className="hero-mask">
               <span className="hero-line-in" style={{ display: 'block' }}>
-                Agrawal<span className="accent">.</span>
+                Agrawal
               </span>
             </span>
           </h1>
 
           <div className="hero-role-row hero-fade-in">
-            <span className="hero-role-slash">//</span>
+            <span className="hero-role-dot" aria-hidden="true" />
             <span key={roleIdx} className="hero-role-text">
               {ROLES[roleIdx]}
             </span>
@@ -70,29 +70,25 @@ export default function Hero({ ready }) {
 
           <p className="hero-desc hero-fade-in">
             Computer Science (AI) undergraduate shipping grounded RAG pipelines, multi-agent
-            platforms, and voice-first products engineered to survive real users.
+            platforms, and voice-first products built for real users.
           </p>
 
           <div className="hero-actions hero-fade-in">
             <a href="#projects" className="btn-primary">
-              Explore Selected Work <ArrowDownRight size={16} />
+              Explore selected work <ArrowDownRight size={16} strokeWidth={1.5} />
             </a>
             <a href="#contact" className="btn-ghost">
-              Let’s Talk <ArrowUpRight size={16} />
+              Get in touch <ArrowUpRight size={16} strokeWidth={1.5} />
             </a>
           </div>
         </div>
 
-        <div className="portrait-placeholder has-image hero-fade-in">
+        <div className="portrait-frame hero-fade-in">
           <img
             src="./assets/editorial-portrait.jpg"
             alt="Akshat Agrawal"
             className="portrait-img"
           />
-          <span className="portrait-corner tl" aria-hidden="true" />
-          <span className="portrait-corner tr" aria-hidden="true" />
-          <span className="portrait-corner bl" aria-hidden="true" />
-          <span className="portrait-corner br" aria-hidden="true" />
         </div>
       </div>
 

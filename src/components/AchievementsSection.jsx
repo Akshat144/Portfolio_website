@@ -25,29 +25,19 @@ export default function AchievementsSection() {
     return () => ctx.revert();
   }, []);
 
-  const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
-
   return (
     <section id="achievements" ref={ref} className="bento-section">
       <div className="bento-inner">
         <div className="bento-head">
-          <div className="section-eyebrow">03 / Proof &amp; Rankings</div>
+          <div className="section-eyebrow">Proof &amp; rankings</div>
           <h2 className="section-title">
-            Competitive <span className="dim">Wins</span>
+            Competitive <span className="dim">wins</span>
           </h2>
         </div>
 
         <div className="bento-grid">
           {HACKATHONS.map((item) => (
-            <article
-              key={item.title}
-              className="bento-card"
-              onMouseMove={handleMove}
-            >
+            <article key={item.title} className="bento-card">
               <div>
                 <div className="bento-rank">{item.rank}</div>
                 <div className="bento-scale">{item.scale}</div>
