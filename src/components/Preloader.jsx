@@ -24,7 +24,7 @@ export default function Preloader({ onDone }) {
       <div className="preloader-half top" />
       <div className="preloader-half bottom" />
       <div className="preloader-center">
-        <div className="preloader-kicker">Loading portfolio</div>
+        <div className="preloader-kicker">Initializing 3D Portfolio</div>
         <div className="preloader-count">
           {String(progress).padStart(3, '0')}
           <span>%</span>

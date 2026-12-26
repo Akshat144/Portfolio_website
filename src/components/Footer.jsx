@@ -44,15 +44,15 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div>
-            <div className="section-eyebrow">Contact</div>
+            <div className="section-eyebrow">05 / Contact</div>
             <h2 className="footer-headline">
-              Let’s build something <span>real</span>
+              Let’s build something <span>real</span>.
             </h2>
 
             <div className="footer-email-row">
               <button type="button" className="copy-email-btn" onClick={copyEmail}>
-                {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
-                <span>{copied ? 'Email copied' : PROFILE.email}</span>
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                <span>{copied ? 'Email Copied!' : PROFILE.email}</span>
               </button>
 
               <a
@@ -61,7 +61,7 @@ export default function Footer() {
                 rel="noreferrer"
                 className="btn-ghost"
               >
-                <Download size={16} strokeWidth={1.5} /> Resume PDF
+                <Download size={15} /> Resume PDF
               </a>
             </div>
           </div>
@@ -94,30 +94,30 @@ export default function Footer() {
               <textarea
                 id="f-msg"
                 rows="3"
-                placeholder="Role or project details"
+                placeholder="Tell me about the role or project..."
                 required
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
               />
             </div>
-            <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-              Send message <ArrowUpRight size={16} strokeWidth={1.5} />
+            <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+              Send Message <ArrowUpRight size={15} />
             </button>
           </form>
         </div>
 
         <div className="footer-bottom">
           <span>© 2026 {PROFILE.name} · {PROFILE.location}</span>
-          <span>Local time · {time || 'IST'}</span>
+          <span>Local Time · {time || 'IST'}</span>
           <div className="footer-socials">
             <a href={PROFILE.github} target="_blank" rel="noreferrer">
-              GitHub <ArrowUpRight size={14} strokeWidth={1.5} />
+              GitHub <ArrowUpRight size={12} />
             </a>
             <a href={PROFILE.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn <ArrowUpRight size={14} strokeWidth={1.5} />
+              LinkedIn <ArrowUpRight size={12} />
             </a>
             <a href={PROFILE.linktree} target="_blank" rel="noreferrer">
-              Linktree <ArrowUpRight size={14} strokeWidth={1.5} />
+              Linktree <ArrowUpRight size={12} />
             </a>
           </div>
         </div>

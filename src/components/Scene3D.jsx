@@ -69,7 +69,7 @@ function buildFormations(count) {
     helix[i3 + 1] = (t - 0.5) * 9.5;
     helix[i3 + 2] = Math.sin(hAngle) * hRadius;
 
-    // Palette: crisp white/slate with vibrant crimson signal nodes
+    // Palette: mostly crisp white/slate with ~24% crimson signal nodes
     if (i % 5 === 0) {
       tmpColor.copy(crimson);
     } else if (i % 13 === 0) {

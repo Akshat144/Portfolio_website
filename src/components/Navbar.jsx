@@ -45,7 +45,7 @@ export default function Navbar() {
           rel="noreferrer"
           className="nav-cta"
         >
-          Resume <ArrowUpRight size={16} strokeWidth={1.5} />
+          Resume <ArrowUpRight size={13} />
         </a>
       </header>
     </>
