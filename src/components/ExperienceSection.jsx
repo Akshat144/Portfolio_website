@@ -158,14 +158,47 @@ export default function ExperienceSection() {
       ];
     });
 
-    const handleRefresh = () => ScrollTrigger.refresh();
+    const updateFocusedCert = () => {
+      if (!root) return;
+      const certRows = Array.from(root.querySelectorAll('.cert-row'));
+      if (!certRows.length) return;
+      const focusLine = window.innerHeight * 0.56;
+      let activeIdx = -1;
+      let closestDist = Infinity;
+
+      certRows.forEach((row, idx) => {
+        const rect = row.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.78 && rect.bottom >= 90) {
+          const center = rect.top + rect.height / 2;
+          const dist = Math.abs(center - focusLine);
+          if (dist < closestDist) {
+            closestDist = dist;
+            activeIdx = idx;
+          }
+        }
+      });
+
+      certRows.forEach((row, idx) => {
+        row.classList.toggle('is-lit', idx === activeIdx);
+      });
+    };
+
+    const handleRefresh = () => {
+      ScrollTrigger.refresh();
+      updateFocusedCert();
+    };
+    window.addEventListener('scroll', updateFocusedCert, { passive: true });
+    window.addEventListener('resize', updateFocusedCert);
     window.addEventListener('load', handleRefresh);
     if (document.fonts?.ready) {
       document.fonts.ready.then(handleRefresh);
     }
     ScrollTrigger.refresh();
+    updateFocusedCert();
 
     return () => {
+      window.removeEventListener('scroll', updateFocusedCert);
+      window.removeEventListener('resize', updateFocusedCert);
       window.removeEventListener('load', handleRefresh);
       unbindOverlap();
       ctx.revert();

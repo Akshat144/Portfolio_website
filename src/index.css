@@ -1531,7 +1531,10 @@ button {
   gap: 20px;
   align-items: center;
   padding: 18px 14px;
-  transition: background 0.2s ease;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  border-radius: 10px;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
   will-change: transform, opacity;
 }
 
@@ -1544,14 +1547,21 @@ button {
   background: linear-gradient(90deg, rgba(220, 38, 38, 0.65) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.08) 100%);
   transform-origin: left center;
   pointer-events: none;
+  transition: opacity 0.35s ease, background 0.35s ease;
 }
 
-.cert-row:hover {
-  background: rgba(255, 255, 255, 0.035);
+.cert-row:hover,
+.cert-row.is-lit {
+  border-color: rgba(239, 68, 68, 0.78);
+  border-left-color: #ef4444;
+  background: rgba(28, 16, 18, 0.88);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.26), inset 0 0 24px rgba(220, 38, 38, 0.08);
+  z-index: 1;
 }
 
-.cert-row:hover .cert-row-rule {
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.95) 0%, rgba(220, 38, 38, 0.4) 100%);
+.cert-row:hover .cert-row-rule,
+.cert-row.is-lit .cert-row-rule {
+  opacity: 0;
 }
 
 .cert-row-num {
@@ -1559,6 +1569,11 @@ button {
   font-size: 11.5px;
   color: var(--accent-bright);
   font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+.cert-row.is-lit .cert-row-num {
+  color: #fff;
 }
 
 .cert-row-title {
