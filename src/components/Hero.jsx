@@ -1,148 +1,120 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import gsap from 'gsap';
 import { PROFILE } from '../data/portfolioData';
+
+function formatIST() {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  }).format(new Date());
+}
 
 export default function Hero() {
   const sectionRef = useRef(null);
-  const videoRef = useRef(null);
-  const revealWrapRef = useRef(null);
-  const ringRef = useRef(null);
-  const wordmarkRef = useRef(null);
+  const imgRef = useRef(null);
+  const [time, setTime] = useState(formatIST);
 
   useEffect(() => {
-    const video = videoRef.current;
-    let ready = false;
-    // All-intra (-g 1) monotonic 5.2s clip: 0.0 = LEFT, 0.5 = CENTER, 1.0 = RIGHT
-    let targetRatio = 0.5;
-    let curRatio = 0.5;
-    let rafId;
+    const id = setInterval(() => setTime(formatIST()), 30000);
+    return () => clearInterval(id);
+  }, []);
 
-    const onLoaded = () => {
-      ready = true;
-      if (video) {
-        video.pause();
-        video.currentTime = Math.max(0, video.duration * 0.5);
-      }
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.line-inner', {
+        yPercent: 112,
+        duration: 0.95,
+        stagger: 0.1,
+        delay: 0.55,
+        ease: 'power4.out'
+      });
+      gsap.from('.hero-fade', {
+        y: 24,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.08,
+        delay: 0.72,
+        ease: 'power3.out'
+      });
+      gsap.from('.hero-portrait-card', {
+        y: 44,
+        opacity: 0,
+        scale: 0.96,
+        duration: 1.05,
+        delay: 0.62,
+        ease: 'power3.out'
+      });
+    }, sectionRef);
+
+    const onScroll = () => {
+      if (!imgRef.current) return;
+      const y = Math.min(window.scrollY, window.innerHeight);
+      imgRef.current.style.transform = `scale(${(1 + y * 0.00012).toFixed(4)}) translateY(${(y * 0.08).toFixed(1)}px)`;
     };
-
-    if (video) {
-      if (video.readyState >= 1) onLoaded();
-      else video.addEventListener('loadedmetadata', onLoaded);
-    }
-
-    const onMove = (e) => {
-      const rect = sectionRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const relX = (e.clientX - rect.left) / rect.width;
-      const nx = (relX - 0.5) * 2;
-      const ny = (e.clientY - (rect.top + rect.height * 0.52)) / (rect.height * 0.45);
-
-      // Hold head still when cursor rests on face/shoulders; turn smoothly Left <-> Right outside
-      const onFaceOrShoulders = Math.abs(nx) < 0.2 && ny > -0.32;
-      if (!onFaceOrShoulders) {
-        targetRatio = Math.max(0.02, Math.min(0.98, relX));
-      }
-
-      // Small circular hover face reveal directly over the mask
-      if (revealWrapRef.current && ringRef.current) {
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const cx = rect.width * 0.5;
-        const cy = rect.height * 0.56;
-        const dist = Math.hypot(px - cx, py - cy);
-        const nearFace = dist < Math.min(rect.width * 0.22, 210);
-
-        revealWrapRef.current.style.clipPath = nearFace
-          ? `circle(40px at ${px}px ${py}px)`
-          : `circle(0px at ${px}px ${py}px)`;
-        revealWrapRef.current.style.opacity = nearFace ? '1' : '0';
-
-        ringRef.current.style.left = `${px}px`;
-        ringRef.current.style.top = `${py}px`;
-        ringRef.current.style.opacity = nearFace ? '1' : '0';
-      }
-    };
-
-    const onLeave = () => {
-      targetRatio = 0.5;
-      if (revealWrapRef.current) {
-        revealWrapRef.current.style.opacity = '0';
-        revealWrapRef.current.style.clipPath = 'circle(0px at 50% 50%)';
-      }
-      if (ringRef.current) ringRef.current.style.opacity = '0';
-    };
-
-    const tick = () => {
-      const vh = Math.max(1, window.innerHeight);
-      const scrollNorm = Math.min(1, window.scrollY / (vh * 0.85));
-
-      const desired = targetRatio * (1 - scrollNorm) + 0.5 * scrollNorm;
-      curRatio += (desired - curRatio) * 0.14;
-
-      if (ready && video && video.duration > 0) {
-        const targetTime = curRatio * Math.max(0, video.duration - 0.05);
-        if (Math.abs(video.currentTime - targetTime) > 0.018 && !video.seeking) {
-          video.currentTime = targetTime;
-        }
-      }
-
-      if (video) {
-        const scale = 1 + scrollNorm * 0.18;
-        const ty = scrollNorm * 64;
-        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.45) / 0.42));
-        video.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        video.style.opacity = opacity.toFixed(3);
-      }
-
-      if (wordmarkRef.current) {
-        const tx = (0.5 - curRatio) * 16;
-        const wy = -scrollNorm * 60;
-        const wOp = Math.max(0, 1 - scrollNorm * 1.25);
-        wordmarkRef.current.style.transform = `scaleY(1.12) translate3d(${tx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
-        wordmarkRef.current.style.opacity = wOp.toFixed(3);
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const sectionEl = sectionRef.current;
-    window.addEventListener('mousemove', onMove, { passive: true });
-    sectionEl?.addEventListener('mouseleave', onLeave);
-    rafId = requestAnimationFrame(tick);
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('mousemove', onMove);
-      sectionEl?.removeEventListener('mouseleave', onLeave);
-      video?.removeEventListener('loadedmetadata', onLoaded);
+      ctx.revert();
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
 
   return (
-    <section id="hero" ref={sectionRef} className="hero-section-v6">
-      <div className="hero-wordmark-wrap-v6">
-        <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v6">
-          {PROFILE.firstName}
-        </h1>
+    <section id="top" ref={sectionRef} className="hero">
+      <div className="hero-grain" aria-hidden="true" />
+
+      <div className="hero-grid">
+        <div>
+          <div className="hero-kicker hero-fade">AI Engineer · Full-Stack Builder</div>
+          <h1 className="hero-headline">
+            <span className="line-clip">
+              <span className="line-inner">Engineering</span>
+            </span>
+            <span className="line-clip">
+              <span className="line-inner serif-italic">intelligent</span>
+            </span>
+            <span className="line-clip">
+              <span className="line-inner">systems.</span>
+            </span>
+          </h1>
+          <p className="hero-sub hero-fade">
+            I&apos;m Akshat—a Computer Science (AI) builder shipping production RAG pipelines,
+            multi-agent platforms, and voice-first products that survive real users.
+          </p>
+          <div className="hero-actions hero-fade">
+            <a href="#work" className="btn-primary">
+              Explore Selected Work <ArrowDownRight size={15} />
+            </a>
+            <a href={`mailto:${PROFILE.email}`} className="btn-outline">
+              Get in Touch <ArrowUpRight size={15} />
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-portrait-card">
+          <img
+            ref={imgRef}
+            src="./assets/portrait.jpg"
+            alt="Akshat Agrawal"
+            className="hero-portrait-img"
+          />
+          <div className="hero-portrait-caption">
+            <span>
+              <span className="live-green-dot" />
+              Open to internships
+            </span>
+            <span>Indore · {time} IST</span>
+          </div>
+        </div>
       </div>
 
-      <video
-        ref={videoRef}
-        src="./assets/hero-head.webm"
-        muted
-        playsInline
-        preload="auto"
-        className="hero-head-video-v7"
-      />
-
-      <div ref={revealWrapRef} className="hero-unmask-wrap-v5">
-        <img
-          src="./assets/hero-unmasked.jpg"
-          alt="Akshat Agrawal revealed under mask"
-          className="hero-unmask-img-v5"
-        />
+      <div className="hero-foot hero-fade">
+        <span>{PROFILE.degree}</span>
+        <span>Scroll to explore ↓</span>
       </div>
-      <div ref={ringRef} className="hero-lens-ring-v4" />
     </section>
   );
 }

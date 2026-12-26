@@ -1,71 +1,136 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import AsteroidBackdrop from './components/AsteroidBackdrop';
-import CursorSplash from './components/CursorSplash';
+import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import StorySection from './components/StorySection';
-import OrbitalProjects from './components/OrbitalProjects';
-import CredentialsSection from './components/CredentialsSection';
-import ShatterFinale from './components/ShatterFinale';
-import { PROFILE } from './data/portfolioData';
+import Works from './components/Works';
+import Experience from './components/Experience';
+import Footer from './components/Footer';
+import { MARQUEE_ITEMS, PRINCIPLES } from './data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
+  const progressRef = useRef(null);
+  const curtainRef = useRef(null);
+  const [count, setCount] = useState(0);
+
   useEffect(() => {
+    // Smooth Lenis scroll wired to GSAP ScrollTrigger
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true
     });
-
     lenis.on('scroll', ScrollTrigger.update);
-    const updateLenis = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(updateLenis);
+    const onTick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
+    // Top vermilion -> emerald progress hairline
+    const updateProgress = () => {
+      if (!progressRef.current) return;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4)})`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Fast editorial curtain loader (00 -> 100 in 0.55s, lifts away cleanly)
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: 100,
+      duration: 0.5,
+      ease: 'power2.out',
+      onUpdate: () => setCount(Math.round(obj.val)),
+      onComplete: () => {
+        if (curtainRef.current) {
+          gsap.to(curtainRef.current, {
+            yPercent: -100,
+            duration: 0.72,
+            ease: 'power4.inOut',
+            onComplete: () => {
+              if (curtainRef.current) curtainRef.current.style.display = 'none';
+            }
+          });
+        }
+      }
+    });
+
+    // Subtle scroll reveal for principle cards & proof cards
+    const reveals = gsap.utils.toArray('.reveal-card');
+    reveals.forEach((el) => {
+      gsap.from(el, {
+        y: 32,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 86%'
+        }
+      });
+    });
+
     return () => {
-      gsap.ticker.remove(updateLenis);
+      window.removeEventListener('scroll', updateProgress);
+      gsap.ticker.remove(onTick);
       lenis.destroy();
     };
   }, []);
 
+  const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+
   return (
-    <div className="app-root">
-      {/* Continuous 3-Stage Exploding Asteroid Background */}
-      <AsteroidBackdrop />
+    <div>
+      {/* Curtain Loader */}
+      <div ref={curtainRef} className="curtain-loader" aria-hidden="true">
+        <span className="curtain-name">Akshat Agrawal</span>
+        <span className="curtain-count">{String(count).padStart(2, '0')}</span>
+      </div>
 
-      {/* Deep atmospheric vignette */}
-      <div className="vignette-layer" aria-hidden="true" />
+      {/* Scroll Progress Hairline */}
+      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
 
-      {/* Liquid Crimson + Green Pointer Splash */}
-      <CursorSplash />
+      <Navbar />
+      <Hero />
 
-      {/* Minimal Bare Editorial Header (Zero Pills / Zero Outer Border) */}
-      <header className="site-header">
-        <a href="#hero" className="brand-link">
-          {PROFILE.name}
-        </a>
-        <nav className="header-nav" aria-label="Main navigation">
-          <a href="#story">DOSSIER</a>
-          <a href="#work">WORK</a>
-          <a href="#about">PROOF</a>
-          <a href="#contact">CONTACT</a>
-        </nav>
-        <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer" className="resume-link">
-          RESUME
-        </a>
-      </header>
+      {/* Vermilion Kinetic Marquee Band */}
+      <div className="marquee-band" aria-hidden="true">
+        <div className="marquee-track">
+          {repeated.map((item, idx) => (
+            <span key={idx}>
+              {item}
+              <span className="marquee-sep">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
-      <main className="content-stack">
-        <Hero />
-        <StorySection />
-        <OrbitalProjects />
-        <CredentialsSection />
-        <ShatterFinale />
+      {/* Archival Bone Paper Canvas */}
+      <main className="paper-world">
+        <section id="about" className="section-shell">
+          <span className="eyebrow">01 — Approach</span>
+          <h2 className="display-title">
+            Allergic to <span className="serif-italic">generic</span> demos.
+          </h2>
+          <div className="principles-grid">
+            {PRINCIPLES.map((p) => (
+              <article key={p.num} className="reveal-card">
+                <div className="principle-num">{p.num}</div>
+                <h3 className="principle-title">{p.title}</h3>
+                <p className="principle-body">{p.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <Works />
+        <Experience />
       </main>
+
+      <Footer />
     </div>
   );
 }
