@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
 
-export default function Preloader({ onDone }) {
+export default function Preloader({ onReveal, onDone }) {
   const [progress, setProgress] = useState(0);
   const [exit, setExit] = useState(false);
 
   useEffect(() => {
     let val = 0;
     const timer = setInterval(() => {
-      val = Math.min(100, val + Math.floor(Math.random() * 14) + 8);
+      val = Math.min(100, val + Math.floor(Math.random() * 14) + 10);
       setProgress(val);
       if (val >= 100) {
         clearInterval(timer);
-        setTimeout(() => setExit(true), 160);
-        setTimeout(() => onDone?.(), 900);
+        setTimeout(() => {
+          setExit(true);
+          onReveal?.();
+        }, 120);
+        setTimeout(() => onDone?.(), 860);
       }
-    }, 55);
+    }, 50);
 
     return () => clearInterval(timer);
-  }, [onDone]);
+  }, [onReveal, onDone]);
 
   return (
     <div className={`preloader ${exit ? 'exit' : ''}`} aria-hidden={exit}>

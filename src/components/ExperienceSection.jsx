@@ -31,7 +31,7 @@ function parseCert(raw, idx) {
   };
 }
 
-// Smooth vertical spiral/coiled SVG path down the left margin of the timeline
+// Smooth vertical spiral SVG path down the left margin of the timeline
 const SPIRAL_PATH = [
   'M 28 0',
   'C 52 28, 52 62, 28 90',
@@ -61,24 +61,25 @@ export default function ExperienceSection() {
           strokeDashoffset: length
         });
 
+        // Calibrated so the glowing tip tracks directly at the vertical middle of the viewport
         gsap.to(path, {
           strokeDashoffset: 0,
           ease: 'none',
           scrollTrigger: {
             trigger: '.timeline-wrap',
-            start: 'top 74%',
-            end: 'bottom 66%',
-            scrub: 0.4
+            start: 'top 52%',
+            end: 'bottom 50%',
+            scrub: 0.35
           }
         });
       }
 
-      gsap.from('.timeline-item', {
-        x: -24,
+      gsap.from('.timeline-card', {
+        y: 36,
         opacity: 0,
-        duration: 0.75,
+        duration: 0.72,
         ease: 'power3.out',
-        stagger: 0.12,
+        stagger: 0.1,
         scrollTrigger: {
           trigger: '.timeline-wrap',
           start: 'top 76%'
@@ -147,13 +148,20 @@ export default function ExperienceSection() {
             </defs>
           </svg>
 
-          {EXPERIENCE.map((item) => (
-            <article key={`${item.role}-${item.org}`} className="timeline-item">
+          {EXPERIENCE.map((item, idx) => (
+            <article key={`${item.role}-${item.org}`} className="timeline-card">
               <span className="timeline-dot" aria-hidden="true" />
-              <div className="timeline-period">{item.period}</div>
-              <h3 className="timeline-role">{item.role}</h3>
-              <div className="timeline-org">{item.org}</div>
-              <p className="timeline-detail">{item.detail}</p>
+              <div className="timeline-card-left">
+                <div className="timeline-card-meta">
+                  <span className="timeline-card-index">{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="timeline-period">{item.period}</span>
+                </div>
+                <h3 className="timeline-role">{item.role}</h3>
+                <div className="timeline-org">{item.org}</div>
+              </div>
+              <div className="timeline-card-right">
+                <p className="timeline-detail">{item.detail}</p>
+              </div>
             </article>
           ))}
         </div>

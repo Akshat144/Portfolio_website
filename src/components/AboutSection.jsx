@@ -1,9 +1,26 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PRINCIPLES } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const APPROACH_ITEMS = [
+  {
+    num: '01',
+    title: 'Grounded RAG',
+    line: 'Hybrid chunking, vector retrieval, and verified citations first.'
+  },
+  {
+    num: '02',
+    title: 'Strict Guardrails',
+    line: 'Client-side validation before every API call or agent action.'
+  },
+  {
+    num: '03',
+    title: 'Built to Finish',
+    line: 'Fast, responsive interfaces real users actually complete.'
+  }
+];
 
 export default function AboutSection() {
   const ref = useRef(null);
@@ -11,30 +28,29 @@ export default function AboutSection() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from('.about-text-reveal', {
-        y: 28,
+        y: 36,
         opacity: 0,
         duration: 0.75,
         ease: 'power3.out',
         stagger: 0.08,
         scrollTrigger: {
           trigger: ref.current,
-          start: 'top 78%'
+          start: 'top 80%'
         }
       });
 
-      gsap.utils.toArray('.principle-card').forEach((card, i) => {
+      gsap.utils.toArray('.approach-tile').forEach((tile, i) => {
         gsap.fromTo(
-          card,
-          { y: 80 + i * 24, opacity: 0.15, scale: 0.97 },
+          tile,
+          { y: 90 + i * 28, opacity: 0.1 },
           {
             y: 0,
             opacity: 1,
-            scale: 1,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: ref.current,
-              start: `top ${88 - i * 8}%`,
-              end: `top ${34 - i * 6}%`,
+              start: `top ${90 - i * 6}%`,
+              end: `top ${38 - i * 5}%`,
               scrub: 0.55
             }
           }
@@ -46,26 +62,20 @@ export default function AboutSection() {
 
   return (
     <section id="about" ref={ref} className="about-section">
-      <div className="about-inner">
-        <div>
+      <div className="about-compact-inner">
+        <div className="about-compact-head">
           <div className="section-eyebrow about-text-reveal">01 / Approach</div>
           <h2 className="about-statement about-text-reveal">
-            Most AI demos break in production. I build{' '}
-            <span className="accent">retrieval, guardrails, and interfaces</span> that hold up under
-            real traffic.
+            Less demo fluff. <span className="accent">Real systems</span> that ship.
           </h2>
-          <p className="about-text about-text-reveal">
-            From Qwen3-32B RAG diagnostics to Hindi/English voice ordering and automated order
-            validation CLIs, my work combines systems rigor with fast, tactile product design.
-          </p>
         </div>
 
-        <div className="principles-stack">
-          {PRINCIPLES.map((item) => (
-            <article key={item.num} className="principle-card">
-              <div className="principle-num">{item.num}</div>
+        <div className="approach-grid">
+          {APPROACH_ITEMS.map((item) => (
+            <article key={item.num} className="approach-tile">
+              <div className="approach-num">{item.num}</div>
               <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <p>{item.line}</p>
             </article>
           ))}
         </div>

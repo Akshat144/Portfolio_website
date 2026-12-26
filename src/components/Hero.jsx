@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ROLES = [
   'AI Systems Engineer',
@@ -12,6 +15,8 @@ const ROLES = [
 
 export default function Hero({ ready }) {
   const heroRef = useRef(null);
+  const gridRef = useRef(null);
+  const portraitRef = useRef(null);
   const [roleIdx, setRoleIdx] = useState(0);
 
   useEffect(() => {
@@ -21,32 +26,99 @@ export default function Hero({ ready }) {
     return () => clearInterval(id);
   }, []);
 
+  // Pre-hide elements on mount so there is ZERO static flash before reveal
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.set('.hero-line-in', { yPercent: 115, opacity: 0 });
+      gsap.set('.hero-fade-in', { y: 24, opacity: 0 });
+      gsap.set(portraitRef.current, { clipPath: 'inset(18% 0% 18% 0% round 16px)', opacity: 0, scale: 1.06 });
+
+      // Cinematic Hero -> Approach exit transition on scroll
+      gsap.to(gridRef.current, {
+        y: -56,
+        scale: 0.94,
+        opacity: 0.28,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.4
+        }
+      });
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Animate IN once right as the split-curtain opens
   useEffect(() => {
     if (!ready) return;
     const ctx = gsap.context(() => {
-      gsap.from('.hero-line-in', {
-        yPercent: 110,
-        opacity: 0,
+      const tl = gsap.timeline({ delay: 0.14 });
+      tl.to('.hero-line-in', {
+        yPercent: 0,
+        opacity: 1,
         duration: 0.9,
         ease: 'power4.out',
         stagger: 0.1
-      });
-      gsap.from('.hero-fade-in', {
-        y: 22,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        stagger: 0.08,
-        delay: 0.2
-      });
+      })
+        .to(
+          portraitRef.current,
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            opacity: 1,
+            scale: 1,
+            duration: 1,
+            ease: 'power4.out'
+          },
+          '-=0.72'
+        )
+        .to(
+          '.hero-fade-in',
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            stagger: 0.07
+          },
+          '-=0.68'
+        );
     }, heroRef);
 
     return () => ctx.revert();
   }, [ready]);
 
+  const handlePortraitMove = (e) => {
+    const el = portraitRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(el, {
+      rotateY: x * 10,
+      rotateX: -y * 8,
+      duration: 0.4,
+      ease: 'power2.out',
+      transformPerspective: 900
+    });
+  };
+
+  const handlePortraitLeave = () => {
+    const el = portraitRef.current;
+    if (!el) return;
+    gsap.to(el, {
+      rotateY: 0,
+      rotateX: 0,
+      duration: 0.6,
+      ease: 'power3.out'
+    });
+  };
+
   return (
     <section id="home" ref={heroRef} className="hero">
-      <div className="hero-grid">
+      <div ref={gridRef} className="hero-grid">
         <div>
           <h1 className="hero-title">
             <span className="hero-mask">
@@ -74,16 +146,23 @@ export default function Hero({ ready }) {
           </p>
 
           <div className="hero-actions hero-fade-in">
-            <a href="#projects" className="btn-primary">
-              Explore Selected Work <ArrowDownRight size={16} />
+            <a href="#projects" className="btn-primary btn-fill-white">
+              <span>Explore Selected Work</span>
+              <ArrowDownRight size={16} />
             </a>
-            <a href="#contact" className="btn-ghost">
-              Let’s Talk <ArrowUpRight size={16} />
+            <a href="#contact" className="btn-ghost btn-fill-red">
+              <span>Let’s Talk</span>
+              <ArrowUpRight size={16} />
             </a>
           </div>
         </div>
 
-        <div className="portrait-placeholder has-image hero-fade-in">
+        <div
+          ref={portraitRef}
+          className="portrait-placeholder has-image"
+          onMouseMove={handlePortraitMove}
+          onMouseLeave={handlePortraitLeave}
+        >
           <img
             src="./assets/editorial-portrait.jpg"
             alt="Akshat Agrawal"

@@ -18,8 +18,11 @@ export default function App() {
   const [showLoader, setShowLoader] = useState(true);
   const [ready, setReady] = useState(false);
 
-  const handleLoaderDone = useCallback(() => {
+  const handleReveal = useCallback(() => {
     setReady(true);
+  }, []);
+
+  const handleLoaderDone = useCallback(() => {
     setShowLoader(false);
   }, []);
 
@@ -46,7 +49,7 @@ export default function App() {
     <>
       <Scene3D />
       <div className="ambient-vignette" aria-hidden="true" />
-      {showLoader && <Preloader onDone={handleLoaderDone} />}
+      {showLoader && <Preloader onReveal={handleReveal} onDone={handleLoaderDone} />}
       <div className="content-layer">
         <Navbar />
         <main>
