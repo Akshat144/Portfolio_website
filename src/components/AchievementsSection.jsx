@@ -28,7 +28,34 @@ export default function AchievementsSection() {
         });
       });
     }, ref);
-    return () => ctx.revert();
+
+    const root = ref.current;
+    const updateFocused = () => {
+      if (!root) return;
+      const cards = Array.from(root.querySelectorAll('.win-stack-card'));
+      if (!cards.length) return;
+      const focusLine = window.innerHeight * 0.56;
+      let activeIdx = -1;
+      cards.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top <= focusLine && rect.bottom > 80) {
+          activeIdx = idx;
+        }
+      });
+      cards.forEach((card, idx) => {
+        card.classList.toggle('is-focused', idx === activeIdx);
+      });
+    };
+
+    window.addEventListener('scroll', updateFocused, { passive: true });
+    window.addEventListener('resize', updateFocused);
+    updateFocused();
+
+    return () => {
+      window.removeEventListener('scroll', updateFocused);
+      window.removeEventListener('resize', updateFocused);
+      ctx.revert();
+    };
   }, []);
 
   const handleMove = (e) => {

@@ -18,6 +18,25 @@ export default function ProjectsSection() {
       const section = sectionRef.current;
       if (!track || !section) return;
 
+      const cards = gsap.utils.toArray('.proj-card');
+      const updateFocusedCard = () => {
+        const centerX = window.innerWidth / 2;
+        let closestIdx = 0;
+        let closestDist = Infinity;
+        cards.forEach((card, idx) => {
+          const rect = card.getBoundingClientRect();
+          const cardCenter = rect.left + rect.width / 2;
+          const dist = Math.abs(cardCenter - centerX);
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestIdx = idx;
+          }
+        });
+        cards.forEach((card, idx) => {
+          card.classList.toggle('is-focused', idx === closestIdx);
+        });
+      };
+
       const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 32);
 
       gsap.to(track, {
@@ -29,9 +48,13 @@ export default function ProjectsSection() {
           scrub: 0.6,
           start: 'top top',
           end: () => `+=${Math.max(700, getDistance())}`,
-          invalidateOnRefresh: true
+          invalidateOnRefresh: true,
+          onUpdate: updateFocusedCard,
+          onRefresh: updateFocusedCard
         }
       });
+
+      updateFocusedCard();
     }, sectionRef);
 
     ScrollTrigger.refresh();

@@ -364,7 +364,7 @@ button {
 }
 
 .section-title .dim {
-  color: rgba(255, 255, 255, 0.36);
+  color: var(--accent);
 }
 
 /* =========================================
@@ -852,9 +852,18 @@ button {
   transition: opacity 0.3s ease;
 }
 
+.proj-card:hover,
+.proj-card.is-focused {
+  border-color: rgba(239, 68, 68, 0.78);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.28), inset 0 0 24px rgba(220, 38, 38, 0.08);
+}
+
+.proj-card.is-focused {
+  background: rgba(28, 16, 18, 0.88);
+}
+
 .proj-card:hover {
-  border-color: rgba(220, 38, 38, 0.6);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 28px rgba(220, 38, 38, 0.28);
 }
 
 .proj-card:hover::before {
@@ -1083,7 +1092,7 @@ button {
 }
 
 .wins-stack-head {
-  text-align: center;
+  text-align: left;
   margin-bottom: 32px;
 }
 
@@ -1097,12 +1106,12 @@ button {
 }
 
 .wins-stack-head .section-eyebrow {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .wins-stack {
-  max-width: 680px;
-  margin: 0 auto;
+  max-width: 720px;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -1125,7 +1134,7 @@ button {
   justify-content: space-between;
   overflow: hidden;
   transform-origin: center top;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .win-stack-card::after {
@@ -1142,8 +1151,11 @@ button {
   transition: opacity 0.25s ease;
 }
 
-.win-stack-card:hover {
-  border-color: rgba(220, 38, 38, 0.65);
+.win-stack-card:hover,
+.win-stack-card.is-focused {
+  border-color: rgba(239, 68, 68, 0.78);
+  background: rgba(28, 16, 18, 0.94);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(220, 38, 38, 0.26), inset 0 0 24px rgba(220, 38, 38, 0.08);
 }
 
 .win-stack-card:hover::after {
@@ -1165,10 +1177,10 @@ button {
   line-height: 1;
   color: #fff;
   font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
 }
 
-.win-stack-card:first-child .win-rank,
-.win-stack-card:nth-child(2) .win-rank {
+.win-stack-card.is-focused .win-rank {
   color: var(--accent-bright);
 }
 
@@ -1427,7 +1439,7 @@ button {
 }
 
 .certs-heading .dim {
-  color: rgba(255, 255, 255, 0.36);
+  color: var(--accent);
 }
 
 /* RevealHeading helper */
@@ -1435,7 +1447,7 @@ button {
   display: block;
 }
 .wins-stack-head .rh-wrap .section-eyebrow {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .cert-filters {

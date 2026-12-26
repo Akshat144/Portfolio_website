@@ -82,10 +82,11 @@ export default function ExperienceSection() {
             scrub: true,
             onUpdate: (self) => {
               const total = cards.length;
+              const activeIdx = Math.min(total - 1, Math.max(0, Math.floor(self.progress * total)));
+              const inRange = self.progress > 0.02 && self.progress < 0.99;
               cards.forEach((card, idx) => {
-                // Light up card & glowing border right as the crimson spiral tip reaches its top edge
-                const threshold = (idx + 0.08) / total;
-                card.classList.toggle('is-lit', self.progress >= threshold);
+                // Only light up the single card currently in focus with the spiral tip
+                card.classList.toggle('is-lit', inRange && idx === activeIdx);
               });
             }
           }
