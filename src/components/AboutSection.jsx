@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import RevealHeading from './RevealHeading';
+import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -84,24 +85,20 @@ export default function AboutSection() {
     });
 
     const root = ref.current;
-    const updateOverlap = () => {
-      if (!root) return;
-      const head = root.querySelector('.about-compact-head');
-      const grid = root.querySelector('.approach-grid');
-      if (!head || !grid) return;
-      const hRect = head.getBoundingClientRect();
-      const gRect = grid.getBoundingClientRect();
-      const overlapping = window.innerWidth <= 900 && gRect.top < hRect.bottom - 4 && gRect.bottom > hRect.top;
-      head.classList.toggle('is-overlapping', overlapping);
-    };
-
-    window.addEventListener('scroll', updateOverlap, { passive: true });
-    window.addEventListener('resize', updateOverlap);
-    updateOverlap();
+    const unbindOverlap = bindStickyOverlap(() => {
+      if (!root) return [];
+      return [
+        {
+          head: root.querySelector('.about-compact-head'),
+          content: root.querySelector('.approach-grid'),
+          active: window.innerWidth <= 900,
+          offset: -4
+        }
+      ];
+    });
 
     return () => {
-      window.removeEventListener('scroll', updateOverlap);
-      window.removeEventListener('resize', updateOverlap);
+      unbindOverlap();
       mm.revert();
     };
   }, []);

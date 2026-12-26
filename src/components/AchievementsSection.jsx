@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HACKATHONS } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
+import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +48,19 @@ export default function AchievementsSection() {
       });
     };
 
+    const unbindOverlap = bindStickyOverlap(() => {
+      if (!root) return [];
+      const cards = Array.from(root.querySelectorAll('.win-stack-card'));
+      return [
+        {
+          head: root.querySelector('.wins-stack-head'),
+          content: cards,
+          useTextBottom: true,
+          offset: 0
+        }
+      ];
+    });
+
     window.addEventListener('scroll', updateFocused, { passive: true });
     window.addEventListener('resize', updateFocused);
     updateFocused();
@@ -54,6 +68,7 @@ export default function AchievementsSection() {
     return () => {
       window.removeEventListener('scroll', updateFocused);
       window.removeEventListener('resize', updateFocused);
+      unbindOverlap();
       ctx.revert();
     };
   }, []);

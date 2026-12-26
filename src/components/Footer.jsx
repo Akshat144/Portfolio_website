@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Loader2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
+import { bindStickyOverlap } from '../utils/stickyHeading';
 
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 
@@ -25,26 +26,23 @@ export default function Footer() {
     tick();
     const id = setInterval(tick, 30000);
 
-    const updateOverlap = () => {
+    const unbindOverlap = bindStickyOverlap(() => {
       const head = document.querySelector('.footer-head');
       const emailRow = document.querySelector('.footer-email-row');
-      const form = document.querySelector('.footer-form-card');
-      if (!head || !emailRow || !form) return;
-      const hRect = head.getBoundingClientRect();
-      const eRect = emailRow.getBoundingClientRect();
-      const fRect = form.getBoundingClientRect();
-      const overlapping = window.innerWidth <= 900 && eRect.top < hRect.bottom - 4 && fRect.bottom > hRect.top;
-      head.classList.toggle('is-overlapping', overlapping);
-    };
-
-    window.addEventListener('scroll', updateOverlap, { passive: true });
-    window.addEventListener('resize', updateOverlap);
-    updateOverlap();
+      const formCard = document.querySelector('.footer-form-card');
+      return [
+        {
+          head,
+          content: [emailRow, formCard],
+          active: window.innerWidth <= 900,
+          offset: -4
+        }
+      ];
+    });
 
     return () => {
       clearInterval(id);
-      window.removeEventListener('scroll', updateOverlap);
-      window.removeEventListener('resize', updateOverlap);
+      unbindOverlap();
     };
   }, []);
 

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
+import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,19 +47,12 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
   return parts.join(' ');
 }
 
-const CATEGORIES = ['All', 'AI & Data', 'Engineering', 'Core CS', 'Applied'];
-
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
-  const [filter, setFilter] = useState('All');
 
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
   const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
-  const visibleCreds = useMemo(
-    () => (filter === 'All' ? credentials : credentials.filter((c) => c.category === filter)),
-    [credentials, filter]
-  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -104,39 +98,7 @@ export default function ExperienceSection() {
           start: 'top 76%'
         }
       });
-    }, ref);
 
-    const root = ref.current;
-    const updateOverlaps = () => {
-      if (!root) return;
-      const pairs = [
-        ['.timeline-head', '.timeline-wrap'],
-        ['.certs-header-row', '.cert-index']
-      ];
-      pairs.forEach(([headSel, contentSel]) => {
-        const head = root.querySelector(headSel);
-        const content = root.querySelector(contentSel);
-        if (!head || !content) return;
-        const hRect = head.getBoundingClientRect();
-        const cRect = content.getBoundingClientRect();
-        const overlapping = cRect.top < hRect.bottom - 4 && cRect.bottom > hRect.top;
-        head.classList.toggle('is-overlapping', overlapping);
-      });
-    };
-
-    window.addEventListener('scroll', updateOverlaps, { passive: true });
-    window.addEventListener('resize', updateOverlaps);
-    updateOverlaps();
-
-    return () => {
-      window.removeEventListener('scroll', updateOverlaps);
-      window.removeEventListener('resize', updateOverlaps);
-      ctx.revert();
-    };
-  }, []);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
       const rows = gsap.utils.toArray('.cert-row');
       rows.forEach((row, idx) => {
         const rule = row.querySelector('.cert-row-rule');
@@ -179,9 +141,30 @@ export default function ExperienceSection() {
       });
     }, ref);
 
+    const root = ref.current;
+    const unbindOverlap = bindStickyOverlap(() => {
+      if (!root) return [];
+      return [
+        {
+          head: root.querySelector('.timeline-head'),
+          content: root.querySelector('.timeline-wrap'),
+          offset: -4
+        },
+        {
+          head: root.querySelector('.certs-header-row'),
+          content: root.querySelector('.cert-index'),
+          offset: -4
+        }
+      ];
+    });
+
     ScrollTrigger.refresh();
-    return () => ctx.revert();
-  }, [filter]);
+
+    return () => {
+      unbindOverlap();
+      ctx.revert();
+    };
+  }, []);
 
   return (
     <section id="experience" ref={ref} className="timeline-section">
@@ -250,29 +233,14 @@ export default function ExperienceSection() {
 
         <div className="certs-block">
           <div className="certs-header-row">
-            <RevealHeading eyebrow="04.1 / Verified Credentials" as="h3" className="certs-heading">
+            <RevealHeading eyebrow="04.1 / Verified Credentials" className="section-title">
               Certifications &amp; <span className="dim">Training</span>
             </RevealHeading>
-
-            <div className="cert-filters" role="tablist" aria-label="Filter certifications">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === cat}
-                  className={`cert-filter-btn ${filter === cat ? 'active' : ''}`}
-                  onClick={() => setFilter(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="cert-index">
-            {visibleCreds.map((cred) => (
-              <div key={`${filter}-${cred.title}`} className="cert-row">
+            {credentials.map((cred) => (
+              <div key={cred.title} className="cert-row">
                 <span className="cert-row-num">{cred.num}</span>
                 <span className="cert-row-title">{cred.title}</span>
                 <span className="cert-row-issuer">{cred.issuer}</span>
