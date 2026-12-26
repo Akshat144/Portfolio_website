@@ -349,7 +349,7 @@ export default function Scene3D() {
       // Desktop: shift right only on Hero (clear headline); keep Experience/Certs helix centered in the middle
       // Mobile/tablet: stay centered behind stacked content
       if (isWide) {
-        worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
+        worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 1.55;
       } else {
         worldGroup.position.x = 0;
       }
