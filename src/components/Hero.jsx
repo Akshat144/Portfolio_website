@@ -1,119 +1,115 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownRight, Globe } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
   const heroRef = useRef(null);
-  const trackRef = useRef(null);
-  const photoRef = useRef(null);
+  const portraitRef = useRef(null);
+  const ghostRef = useRef(null);
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-anim', {
+        y: 26,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        stagger: 0.08,
+        delay: 0.08
+      });
 
-    let xPercent = 0;
-    let direction = -1;
-    let rafId;
-
-    const trigger = ScrollTrigger.create({
-      trigger: heroRef.current,
-      start: 'top top',
-      end: 'bottom top',
-      scrub: 0.4,
-      onUpdate: (self) => {
-        direction = self.direction === 1 ? -1 : 1;
-        if (photoRef.current) {
-          photoRef.current.style.transform = `translateY(${(self.progress * 44).toFixed(1)}px) scale(${(1 + self.progress * 0.04).toFixed(4)})`;
+      gsap.to(portraitRef.current, {
+        yPercent: 8,
+        scale: 1.03,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
         }
-      }
-    });
+      });
 
-    const animate = () => {
-      if (xPercent <= -50) xPercent = 0;
-      if (xPercent > 0) xPercent = -50;
-      track.style.transform = `translate3d(${xPercent.toFixed(3)}%, 0, 0)`;
-      xPercent += 0.042 * direction;
-      rafId = requestAnimationFrame(animate);
-    };
+      gsap.to(ghostRef.current, {
+        xPercent: -6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+    }, heroRef);
 
-    rafId = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      trigger.kill();
-    };
+    return () => ctx.revert();
   }, []);
 
-  const names = [
-    'Akshat Agrawal —',
-    'Akshat Agrawal —',
-    'Akshat Agrawal —',
-    'Akshat Agrawal —'
-  ];
-
   return (
-    <section id="top" ref={heroRef} className="ds-hero">
-      <header className="ds-nav">
-        <a href="#top" className="ds-brand">
-          <span className="ds-brand-copy">©</span>
-          <span>Code by Akshat</span>
-        </a>
-        <nav className="ds-nav-links" aria-label="Primary">
-          <a href="#work" className="ds-nav-link">Work</a>
-          <a href="#about" className="ds-nav-link">About</a>
-          <a href="#experience" className="ds-nav-link">Experience</a>
-          <a href="#contact" className="ds-nav-link">Contact</a>
-        </nav>
-      </header>
+    <section id="home" ref={heroRef} className="hero">
+      <div className="hero-grid" aria-hidden="true" />
+      <span className="hero-cross" style={{ top: '33.333%', left: '20%', transform: 'translate(-5px, -5px)' }} aria-hidden="true" />
+      <span className="hero-cross" style={{ top: '33.333%', left: '80%', transform: 'translate(-5px, -5px)' }} aria-hidden="true" />
+      <span className="hero-cross" style={{ top: '66.666%', left: '20%', transform: 'translate(-5px, -5px)' }} aria-hidden="true" />
+      <span className="hero-cross" style={{ top: '66.666%', left: '80%', transform: 'translate(-5px, -5px)' }} aria-hidden="true" />
 
-      {/* Floating Location Badge */}
-      <div className="ds-location-pill">
-        <div className="ds-location-text">
-          <span>Located</span>
-          <span>in Indore,</span>
-          <span>India</span>
-        </div>
-        <div className="ds-globe" aria-hidden="true">
-          <Globe size={26} color="#fff" strokeWidth={1.3} />
-        </div>
+      <div ref={ghostRef} className="hero-ghost-name" aria-hidden="true">
+        AKSHAT
       </div>
 
-      {/* Centered Real Studio Portrait */}
-      <div className="ds-hero-photo-wrap">
+      <div className="hero-portrait-wrap">
         <img
-          ref={photoRef}
+          ref={portraitRef}
           src="./assets/portrait.jpg"
-          alt={PROFILE.name}
-          className="ds-hero-photo"
+          alt="Akshat Agrawal"
+          className="hero-portrait"
         />
       </div>
 
-      {/* Right Floating Role Descriptor */}
-      <div className="ds-role-block">
-        <ArrowDownRight size={28} strokeWidth={1.4} className="ds-role-arrow" aria-hidden="true" />
-        <div className="ds-role-title">
-          AI Engineer &amp;
-          <br />
-          Full-Stack Builder
+      <div className="hero-bottom-fade" aria-hidden="true" />
+
+      <p className="hero-statement hero-anim">
+        I engineer production RAG pipelines, multi-agent AI platforms, and full-stack apps that ship.
+      </p>
+
+      <a href="#projects" className="hero-featured-card hero-anim" aria-label="View featured project">
+        <div className="hero-featured-visual">
+          <div className="metric">+35%</div>
+          <div className="sub">Retrieval Accuracy</div>
         </div>
+        <div className="hero-featured-meta">
+          <span className="brand">
+            <Sparkles size={11} />
+            RAG AGENT
+          </span>
+          <span className="tag">/AI</span>
+        </div>
+      </a>
+
+      <div className="hero-name-block hero-anim">
+        <span className="hero-year">©2026</span>
+        <h1 className="hero-name">{PROFILE.shortName}</h1>
       </div>
 
-      <div className="ds-hero-vignette" aria-hidden="true" />
-
-      {/* Giant Seamless Scroll-Reactive Name Marquee */}
-      <div className="ds-marquee-wrap" aria-hidden="true">
-        <div ref={trackRef} className="ds-marquee-track">
-          {names.map((n, i) => (
-            <span key={i} className="ds-marquee-item">
-              {n}
-            </span>
-          ))}
+      <a href="#contact" className="hero-talk-card hero-anim">
+        <img
+          src="./assets/portrait.jpg"
+          alt=""
+          className="hero-talk-avatar"
+        />
+        <div className="hero-talk-info">
+          <small>Let’s Talk</small>
+          <strong>{PROFILE.name}</strong>
+          <span>AI Engineer &amp; Builder</span>
         </div>
-      </div>
+        <span className="hero-talk-arrow" aria-hidden="true">
+          <ArrowUpRight size={16} />
+        </span>
+      </a>
     </section>
   );
 }
