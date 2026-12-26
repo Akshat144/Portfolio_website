@@ -88,14 +88,14 @@ export default function ExperienceSection() {
       }
 
       gsap.from('.timeline-card', {
-        y: 36,
+        y: 28,
         opacity: 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0.1,
+        duration: 0.5,
+        ease: 'power2.out',
+        stagger: 0.08,
         scrollTrigger: {
           trigger: '.timeline-wrap',
-          start: 'top 76%'
+          start: 'top 95%'
         }
       });
 
@@ -110,12 +110,12 @@ export default function ExperienceSection() {
           {
             x: 0,
             opacity: 1,
-            ease: 'none',
+            duration: 0.42,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: row,
-              start: 'top 97%',
-              end: 'top 82%',
-              scrub: true,
+              start: 'top 99%',
+              toggleActions: 'play none none reverse',
               invalidateOnRefresh: true
             }
           }
@@ -127,12 +127,12 @@ export default function ExperienceSection() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              ease: 'none',
+              duration: 0.5,
+              ease: 'power2.out',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 96%',
-                end: 'top 78%',
-                scrub: true,
+                start: 'top 99%',
+                toggleActions: 'play none none reverse',
                 invalidateOnRefresh: true
               }
             }
@@ -158,9 +158,15 @@ export default function ExperienceSection() {
       ];
     });
 
+    const handleRefresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', handleRefresh);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(handleRefresh);
+    }
     ScrollTrigger.refresh();
 
     return () => {
+      window.removeEventListener('load', handleRefresh);
       unbindOverlap();
       ctx.revert();
     };

@@ -743,11 +743,12 @@ button {
 
 .approach-tile {
   padding: 28px 26px;
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.78) 0%, rgba(10, 10, 13, 0.84) 100%);
   border: 1px solid var(--border);
   border-top: 2px solid rgba(220, 38, 38, 0.45);
   border-radius: 14px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1370,11 +1371,12 @@ button {
   position: relative;
   padding: 28px 30px;
   margin-bottom: 18px;
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.78) 0%, rgba(10, 10, 13, 0.84) 100%);
   border: 1px solid var(--border);
   border-left: 2px solid rgba(220, 38, 38, 0.35);
   border-radius: 14px;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 28px;
@@ -1513,6 +1515,11 @@ button {
 
 .cert-index {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 4px 8px;
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.62) 0%, rgba(10, 10, 13, 0.72) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   overflow-x: clip;
 }
 
@@ -1523,7 +1530,7 @@ button {
   gap: 20px;
   align-items: center;
   padding: 18px 14px;
-  transition: background 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 0.2s ease;
   will-change: transform, opacity;
 }
 
@@ -1655,9 +1662,10 @@ button {
 .footer-form-card {
   padding: 28px;
   border-radius: 16px;
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.8) 0%, rgba(10, 10, 13, 0.86) 100%);
   border: 1px solid var(--border);
   backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .field {

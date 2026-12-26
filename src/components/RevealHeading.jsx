@@ -21,11 +21,11 @@ export default function RevealHeading({
           yPercent: 0,
           opacity: 1,
           ease: 'none',
-          stagger: 0.18,
+          stagger: 0.08,
           scrollTrigger: {
             trigger: wrapRef.current,
-            start: 'top 80%',
-            end: 'top 46%',
+            start: 'top 98%',
+            end: 'top 80%',
             scrub: true,
             invalidateOnRefresh: true
           }
