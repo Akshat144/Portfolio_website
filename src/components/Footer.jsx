@@ -88,10 +88,12 @@ export default function Footer() {
     <footer id="contact" className="footer-section">
       <div className="footer-inner">
         <div className="footer-grid">
-          <div>
-            <RevealHeading eyebrow="05 / Contact" className="footer-headline">
-              Let’s build something <span>real</span>.
-            </RevealHeading>
+          <div className="footer-copy">
+            <div className="footer-head">
+              <RevealHeading eyebrow="05 / Contact" className="footer-headline">
+                Let’s build something <span>real</span>.
+              </RevealHeading>
+            </div>
 
             <div className="footer-email-row">
               <button type="button" className="copy-email-btn" onClick={copyEmail}>

@@ -159,13 +159,14 @@ export default function ExperienceSection() {
   return (
     <section id="experience" ref={ref} className="timeline-section">
       <div className="timeline-inner">
-        <div className="timeline-head">
-          <RevealHeading eyebrow="04 / Experience" className="section-title">
-            Roles &amp; <span className="dim">Leadership</span>
-          </RevealHeading>
-        </div>
+        <div className="roles-sticky-group">
+          <div className="timeline-head">
+            <RevealHeading eyebrow="04 / Experience" className="section-title">
+              Roles &amp; <span className="dim">Leadership</span>
+            </RevealHeading>
+          </div>
 
-        <div className="timeline-wrap timeline-spiral-wrap">
+          <div className="timeline-wrap timeline-spiral-wrap">
           <svg
             className="timeline-spiral-svg"
             viewBox="0 0 56 1000"
@@ -217,6 +218,7 @@ export default function ExperienceSection() {
               </div>
             </article>
           ))}
+        </div>
         </div>
 
         <div className="certs-block">
