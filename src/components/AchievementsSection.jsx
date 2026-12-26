@@ -46,6 +46,15 @@ export default function AchievementsSection() {
       cards.forEach((card, idx) => {
         card.classList.toggle('is-focused', idx === activeIdx);
       });
+
+      const head = root.querySelector('.wins-stack-head');
+      if (head && cards.length > 1) {
+        const firstRect = cards[0].getBoundingClientRect();
+        const secondRect = cards[1].getBoundingClientRect();
+        const lastRect = cards[cards.length - 1].getBoundingClientRect();
+        const stacking = secondRect.top < firstRect.bottom && lastRect.bottom > 80;
+        head.classList.toggle('is-stacking', stacking);
+      }
     };
 
     const unbindOverlap = bindStickyOverlap(() => {

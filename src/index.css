@@ -1329,6 +1329,7 @@ button {
 
 .timeline-head.is-overlapping .rh-eyebrow-mask,
 .wins-stack-head.sticky-wins-head.is-overlapping .rh-eyebrow-mask,
+.wins-stack-head.sticky-wins-head.is-stacking .rh-eyebrow-mask,
 .certs-header-row.is-overlapping .rh-eyebrow-mask,
 .about-compact-head.is-overlapping .rh-eyebrow-mask,
 .footer-head.is-overlapping .rh-eyebrow-mask {
@@ -1338,6 +1339,7 @@ button {
 
 .timeline-head.is-overlapping .section-eyebrow,
 .wins-stack-head.sticky-wins-head.is-overlapping .section-eyebrow,
+.wins-stack-head.sticky-wins-head.is-stacking .section-eyebrow,
 .certs-header-row.is-overlapping .section-eyebrow,
 .about-compact-head.is-overlapping .section-eyebrow,
 .footer-head.is-overlapping .section-eyebrow {
