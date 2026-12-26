@@ -15,7 +15,7 @@ export default function ProjectsSection() {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 961px)', () => {
+    mm.add('(min-width: 769px)', () => {
       const track = trackRef.current;
       const section = sectionRef.current;
       if (!track || !section) return;
@@ -36,6 +36,29 @@ export default function ProjectsSection() {
       });
     });
 
+    mm.add('(max-width: 768px)', () => {
+      const cards = gsap.utils.toArray('.proj-card');
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { x: 84, opacity: 0.15 },
+          {
+            x: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              end: 'top 56%',
+              scrub: true,
+              invalidateOnRefresh: true
+            }
+          }
+        );
+      });
+    });
+
+    ScrollTrigger.refresh();
     return () => mm.revert();
   }, []);
 

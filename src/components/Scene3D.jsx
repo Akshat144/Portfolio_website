@@ -19,8 +19,9 @@ function buildOuterFormations(count) {
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const white = new THREE.Color('#e5e7eb');
   const crimson = new THREE.Color('#dc2626');
-  const brightRed = new THREE.Color('#f43f5e');
-  const amber = new THREE.Color('#f59e0b');
+  const brightRed = new THREE.Color('#ef4444');
+  const roseRed = new THREE.Color('#e11d48');
+  const deepRed = new THREE.Color('#991b1b');
   const dimSlate = new THREE.Color('#52525b');
   const tmpColor = new THREE.Color();
 
@@ -64,19 +65,21 @@ function buildOuterFormations(count) {
     tunnel[i3 + 1] = Math.sin(tunAngle) * tunRadius;
     tunnel[i3 + 2] = tunZ;
 
-    // 4. Experience / Footer Formation: Rotating Double Helix Spine
+    // 4. Experience / Footer Formation: Upright Double Helix Spine
     const strand = i % 2 === 0 ? 0 : Math.PI;
     const hAngle = t * Math.PI * 6 + strand;
-    const hRadius = i % 9 === 0 ? (t - 0.5) * 2.2 : 2.4;
+    const hRadius = i % 9 === 0 ? (t - 0.5) * 1.8 : 2.35;
     helix[i3] = Math.cos(hAngle) * hRadius;
     helix[i3 + 1] = (t - 0.5) * 9.8;
     helix[i3 + 2] = Math.sin(hAngle) * hRadius;
 
-    // Rich 3-accent palette: white + crimson/rose + warm amber/gold
+    // Layered shades of red + crisp neutral white/slate
     if (i % 9 === 0) {
-      tmpColor.copy(amber);
+      tmpColor.copy(deepRed);
     } else if (i % 5 === 0) {
       tmpColor.copy(crimson);
+    } else if (i % 7 === 0) {
+      tmpColor.copy(roseRed);
     } else if (i % 11 === 0) {
       tmpColor.copy(brightRed);
     } else if (i % 3 === 0) {
@@ -97,15 +100,18 @@ function buildInnerFormations(count) {
   const coreSphere = new Float32Array(count * 3);
   const lissajous = new Float32Array(count * 3);
   const innerTunnel = new Float32Array(count * 3);
-  const neuralAxis = new Float32Array(count * 3);
+  const neuralRings = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  const amber = new THREE.Color('#fbbf24');
-  const warmOrange = new THREE.Color('#f59e0b');
-  const crimson = new THREE.Color('#ef4444');
+  const brightRed = new THREE.Color('#ef4444');
+  const roseRed = new THREE.Color('#f43f5e');
+  const crimson = new THREE.Color('#dc2626');
+  const deepRed = new THREE.Color('#991b1b');
   const white = new THREE.Color('#f4f4f5');
   const tmpColor = new THREE.Color();
+
+  const ringTiers = 5;
 
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
@@ -133,18 +139,23 @@ function buildInnerFormations(count) {
     innerTunnel[i3 + 1] = Math.sin(va) * vr;
     innerTunnel[i3 + 2] = (t - 0.5) * 14;
 
-    // 4. Dense Central Neural Axis inside Double Helix
-    const na = t * Math.PI * 12;
-    const nr = 0.55 + Math.sin(t * Math.PI * 6) * 0.35;
-    neuralAxis[i3] = Math.cos(na) * nr;
-    neuralAxis[i3 + 1] = (t - 0.5) * 9.0;
-    neuralAxis[i3 + 2] = Math.sin(na) * nr;
+    // 4. Clean Upright Stacked Orbital Rings inside Experience Double Helix (no horizontal squiggle)
+    const tier = i % ringTiers;
+    const tierFrac = tier / (ringTiers - 1);
+    const tierY = (tierFrac - 0.5) * 7.6;
+    const tierR = 1.05 + Math.sin(tierFrac * Math.PI) * 0.72;
+    const ra = (i / count) * Math.PI * 2 * ringTiers;
+    neuralRings[i3] = Math.cos(ra) * tierR;
+    neuralRings[i3 + 1] = tierY;
+    neuralRings[i3 + 2] = Math.sin(ra) * tierR;
 
-    // Warm Amber-Gold + Crimson glowing inner core palette
+    // Multi-shade crimson/ruby/rose glowing inner core palette (no yellow/gold)
     if (i % 3 === 0) {
-      tmpColor.copy(amber);
+      tmpColor.copy(brightRed);
     } else if (i % 5 === 0) {
-      tmpColor.copy(warmOrange);
+      tmpColor.copy(deepRed);
+    } else if (i % 4 === 0) {
+      tmpColor.copy(roseRed);
     } else if (i % 2 === 0) {
       tmpColor.copy(crimson);
     } else {
@@ -156,7 +167,7 @@ function buildInnerFormations(count) {
     colors[i3 + 2] = tmpColor.b;
   }
 
-  return { coreSphere, lissajous, innerTunnel, neuralAxis, colors };
+  return { coreSphere, lissajous, innerTunnel, neuralRings, colors };
 }
 
 export default function Scene3D() {
@@ -214,7 +225,7 @@ export default function Scene3D() {
     const outerPoints = new THREE.Points(outerGeo, outerMat);
     worldGroup.add(outerPoints);
 
-    // Inner Counter-Rotating Dotted Core (1,100 dots — warm amber + crimson)
+    // Inner Counter-Rotating Dotted Core (1,100 dots — layered crimson/ruby/rose)
     const innerForm = buildInnerFormations(INNER_COUNT);
     const innerPos = new Float32Array(innerForm.coreSphere);
     const innerGeo = new THREE.BufferGeometry();
@@ -225,7 +236,7 @@ export default function Scene3D() {
       size: 0.056,
       vertexColors: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.9,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -293,6 +304,7 @@ export default function Scene3D() {
       const w1 = smoothstep(0.14, 0.36, scroll);
       const w2 = smoothstep(0.42, 0.62, scroll);
       const w3 = smoothstep(0.68, 0.88, scroll);
+      const isWide = window.innerWidth > 900;
 
       // Morph outer cloud
       const outerAttr = outerGeo.attributes.position;
@@ -313,31 +325,41 @@ export default function Scene3D() {
         let val = innerForm.coreSphere[i];
         val = val + (innerForm.lissajous[i] - val) * w1;
         val = val + (innerForm.innerTunnel[i] - val) * w2;
-        val = val + (innerForm.neuralAxis[i] - val) * w3;
+        val = val + (innerForm.neuralRings[i] - val) * w3;
         iArr[i] = val;
       }
       innerAttr.needsUpdate = true;
 
       // Dynamic camera choreography synced to scroll
-      const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.6;
-      camera.position.z = baseZ;
-      camera.position.x = mouse.x * 0.85 + Math.sin(scroll * Math.PI * 2) * 1.35;
-      camera.position.y = mouse.y * 0.55 + w2 * 0.25 - w3 * 0.4;
+      const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.8;
+      camera.position.z = isWide ? baseZ : baseZ + 1.4;
+      camera.position.x = mouse.x * 0.65 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 1.1 * (1 - w3);
+      camera.position.y = mouse.y * 0.45 * (1 - w3 * 0.6) + w2 * 0.2 - w3 * 0.25;
       camera.lookAt(0, 0, 0);
 
-      // Outer world rotation
-      worldGroup.rotation.y = elapsed * 0.1 + scroll * Math.PI * 2.2 + mouse.x * 0.22;
-      worldGroup.rotation.x = Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.16 + w1 * 0.45 - w2 * 0.35;
+      // Outer world rotation — stays calm and upright on Experience/Certifications (w3)
+      worldGroup.rotation.y = elapsed * 0.1 + scroll * Math.PI * 2.0 + mouse.x * 0.2 * (1 - w3 * 0.6);
+      worldGroup.rotation.x =
+        (Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.15 + w1 * 0.42 - w2 * 0.34) * (1 - w3 * 0.9);
 
-      // Inner core counter-rotates smoothly for rich 3D depth
-      innerPoints.rotation.y = -elapsed * 0.34 - scroll * Math.PI * 1.5;
-      innerPoints.rotation.z = elapsed * 0.16 + w1 * 0.8;
+      // Inner core counter-rotates smoothly on Hero/About/Projects, stays strictly upright (no Z-tilt) on w3
+      innerPoints.rotation.y = -elapsed * 0.28 - scroll * Math.PI * 1.2 * (1 - w3 * 0.5);
+      innerPoints.rotation.z = (elapsed * 0.14 + w1 * 0.72) * (1 - w3);
 
-      // Shift slightly right on Hero so left headline stays crisp
-      worldGroup.position.x = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
+      // Desktop: shift right on Hero (clear headline) and right on Experience/Certs (clear text rows)
+      // Mobile/tablet: stay centered behind stacked content
+      if (isWide) {
+        const heroOffset = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
+        const expOffset = w3 * 3.1;
+        worldGroup.position.x = heroOffset + expOffset;
+      } else {
+        worldGroup.position.x = 0;
+      }
 
-      outerMat.size = 0.062 + w2 * 0.022;
-      innerMat.size = 0.056 + Math.sin(elapsed * 1.8) * 0.008;
+      outerMat.size = 0.062 + w2 * 0.02 - w3 * 0.01;
+      outerMat.opacity = 0.88 - w3 * 0.28;
+      innerMat.size = 0.056 + Math.sin(elapsed * 1.8) * 0.006 - w3 * 0.008;
+      innerMat.opacity = 0.9 - w3 * 0.42;
 
       stars.rotation.y = elapsed * 0.015;
       stars.rotation.x = mouse.y * 0.04;

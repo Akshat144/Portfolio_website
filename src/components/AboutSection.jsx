@@ -66,15 +66,17 @@ export default function AboutSection() {
       tiles.forEach((tile) => {
         gsap.fromTo(
           tile,
-          { x: 60, opacity: 0 },
+          { x: 84, opacity: 0 },
           {
             x: 0,
             opacity: 1,
-            duration: 0.6,
-            ease: 'power2.out',
+            ease: 'none',
             scrollTrigger: {
               trigger: tile,
-              start: 'top 86%'
+              start: 'top 90%',
+              end: 'top 56%',
+              scrub: true,
+              invalidateOnRefresh: true
             }
           }
         );

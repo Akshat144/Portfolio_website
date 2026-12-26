@@ -276,6 +276,62 @@ button {
   background: var(--surface-hover);
 }
 
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface);
+  color: #fff;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-menu-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--surface-hover);
+}
+
+.nav-mobile-drawer {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  background: rgba(7, 7, 8, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px clamp(20px, 4vw, 32px) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-mobile-drawer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-mobile-drawer a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
 /* =========================================
    SHARED SECTION CHROME
    ========================================= */
@@ -1057,7 +1113,8 @@ button {
   position: sticky;
   top: calc(188px + var(--idx) * 14px);
   width: 100%;
-  height: 210px;
+  min-height: 210px;
+  height: auto;
   padding: 26px 30px;
   border-radius: 18px;
   background: #101014;
@@ -1617,42 +1674,172 @@ button {
 /* =========================================
    RESPONSIVE
    ========================================= */
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .hero {
+    padding: 96px clamp(18px, 4vw, 48px) 40px;
+  }
+  .hero-grid {
+    gap: 32px;
+  }
+  .proj-card {
+    width: clamp(290px, 38vw, 370px);
+  }
+}
+
+@media (max-width: 900px) {
   .nav-center {
     display: none;
+  }
+  .nav-menu-btn {
+    display: inline-flex;
   }
   .hero-grid,
   .about-inner,
   .footer-grid {
     grid-template-columns: 1fr;
   }
+  .hero-grid {
+    text-align: left;
+  }
   .portrait-placeholder {
-    margin: 0 auto;
+    margin: 8px auto 0;
     max-width: 280px;
+  }
+  .about-section {
+    min-height: auto;
+    padding: 72px clamp(18px, 4.5vw, 40px) 48px;
   }
   .bento-grid,
   .creds-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 768px) {
+  .projects-pin-section {
+    padding: 64px 0 36px;
+  }
   .projects-track {
     width: auto;
     flex-direction: column;
-    padding: 0 clamp(20px, 5vw, 72px);
+    padding: 0 clamp(18px, 5vw, 36px);
   }
   .proj-card {
     width: 100%;
     min-height: auto;
   }
+  .wins-stack-head.sticky-wins-head {
+    padding: 14px 0 18px;
+  }
+  .win-stack-card {
+    top: calc(156px + var(--idx) * 10px);
+    padding: 22px 22px;
+    min-height: 185px;
+  }
+  .cert-filters {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cert-filter-btn {
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 640px) {
+  .nav {
+    padding: 0 16px;
+  }
+  .nav-cta {
+    display: none;
+  }
+  .hero {
+    padding: 88px 18px 36px;
+  }
+  .hero-title {
+    font-size: clamp(2.45rem, 11vw, 3.6rem);
+  }
+  .hero-desc {
+    font-size: 14.5px;
+    margin-bottom: 24px;
+  }
+  .hero-actions {
+    width: 100%;
+  }
+  .hero-actions .btn-primary,
+  .hero-actions .btn-ghost {
+    flex: 1 1 auto;
+    min-width: 140px;
+  }
   .bento-grid,
   .creds-grid {
     grid-template-columns: 1fr;
+  }
+  .timeline-section {
+    padding: 52px 18px;
+  }
+  .timeline-wrap {
+    padding-left: 46px;
+  }
+  .timeline-spiral-svg {
+    width: 34px;
+  }
+  .timeline-dot {
+    left: -34px;
+    width: 10px;
+    height: 10px;
+  }
+  .timeline-card {
+    padding: 20px 18px;
+  }
+  .timeline-role {
+    font-size: 1.15rem;
+  }
+  .footer-section {
+    padding: 56px 18px 28px;
+  }
+  .footer-form-card {
+    padding: 20px 18px;
+  }
+  .copy-email-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .modal-card {
+    padding: 22px 18px;
+  }
+  .modal-top h3 {
+    font-size: 1.4rem;
   }
   .hero-bottom-bar {
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn-primary,
+  .hero-actions .btn-ghost {
+    width: 100%;
+  }
+  .portrait-placeholder {
+    max-width: 240px;
+  }
+  .timeline-wrap {
+    padding-left: 38px;
+  }
+  .timeline-spiral-svg {
+    width: 28px;
+  }
+  .timeline-dot {
+    left: -29px;
   }
 }
