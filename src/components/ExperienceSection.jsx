@@ -98,6 +98,52 @@ export default function ExperienceSection() {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const rows = gsap.utils.toArray('.cert-row');
+      rows.forEach((row, idx) => {
+        const rule = row.querySelector('.cert-row-rule');
+        const fromX = idx % 2 === 0 ? -24 : 24;
+
+        gsap.fromTo(
+          row,
+          { x: fromX, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 95%',
+              end: 'top 74%',
+              scrub: 0.35
+            }
+          }
+        );
+
+        if (rule) {
+          gsap.fromTo(
+            rule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 94%',
+                end: 'top 68%',
+                scrub: 0.35
+              }
+            }
+          );
+        }
+      });
+    }, ref);
+
+    ScrollTrigger.refresh();
+    return () => ctx.revert();
+  }, [filter]);
+
   return (
     <section id="experience" ref={ref} className="timeline-section">
       <div className="timeline-inner">
@@ -185,11 +231,12 @@ export default function ExperienceSection() {
 
           <div className="cert-index">
             {visibleCreds.map((cred) => (
-              <div key={cred.title} className="cert-row">
+              <div key={`${filter}-${cred.title}`} className="cert-row">
                 <span className="cert-row-num">{cred.num}</span>
                 <span className="cert-row-title">{cred.title}</span>
                 <span className="cert-row-issuer">{cred.issuer}</span>
                 <span className="cert-row-cat">{cred.category}</span>
+                <span className="cert-row-rule" aria-hidden="true" />
               </div>
             ))}
           </div>

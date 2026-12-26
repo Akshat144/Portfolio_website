@@ -20,13 +20,13 @@ export default function RevealHeading({
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.85,
-          ease: 'power4.out',
-          stagger: 0.08,
+          ease: 'power2.out',
+          stagger: 0.14,
           scrollTrigger: {
             trigger: wrapRef.current,
-            start: 'top 86%',
-            once: true
+            start: 'top 94%',
+            end: 'top 64%',
+            scrub: 0.4
           }
         }
       );

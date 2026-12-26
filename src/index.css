@@ -1352,34 +1352,37 @@ button {
 
 .cert-index {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
+  overflow-x: clip;
 }
 
 .cert-row {
+  position: relative;
   display: grid;
   grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 0.85fr) 120px;
   gap: 20px;
   align-items: center;
   padding: 18px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: certFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
-@keyframes certFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.cert-row-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.65) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.08) 100%);
+  transform-origin: left center;
+  pointer-events: none;
 }
 
 .cert-row:hover {
   background: rgba(255, 255, 255, 0.035);
-  border-bottom-color: rgba(220, 38, 38, 0.5);
-  transform: translateX(6px);
+}
+
+.cert-row:hover .cert-row-rule {
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.95) 0%, rgba(220, 38, 38, 0.4) 100%);
 }
 
 .cert-row-num {

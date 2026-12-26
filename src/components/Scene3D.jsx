@@ -144,51 +144,6 @@ export default function Scene3D() {
     const points = new THREE.Points(geo, particleMat);
     worldGroup.add(points);
 
-    // Architectural Wireframe Core + Gimbal Rings (reacts to scroll)
-    const coreGroup = new THREE.Group();
-    worldGroup.add(coreGroup);
-
-    const icoGeo = new THREE.IcosahedronGeometry(1.75, 1);
-    const icoWire = new THREE.WireframeGeometry(icoGeo);
-    const icoMat = new THREE.LineBasicMaterial({
-      color: 0xdc2626,
-      transparent: true,
-      opacity: 0.34
-    });
-    const icoMesh = new THREE.LineSegments(icoWire, icoMat);
-    coreGroup.add(icoMesh);
-
-    const innerIcoGeo = new THREE.OctahedronGeometry(0.92, 0);
-    const innerWire = new THREE.WireframeGeometry(innerIcoGeo);
-    const innerMat = new THREE.LineBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.28
-    });
-    const innerMesh = new THREE.LineSegments(innerWire, innerMat);
-    coreGroup.add(innerMesh);
-
-    const ringGeo1 = new THREE.TorusGeometry(2.95, 0.012, 8, 96);
-    const ringMat1 = new THREE.MeshBasicMaterial({
-      color: 0xdc2626,
-      transparent: true,
-      opacity: 0.42
-    });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI * 0.42;
-    coreGroup.add(ring1);
-
-    const ringGeo2 = new THREE.TorusGeometry(3.7, 0.008, 8, 120);
-    const ringMat2 = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.16
-    });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    ring2.rotation.x = Math.PI * 0.56;
-    ring2.rotation.y = Math.PI * 0.18;
-    coreGroup.add(ring2);
-
     // Subtle Distant Ambient Starfield
     const starCount = 450;
     const starPos = new Float32Array(starCount * 3);
@@ -281,18 +236,6 @@ export default function Scene3D() {
       const heroShiftX = (1 - smoothstep(0, 0.22, scroll)) * 2.25;
       worldGroup.position.x = heroShiftX;
 
-      // Morph wireframe core scale & opacity across sections
-      const coreScale = 1 - w2 * 0.68 + w3 * 0.35;
-      coreGroup.scale.setScalar(coreScale);
-      coreGroup.rotation.y = -elapsed * 0.24 - scroll * Math.PI;
-      coreGroup.rotation.z = elapsed * 0.12 + scroll * 1.4;
-      innerMesh.rotation.x = elapsed * 0.55;
-      innerMesh.rotation.y = -elapsed * 0.4;
-      ring1.rotation.z = elapsed * 0.22;
-      ring2.rotation.z = -elapsed * 0.14;
-
-      icoMat.opacity = Math.max(0.08, 0.36 - w2 * 0.24 + w3 * 0.1);
-      ringMat1.opacity = Math.max(0.1, 0.44 - w2 * 0.3 + w3 * 0.16);
       particleMat.size = 0.068 + w2 * 0.025;
 
       // Gentle ambient star drift
@@ -311,16 +254,6 @@ export default function Scene3D() {
       window.removeEventListener('resize', onResize);
       geo.dispose();
       particleMat.dispose();
-      icoGeo.dispose();
-      icoWire.dispose();
-      icoMat.dispose();
-      innerIcoGeo.dispose();
-      innerWire.dispose();
-      innerMat.dispose();
-      ringGeo1.dispose();
-      ringMat1.dispose();
-      ringGeo2.dispose();
-      ringMat2.dispose();
       starGeo.dispose();
       starMat.dispose();
       renderer.dispose();
