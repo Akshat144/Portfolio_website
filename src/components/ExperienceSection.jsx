@@ -6,67 +6,80 @@ import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ExperienceSection() {
-  const sectionRef = useRef(null);
+  const ref = useRef(null);
+  const progressRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.exp-card', {
-        y: 26,
+      gsap.fromTo(
+        progressRef.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.timeline-wrap',
+            start: 'top 72%',
+            end: 'bottom 68%',
+            scrub: true
+          }
+        }
+      );
+
+      gsap.from('.timeline-item', {
+        x: -24,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         ease: 'power3.out',
-        stagger: 0.08,
+        stagger: 0.12,
         scrollTrigger: {
-          trigger: '.exp-grid',
-          start: 'top 80%'
+          trigger: '.timeline-wrap',
+          start: 'top 76%'
         }
       });
-    }, sectionRef);
+    }, ref);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="experience" ref={sectionRef} className="experience-section">
-      <div className="experience-inner">
-        <div className="experience-header">
-          <div className="eyebrow-pill">Career Journey</div>
-          <h2 className="two-tone-heading experience-title">
-            Purpose-driven <span className="muted">experience</span>
-            <br />
-            for <span className="muted">real teams</span>
+    <section id="experience" ref={ref} className="timeline-section">
+      <div className="timeline-inner">
+        <div className="timeline-head">
+          <div className="section-eyebrow">04 / Experience</div>
+          <h2 className="section-title">
+            Roles &amp; <span className="dim">Leadership</span>
           </h2>
         </div>
 
-        <div className="exp-grid">
+        <div className="timeline-wrap">
+          <div className="timeline-rail" aria-hidden="true" />
+          <div ref={progressRef} className="timeline-progress" aria-hidden="true" />
+
           {EXPERIENCE.map((item) => (
-            <article key={`${item.role}-${item.org}`} className="exp-card">
-              <div>
-                <div className="exp-date">[ {item.period} ]</div>
-                <h3 className="exp-role" style={{ marginTop: 10 }}>
-                  {item.role}
-                </h3>
-                <div className="exp-org" style={{ marginTop: 4 }}>
-                  {item.org}
-                </div>
-              </div>
-              <p className="exp-detail">{item.detail}</p>
+            <article key={`${item.role}-${item.org}`} className="timeline-item">
+              <span className="timeline-dot" aria-hidden="true" />
+              <div className="timeline-period">{item.period}</div>
+              <h3 className="timeline-role">{item.role}</h3>
+              <div className="timeline-org">{item.org}</div>
+              <p className="timeline-detail">{item.detail}</p>
             </article>
           ))}
         </div>
 
-        <div className="certs-header">
-          <h3>Certifications &amp; Training</h3>
-          <span>{CERTIFICATIONS.length} Verified</span>
-        </div>
-
-        <div className="certs-grid">
-          {CERTIFICATIONS.map((cert) => (
-            <div key={cert} className="cert-item">
-              <span className="dot" aria-hidden="true" />
-              <span>{cert}</span>
-            </div>
-          ))}
+        <div className="certs-block">
+          <div className="certs-title">
+            <strong>Certifications &amp; Training</strong>
+            <span>{CERTIFICATIONS.length} Verified</span>
+          </div>
+          <div className="certs-grid">
+            {CERTIFICATIONS.map((cert) => (
+              <div key={cert} className="cert-pill">
+                <span className="dot" aria-hidden="true" />
+                <span>{cert}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

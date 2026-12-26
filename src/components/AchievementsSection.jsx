@@ -1,70 +1,63 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, Code2, Flame, Globe, Trophy, Zap } from 'lucide-react';
 import { HACKATHONS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ICONS = [Trophy, Zap, Flame, Code2, Award, Globe];
-
 export default function AchievementsSection() {
-  const sectionRef = useRef(null);
+  const ref = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.achievement-card', {
-        y: 26,
+      gsap.from('.bento-card', {
+        y: 36,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         ease: 'power3.out',
         stagger: 0.08,
         scrollTrigger: {
-          trigger: '.achievements-grid',
+          trigger: '.bento-grid',
           start: 'top 80%'
         }
       });
-    }, sectionRef);
-
+    }, ref);
     return () => ctx.revert();
   }, []);
 
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
-    <section id="achievements" ref={sectionRef} className="achievements-section">
-      <div className="achievements-inner">
-        <div className="achievements-header">
-          <div className="eyebrow-pill dark">Honors &amp; Awards</div>
-          <h2 className="achievements-title">
-            <span>Akshat®</span>
-            <span>Achievements</span>
+    <section id="achievements" ref={ref} className="bento-section">
+      <div className="bento-inner">
+        <div className="bento-head">
+          <div className="section-eyebrow">03 / Proof &amp; Rankings</div>
+          <h2 className="section-title">
+            Competitive <span className="dim">Wins</span>
           </h2>
         </div>
 
-        <div className="achievements-grid">
-          {HACKATHONS.map((item, idx) => {
-            const Icon = ICONS[idx % ICONS.length];
-            const year = item.title.includes('2025') ? '2025' : '2026';
-
-            return (
-              <article key={item.title} className="achievement-card">
-                <div className="achievement-tile" aria-hidden="true">
-                  <Icon size={20} strokeWidth={1.8} />
-                  <span className="rank">{item.rank}</span>
-                </div>
-
-                <div className="achievement-info">
-                  <h4>{item.title}</h4>
-                  <p>{item.detail}</p>
-                  <div className="achievement-meta">
-                    <span>
-                      Standing: <strong>{item.scale}</strong>
-                    </span>
-                    <span>{year}</span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="bento-grid">
+          {HACKATHONS.map((item) => (
+            <article
+              key={item.title}
+              className="bento-card"
+              onMouseMove={handleMove}
+            >
+              <div>
+                <div className="bento-rank">{item.rank}</div>
+                <div className="bento-scale">{item.scale}</div>
+              </div>
+              <div>
+                <h3 className="bento-title">{item.title}</h3>
+                <p className="bento-detail">{item.detail}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

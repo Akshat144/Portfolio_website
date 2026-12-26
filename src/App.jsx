@@ -1,20 +1,28 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Scene3D from './components/Scene3D';
+import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import LogoStrip from './components/LogoStrip';
-import AboutStats from './components/AboutStats';
+import AboutSection from './components/AboutSection';
 import ProjectsSection from './components/ProjectsSection';
 import AchievementsSection from './components/AchievementsSection';
 import ExperienceSection from './components/ExperienceSection';
-import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
+  const [showLoader, setShowLoader] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  const handleLoaderDone = useCallback(() => {
+    setReady(true);
+    setShowLoader(false);
+  }, []);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.05,
@@ -35,18 +43,21 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-root">
-      <Navbar />
-      <main>
-        <Hero />
-        <LogoStrip />
-        <AboutStats />
-        <ProjectsSection />
-        <AchievementsSection />
-        <ExperienceSection />
-        <FaqSection />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <Scene3D />
+      <div className="ambient-vignette" aria-hidden="true" />
+      {showLoader && <Preloader onDone={handleLoaderDone} />}
+      <div className="content-layer">
+        <Navbar />
+        <main>
+          <Hero ready={ready} />
+          <AboutSection />
+          <ProjectsSection />
+          <AchievementsSection />
+          <ExperienceSection />
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 }

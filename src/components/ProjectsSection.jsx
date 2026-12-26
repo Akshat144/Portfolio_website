@@ -2,32 +2,40 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
-import { PROFILE, PROJECTS } from '../data/portfolioData';
+import { PROJECTS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PREVIEW_TONES = ['dark', 'orange', 'light', 'dark', 'orange', 'light'];
-
 export default function ProjectsSection() {
   const sectionRef = useRef(null);
+  const trackRef = useRef(null);
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.project-row', {
-        y: 28,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-        stagger: 0.07,
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 961px)', () => {
+      const track = trackRef.current;
+      const section = sectionRef.current;
+      if (!track || !section) return;
+
+      const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+
+      gsap.to(track, {
+        x: () => -getDistance(),
+        ease: 'none',
         scrollTrigger: {
-          trigger: '.projects-list',
-          start: 'top 80%'
+          trigger: section,
+          pin: true,
+          scrub: 0.75,
+          start: 'top top',
+          end: () => `+=${Math.max(900, getDistance() * 1.15)}`,
+          invalidateOnRefresh: true
         }
       });
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   useEffect(() => {
@@ -38,101 +46,86 @@ export default function ProjectsSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const handleCardMove = (e) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rx = ((y / rect.height) - 0.5) * -7;
+    const ry = ((x / rect.width) - 0.5) * 7;
+    card.style.setProperty('--mx', `${x}px`);
+    card.style.setProperty('--my', `${y}px`);
+    card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  };
+
+  const handleCardLeave = (e) => {
+    e.currentTarget.style.transform = '';
+  };
+
   return (
-    <section id="projects" ref={sectionRef} className="projects-section">
-      <div className="projects-inner">
-        <div className="projects-header">
-          <div className="eyebrow-pill">Selected Work</div>
-          <h2 className="two-tone-heading projects-title">
-            Powerful <span className="muted">AI &amp; web</span>
-            <br />
-            projects <span className="muted">built to ship</span>
+    <section id="projects" ref={sectionRef} className="projects-pin-section">
+      <div className="projects-head">
+        <div>
+          <div className="section-eyebrow">02 / Selected Work</div>
+          <h2 className="section-title">
+            Shipped <span className="dim">Projects</span>
           </h2>
         </div>
+        <div className="projects-hint">Scroll down to glide → Click card for details</div>
+      </div>
 
-        <div className="projects-list">
-          {PROJECTS.map((project, idx) => {
-            const tone = PREVIEW_TONES[idx % PREVIEW_TONES.length];
-            const indexLabel = String(idx + 1).padStart(3, '0');
-
-            return (
-              <article key={project.id} className="project-row">
-                <div className="project-num">{indexLabel}</div>
-
-                <div className="project-body">
-                  <button
-                    type="button"
-                    className="project-name"
-                    style={{ textAlign: 'left' }}
-                    onClick={() => setActive(project)}
-                  >
-                    {project.title}
-                  </button>
-
-                  <p className="project-summary">{project.summary}</p>
-
-                  <div className="project-tags">
-                    {project.stack.map((tech) => (
-                      <span key={tech} className="project-tag">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="project-actions">
-                    <button
-                      type="button"
-                      className="btn-orange-box"
-                      onClick={() => setActive(project)}
-                    >
-                      <span>View Project</span>
-                      <span className="arrow-sq" aria-hidden="true">
-                        <ArrowUpRight size={14} />
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  role="button"
-                  tabIndex={0}
-                  className={`project-preview tone-${tone}`}
-                  onClick={() => setActive(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActive(project);
-                    }
-                  }}
-                  aria-label={`Open case study for ${project.title}`}
-                >
-                  <div className="preview-top">
-                    <span>{project.code} · {project.year}</span>
-                    <span className="preview-live-dot" title={project.liveUrl ? 'Live app' : 'GitHub repo'} />
-                  </div>
-                  <div>
-                    <div className="preview-metric">{project.metric}</div>
-                    <div className="preview-label">{project.metricLabel}</div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="projects-footer-cta">
-          <a
-            href={PROFILE.github}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-orange-box"
+      <div ref={trackRef} className="projects-track">
+        {PROJECTS.map((project, idx) => (
+          <article
+            key={project.id}
+            className="proj-card"
+            onClick={() => setActive(project)}
+            onMouseMove={handleCardMove}
+            onMouseLeave={handleCardLeave}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActive(project);
+              }
+            }}
           >
-            <span>All Projects on GitHub</span>
-            <span className="arrow-sq" aria-hidden="true">
-              <ArrowUpRight size={14} />
-            </span>
-          </a>
-        </div>
+            <div>
+              <div className="proj-top">
+                <span>
+                  {String(idx + 1).padStart(2, '0')} · {project.code}
+                </span>
+                <span className="proj-status">
+                  <span className={`dot ${project.liveUrl ? '' : 'repo'}`} />
+                  {project.liveUrl ? 'Live' : 'Repo'}
+                </span>
+              </div>
+
+              <div className="proj-metric">{project.metric}</div>
+              <div className="proj-metric-label">{project.metricLabel}</div>
+
+              <h3 className="proj-title">{project.title}</h3>
+              <p className="proj-summary">{project.summary}</p>
+            </div>
+
+            <div>
+              <div className="proj-tags">
+                {project.stack.slice(0, 4).map((tech) => (
+                  <span key={tech} className="proj-tag">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <div className="proj-foot">
+                <span>Inspect Case Study</span>
+                <span className="arrow" aria-hidden="true">
+                  <ArrowUpRight size={14} />
+                </span>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
 
       {active && (
@@ -140,14 +133,16 @@ export default function ProjectsSection() {
           className="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="modal-project-title"
+          aria-labelledby="modal-title"
           onClick={() => setActive(null)}
         >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head">
+            <div className="modal-top">
               <div>
-                <div className="code">{active.code} · {active.year}</div>
-                <h3 id="modal-project-title">{active.title}</h3>
+                <div className="modal-kicker">
+                  {active.code} · {active.year}
+                </div>
+                <h3 id="modal-title">{active.title}</h3>
               </div>
               <button
                 type="button"
@@ -155,44 +150,44 @@ export default function ProjectsSection() {
                 aria-label="Close modal"
                 onClick={() => setActive(null)}
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
-            <div className="modal-body">
-              <div className="modal-metric-box">
-                <strong>{active.metric}</strong>
-                <span>{active.metricLabel}</span>
-              </div>
-              <p>{active.summary}</p>
-              <div className="project-tags">
-                {active.stack.map((tech) => (
-                  <span key={tech} className="project-tag">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="modal-links">
-                {active.liveUrl && (
-                  <a
-                    href={active.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="modal-btn-dark"
-                  >
-                    <ExternalLink size={14} />
-                    Open Live App
-                  </a>
-                )}
+
+            <div className="modal-metric">
+              <strong>{active.metric}</strong>
+              <span>{active.metricLabel}</span>
+            </div>
+
+            <p className="modal-desc">{active.summary}</p>
+
+            <div className="proj-tags">
+              {active.stack.map((tech) => (
+                <span key={tech} className="proj-tag">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div className="modal-links">
+              {active.liveUrl && (
                 <a
-                  href={active.repoUrl}
+                  href={active.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="modal-btn-outline"
+                  className="btn-primary"
                 >
-                  <Github size={14} />
-                  View Source Code
+                  <ExternalLink size={15} /> Open Live App
                 </a>
-              </div>
+              )}
+              <a
+                href={active.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-ghost"
+              >
+                <Github size={15} /> View Source Code
+              </a>
             </div>
           </div>
         </div>
