@@ -31,7 +31,7 @@ export default function Hero({ ready }) {
       gsap.set('.hero-line-in', { yPercent: 112, opacity: 0 });
       gsap.set('.hero-occ-word', { yPercent: 40, opacity: 0 });
       gsap.set('.hero-fade-in', { y: 24, opacity: 0 });
-      gsap.set(cutoutRef.current, { y: 48, opacity: 0, scale: 0.97 });
+      gsap.set(cutoutRef.current, { y: 48, opacity: 0, scale: 0.97, rotation: 0 });
 
       // Cinematic Hero -> Approach exit transition on scroll
       gsap.to(stageRef.current, {
@@ -79,6 +79,7 @@ export default function Hero({ ready }) {
             y: 0,
             opacity: 1,
             scale: 1,
+            rotation: 0,
             duration: 0.95,
             ease: 'power4.out'
           },
@@ -103,7 +104,7 @@ export default function Hero({ ready }) {
   return (
     <section id="home" ref={heroRef} className="hero hero-editorial">
       <div ref={stageRef} className="hero-editorial-stage">
-        {/* Giant Name spanning across the top */}
+        {/* Giant Name spanning across the top, center aligned */}
         <h1 className="hero-giant-name">
           <span className="hero-mask">
             <span className="hero-line-in">
@@ -112,19 +113,21 @@ export default function Hero({ ready }) {
           </span>
         </h1>
 
-        {/* Occupation split behind left & right of the cutout portrait */}
+        {/* Occupation wrapped tightly on left & right of the cutout portrait */}
         <div className="hero-occupation" aria-hidden="true">
           <span className="hero-occ-word hero-occ-left">AI SYSTEMS</span>
           <span className="hero-occ-word hero-occ-right">ENGINEER</span>
         </div>
 
         {/* Center Background-Removed Portrait Cutout */}
-        <div ref={cutoutRef} className="hero-cutout-wrap">
-          <img
-            src="./assets/editorial-portrait-cutout.png"
-            alt="Akshat Agrawal"
-            className="hero-cutout-img"
-          />
+        <div className="hero-cutout-pos">
+          <div ref={cutoutRef} className="hero-cutout-wrap">
+            <img
+              src="./assets/editorial-portrait-cutout.png"
+              alt="Akshat Agrawal"
+              className="hero-cutout-img"
+            />
+          </div>
         </div>
 
         {/* Left-side content stack */}

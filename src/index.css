@@ -396,6 +396,7 @@ button {
   position: relative;
   z-index: 2;
   width: 100%;
+  margin: 0 auto;
   text-align: center;
   font-family: var(--font-display);
   font-size: clamp(2.85rem, 8.95vw, 8.3rem);
@@ -420,52 +421,72 @@ button {
 
 .hero-occupation {
   position: absolute;
-  top: clamp(112px, 24vh, 210px);
+  top: clamp(138px, 27vh, 232px);
   left: 0;
   right: 0;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 340px) 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(6px, 2.5vw, 36px);
   pointer-events: none;
   user-select: none;
 }
 
+.hero-occ-left {
+  grid-column: 1;
+  justify-self: end;
+  text-align: right;
+  padding-right: clamp(10px, 1.4vw, 22px);
+}
+
+.hero-occ-right {
+  grid-column: 3;
+  justify-self: start;
+  text-align: left;
+  padding-left: clamp(10px, 1.4vw, 22px);
+}
+
 .hero-occ-word {
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 3.3vw, 3.1rem);
+  font-size: clamp(1.35rem, 3vw, 2.75rem);
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.54);
+  color: rgba(245, 245, 247, 0.58);
   line-height: 1;
+  white-space: nowrap;
+}
+
+.hero-cutout-pos {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .hero-cutout-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  z-index: 3;
-  height: min(80vh, 720px);
+  height: min(90vh, 820px);
   width: auto;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  pointer-events: none;
+  transform-origin: center bottom;
 }
 
 .hero-cutout-img {
   height: 100%;
   width: auto;
-  max-width: min(88vw, 600px);
+  max-width: min(92vw, 720px);
   object-fit: contain;
   object-position: center bottom;
   display: block;
+  transform: none;
   filter: contrast(1.05) drop-shadow(0 28px 60px rgba(0, 0, 0, 0.75));
-  mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
 }
 
 .hero-left-panel {
@@ -2011,21 +2032,31 @@ button {
   .hero-occupation {
     position: relative;
     top: auto;
+    display: flex;
     justify-content: center;
     gap: 14px;
+    padding: 0;
+  }
+  .hero-occ-left,
+  .hero-occ-right {
+    grid-column: auto;
+    justify-self: auto;
+    text-align: center;
     padding: 0;
   }
   .hero-occ-word {
     font-size: clamp(0.88rem, 2.8vw, 1.35rem);
     letter-spacing: 0.16em;
   }
-  .hero-cutout-wrap {
+  .hero-cutout-pos {
     position: relative;
-    left: auto;
-    bottom: auto;
-    transform: none;
-    height: min(46vh, 360px);
+    inset: auto;
+    width: 100%;
     margin: -10px auto -28px;
+  }
+  .hero-cutout-wrap {
+    height: min(46vh, 360px);
+    margin: 0 auto;
   }
   .hero-left-panel {
     max-width: 100%;
