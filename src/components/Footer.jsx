@@ -45,25 +45,27 @@ export default function Footer() {
     setFeedback('');
 
     try {
+      const formData = new FormData();
+      formData.append('name', form.name.trim());
+      formData.append('email', form.email.trim());
+      formData.append('message', form.message.trim());
+      formData.append(
+        '_subject',
+        `Portfolio message from ${form.name.trim() || 'Visitor'}`
+      );
+      formData.append('_template', 'table');
+
       const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json'
         },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          message: form.message.trim(),
-          _subject: `Portfolio message from ${form.name.trim() || 'Visitor'}`,
-          _template: 'table',
-          _captcha: 'false'
-        })
+        body: formData
       });
 
       const data = await res.json().catch(() => ({}));
 
-      if (!res.ok || data.success === 'false') {
+      if (!res.ok || data.success === 'false' || data.success === false) {
         throw new Error(data.message || 'Could not send message right now.');
       }
 
