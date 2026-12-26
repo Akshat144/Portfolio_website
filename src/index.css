@@ -1693,17 +1693,39 @@ button {
   .nav-menu-btn {
     display: inline-flex;
   }
-  .hero-grid,
   .about-inner,
   .footer-grid {
     grid-template-columns: 1fr;
   }
   .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
     text-align: left;
   }
+  .hero-copy {
+    display: contents;
+  }
+  .hero-title {
+    order: 1;
+    margin-bottom: 0;
+  }
+  .hero-role-row {
+    order: 2;
+    margin-bottom: 0;
+  }
   .portrait-placeholder {
-    margin: 8px auto 0;
+    order: 3;
+    margin: 4px auto;
     max-width: 280px;
+  }
+  .hero-desc {
+    order: 4;
+    margin-bottom: 6px;
+  }
+  .hero-actions {
+    order: 5;
   }
   .about-section {
     min-height: auto;

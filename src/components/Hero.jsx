@@ -118,7 +118,7 @@ export default function Hero({ ready }) {
   return (
     <section id="home" ref={heroRef} className="hero">
       <div ref={gridRef} className="hero-grid">
-        <div>
+        <div className="hero-copy">
           <h1 className="hero-title">
             <span className="hero-mask">
               <span className="hero-line-in" style={{ display: 'block' }}>
