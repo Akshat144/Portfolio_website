@@ -2021,3 +2021,174 @@ body {
     width: 96vw !important;
   }
 }
+
+/* =========================================
+   V8 TRANSPARENT STORY CHARACTER, 950VH
+   RUNWAY & STICKY STACKING PROJECT CARDS
+   ========================================= */
+.story-pin-wrapper-v8 {
+  position: relative;
+  height: 950vh;
+}
+
+.story-video-rig-v8 {
+  position: relative;
+  width: min(820px, 60vw);
+  aspect-ratio: 16 / 9;
+  background: transparent;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.story-hero-video-v8 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+  mix-blend-mode: normal;
+}
+
+/* Sticky Stacking Project Cards Deck */
+.stack-projects-section {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 120px 36px 140px;
+}
+
+.stack-header {
+  margin-bottom: 56px;
+}
+
+.stack-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding-bottom: 140px;
+}
+
+.stack-card {
+  position: sticky;
+  background: linear-gradient(160deg, rgba(16, 14, 17, 0.97) 0%, rgba(8, 8, 10, 0.98) 100%);
+  border: 1px solid rgba(217, 20, 43, 0.45);
+  border-top: 2px solid var(--green);
+  box-shadow:
+    0 -14px 36px rgba(0, 0, 0, 0.72),
+    -8px 10px 32px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.stack-card-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 26px;
+  background: rgba(217, 20, 43, 0.14);
+  border-bottom: 1px solid rgba(217, 20, 43, 0.28);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.stack-tab-code {
+  color: var(--green);
+  font-weight: 600;
+}
+.stack-tab-title {
+  color: var(--bone);
+  opacity: 0.85;
+}
+.stack-tab-year {
+  color: var(--muted);
+}
+
+.stack-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 36px;
+  padding: 36px 40px 42px;
+  align-items: center;
+}
+
+.stack-card-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin-bottom: 16px;
+  text-shadow: -3px 3px 0px var(--red-deep), 2px -1px 0px rgba(56, 255, 122, 0.28);
+}
+
+.stack-card-summary {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #d2ccc2;
+  max-width: 560px;
+  margin-bottom: 22px;
+}
+
+.stack-card-right {
+  text-align: right;
+  border-left: 1px solid rgba(56, 255, 122, 0.22);
+  padding-left: 32px;
+}
+
+.stack-metric-val {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 5.5vw, 5rem);
+  line-height: 0.95;
+  color: var(--bone);
+  text-shadow: -4px 4px 0px var(--red), 3px -2px 0px rgba(56, 255, 122, 0.36);
+}
+
+.stack-metric-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-top: 10px;
+}
+
+.stack-index-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .story-pin-wrapper-v8 {
+    height: 680vh;
+  }
+  .story-video-rig-v8 {
+    width: 96vw;
+  }
+  .stack-projects-section {
+    padding: 84px 20px 100px;
+  }
+  .stack-card-body {
+    grid-template-columns: 1fr;
+    padding: 24px 22px 28px;
+  }
+  .stack-card-right {
+    text-align: left;
+    border-left: none;
+    border-top: 1px solid rgba(56, 255, 122, 0.22);
+    padding-left: 0;
+    padding-top: 20px;
+  }
+}
+
+/* V8.1 Polish: Solid opaque stacked cards (zero ghost bleed) + full bottom runway */
+.stack-deck {
+  padding-bottom: 280px !important;
+}
+.stack-card {
+  background: linear-gradient(160deg, #120e13 0%, #09090c 100%) !important;
+}

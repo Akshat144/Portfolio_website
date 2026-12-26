@@ -32,7 +32,14 @@ export default function Hero() {
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.45)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height * 0.52)) / (rect.height * 0.45)));
+
+      // Freeze head rotation when pointer is on face or shoulders — only move when cursor leaves!
+      const onFaceOrShoulders = Math.abs(nx) < 0.26 && ny > -0.35;
+      if (!onFaceOrShoulders) {
+        targetRatio = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
+      }
 
       if (revealWrapRef.current && ringRef.current) {
         const px = e.clientX - rect.left;
@@ -54,7 +61,6 @@ export default function Hero() {
     };
 
     const onLeave = () => {
-      targetRatio = 0.5;
       if (revealWrapRef.current) {
         revealWrapRef.current.style.opacity = '0';
         revealWrapRef.current.style.clipPath = 'circle(0px at 50% 50%)';
@@ -63,9 +69,12 @@ export default function Hero() {
     };
 
     const tick = () => {
-      const scrollNorm = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.85));
+      const vh = Math.max(1, window.innerHeight);
+      const scrollNorm = Math.min(1, window.scrollY / (vh * 0.85));
+
+      // Return head smoothly toward center as user begins scrolling down to Story handoff
       const desired = targetRatio * (1 - scrollNorm) + 0.5 * scrollNorm;
-      curRatio += (desired - curRatio) * 0.09;
+      curRatio += (desired - curRatio) * 0.08;
 
       if (ready && video && video.duration > 0) {
         const targetTime = curRatio * Math.max(0, video.duration - 0.06);
@@ -74,18 +83,19 @@ export default function Hero() {
         }
       }
 
+      // Clean single-character handoff: Hero bot fades cleanly OUT before Story bot takes over
       if (video) {
-        const scale = 1 + scrollNorm * 0.22;
-        const ty = scrollNorm * 80;
-        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.62) / 0.38));
+        const scale = 1 + scrollNorm * 0.18;
+        const ty = scrollNorm * 64;
+        const opacity = Math.max(0, 1 - Math.max(0, (scrollNorm - 0.45) / 0.42));
         video.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         video.style.opacity = opacity.toFixed(3);
       }
 
       if (wordmarkRef.current) {
-        const tx = (0.5 - curRatio) * 18;
+        const tx = (0.5 - curRatio) * 16;
         const wy = -scrollNorm * 60;
-        const wOp = Math.max(0, 1 - scrollNorm * 1.15);
+        const wOp = Math.max(0, 1 - scrollNorm * 1.25);
         wordmarkRef.current.style.transform = `scaleY(1.12) translate3d(${tx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
         wordmarkRef.current.style.opacity = wOp.toFixed(3);
       }
@@ -108,14 +118,12 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section-v6">
-      {/* AKSHAT sits BEHIND the solid transparent-alpha robot */}
       <div className="hero-wordmark-wrap-v6">
         <h1 ref={wordmarkRef} className="squish-word hero-wordmark-v6">
           {PROFILE.firstName}
         </h1>
       </div>
 
-      {/* SOLID armor + TRUE alpha-channel WebM: sits cleanly IN FRONT of AKSHAT with zero black box! */}
       <video
         ref={videoRef}
         src="./assets/hero-head.webm"
@@ -125,7 +133,6 @@ export default function Hero() {
         className="hero-head-video-v7"
       />
 
-      {/* Full-section hover unmask lens */}
       <div ref={revealWrapRef} className="hero-unmask-wrap-v5">
         <img
           src="./assets/hero-unmasked.jpg"
@@ -137,7 +144,7 @@ export default function Hero() {
 
       <div className="hero-meta-left">
         <span className="mono-label">01 // AI ENGINEER &amp; BUILDER</span>
-        <p>Move left or right to turn the helmet. Hover over the mask to reveal the face beneath.</p>
+        <p>Move cursor away from the face to turn. Hover directly on the mask to reveal.</p>
       </div>
 
       <div className="hero-meta-right">

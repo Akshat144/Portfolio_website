@@ -1,14 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-// Strict Move-First, Text-Second choreography:
-// Every beat only fades text IN after the robot has completely settled on the opposite side!
 const BEATS = [
   {
-    // Robot settled at RIGHT (+25vw) from 0.04 -> 0.22
-    textIn: 0.06,
-    textFullStart: 0.09,
-    textFullEnd: 0.19,
-    textOut: 0.22,
+    textIn: 0.08,
+    textFullStart: 0.11,
+    textFullEnd: 0.21,
+    textOut: 0.24,
     kicker: '02 // POWER UP',
     heading: ['Built for', 'production.', 'Not slides.'],
     copy:
@@ -20,11 +17,10 @@ const BEATS = [
     align: 'left'
   },
   {
-    // Robot glides RIGHT->LEFT during 0.22->0.32 (ALL text hidden!), settles LEFT (-25vw) during 0.32->0.48
-    textIn: 0.32,
-    textFullStart: 0.35,
-    textFullEnd: 0.45,
-    textOut: 0.48,
+    textIn: 0.34,
+    textFullStart: 0.37,
+    textFullEnd: 0.47,
+    textOut: 0.5,
     kicker: '03 // RAG & MULTI-AGENT CORE',
     heading: ['Agents that', 'actually', 'retrieve.'],
     copy:
@@ -36,11 +32,10 @@ const BEATS = [
     align: 'right'
   },
   {
-    // Robot glides LEFT->RIGHT during 0.48->0.58 (ALL text hidden!), settles RIGHT (+25vw) during 0.58->0.74
-    textIn: 0.58,
-    textFullStart: 0.61,
-    textFullEnd: 0.71,
-    textOut: 0.74,
+    textIn: 0.6,
+    textFullStart: 0.63,
+    textFullEnd: 0.73,
+    textOut: 0.76,
     kicker: '04 // ENERGY & EXECUTION',
     heading: ['From voice', 'ledgers to', 'live web.'],
     copy:
@@ -52,11 +47,10 @@ const BEATS = [
     align: 'left'
   },
   {
-    // Robot glides RIGHT->LEFT during 0.74->0.83 (ALL text hidden!), settles LEFT (-25vw) during 0.83->0.98
-    textIn: 0.83,
-    textFullStart: 0.86,
-    textFullEnd: 0.95,
-    textOut: 0.98,
+    textIn: 0.85,
+    textFullStart: 0.88,
+    textFullEnd: 0.96,
+    textOut: 0.99,
     kicker: '05 // IMPACT',
     heading: ['Ready to', 'ship what', 'comes next.'],
     copy:
@@ -98,6 +92,8 @@ export default function StorySection() {
 
     let ready = false;
     let smoothTime = 0;
+    let lastScrollY = window.scrollY;
+    let lastScrollAt = performance.now();
     let rafId;
 
     const onLoaded = () => {
@@ -109,22 +105,32 @@ export default function StorySection() {
     if (video.readyState >= 1) onLoaded();
     else video.addEventListener('loadedmetadata', onLoaded);
 
-    const tick = () => {
+    const tick = (now) => {
+      if (Math.abs(window.scrollY - lastScrollY) > 1) {
+        lastScrollY = window.scrollY;
+        lastScrollAt = now;
+      }
+
       const el = wrapperRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
         const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
         const p = Math.min(1, Math.max(0, -rect.top / scrollable));
 
+        // Gentle idle alive-loop when user pauses scrolling inside the story stage
+        const idleMs = now - lastScrollAt;
+        const idleAmp = idleMs > 240 && p > 0.05 && p < 0.96 ? 0.55 : 0;
+        const idleOffset = Math.sin(now * 0.0014) * idleAmp;
+
         if (ready && video.duration > 0) {
-          const target = p * Math.max(0, video.duration - 0.12);
-          smoothTime += (target - smoothTime) * 0.13;
+          const baseTarget = p * Math.max(0, video.duration - 0.15);
+          const target = Math.max(0, Math.min(video.duration - 0.08, baseTarget + idleOffset));
+          smoothTime += (target - smoothTime) * 0.09;
           if (Math.abs(video.currentTime - smoothTime) > 0.03 && !video.seeking) {
             video.currentTime = smoothTime;
           }
         }
 
-        // Strict Move-First, Text-Second fade envelopes (zero overlap, smooth reverse!)
         BEATS.forEach((b, i) => {
           const node = beatRefs.current[i];
           if (!node) return;
@@ -134,28 +140,31 @@ export default function StorySection() {
           node.style.visibility = env.opacity > 0.01 ? 'visible' : 'hidden';
         });
 
-        // Robot moves ONLY during the quiet gaps when ALL text is hidden!
+        // Seamless single-character handoff: starts invisible at p=0 until Hero bot fades out
         if (rigRef.current) {
-          let xVw = 25;
-          if (p < 0.06) {
-            // Entry from center hero -> settles RIGHT
-            xVw = easeInOut(p / 0.06) * 25;
-          } else if (p < 0.22) {
-            xVw = 25; // Parked cleanly RIGHT while Beat 0 displays LEFT
-          } else if (p < 0.32) {
-            xVw = 25 - easeInOut((p - 0.22) / 0.1) * 50; // Travel RIGHT -> LEFT
-          } else if (p < 0.48) {
-            xVw = -25; // Parked cleanly LEFT while Beat 1 displays RIGHT
-          } else if (p < 0.58) {
-            xVw = -25 + easeInOut((p - 0.48) / 0.1) * 50; // Travel LEFT -> RIGHT
-          } else if (p < 0.74) {
-            xVw = 25; // Parked cleanly RIGHT while Beat 2 displays LEFT
-          } else if (p < 0.83) {
-            xVw = 25 - easeInOut((p - 0.74) / 0.09) * 50; // Travel RIGHT -> LEFT
+          const entryOp = rect.top > window.innerHeight * 0.25 ? 0 : Math.min(1, Math.max(0, (window.innerHeight * 0.25 - rect.top) / (window.innerHeight * 0.3)));
+          let xVw = 0;
+          if (p < 0.08) {
+            xVw = easeInOut(p / 0.08) * 24;
+          } else if (p < 0.24) {
+            xVw = 24;
+          } else if (p < 0.34) {
+            xVw = 24 - easeInOut((p - 0.24) / 0.1) * 48;
+          } else if (p < 0.5) {
+            xVw = -24;
+          } else if (p < 0.6) {
+            xVw = -24 + easeInOut((p - 0.5) / 0.1) * 48;
+          } else if (p < 0.76) {
+            xVw = 24;
+          } else if (p < 0.85) {
+            xVw = 24 - easeInOut((p - 0.76) / 0.09) * 48;
           } else {
-            xVw = -25; // Parked cleanly LEFT while Beat 3 displays RIGHT
+            xVw = -24;
           }
-          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, 0, 0)`;
+          // Subtle alive hover drift when idle
+          const idleY = idleMs > 240 ? Math.sin(now * 0.0018) * 6 : 0;
+          rigRef.current.style.opacity = entryOp.toFixed(3);
+          rigRef.current.style.transform = `translate3d(${xVw.toFixed(2)}vw, ${idleY.toFixed(1)}px, 0)`;
         }
       }
       rafId = requestAnimationFrame(tick);
@@ -169,23 +178,21 @@ export default function StorySection() {
   }, []);
 
   return (
-    <section id="story" ref={wrapperRef} className="story-pin-wrapper-v3">
+    <section id="story" ref={wrapperRef} className="story-pin-wrapper-v8">
       <div className="story-sticky-stage">
-        {/* Clean robot video — NO oval, NO border-radius, NO giant box-shadow! */}
         <div className="story-suit-layer">
-          <div ref={rigRef} className="story-video-rig-v6">
+          <div ref={rigRef} className="story-video-rig-v8">
             <video
               ref={videoRef}
-              src="./assets/hero-story.mp4"
+              src="./assets/hero-story.webm"
               muted
               playsInline
               preload="auto"
-              className="story-hero-video-v6"
+              className="story-hero-video-v8"
             />
           </div>
         </div>
 
-        {/* Dedicated half-screen text columns (42% max width, strictly opposite parked robot) */}
         {BEATS.map((beat, i) => (
           <div
             key={beat.kicker}
