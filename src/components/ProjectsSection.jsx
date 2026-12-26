@@ -13,14 +13,12 @@ export default function ProjectsSection() {
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 769px)', () => {
+    const ctx = gsap.context(() => {
       const track = trackRef.current;
       const section = sectionRef.current;
       if (!track || !section) return;
 
-      const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+      const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 32);
 
       gsap.to(track, {
         x: () => -getDistance(),
@@ -28,38 +26,16 @@ export default function ProjectsSection() {
         scrollTrigger: {
           trigger: section,
           pin: true,
-          scrub: 0.65,
+          scrub: 0.6,
           start: 'top top',
           end: () => `+=${Math.max(700, getDistance())}`,
           invalidateOnRefresh: true
         }
       });
-    });
-
-    mm.add('(max-width: 768px)', () => {
-      const cards = gsap.utils.toArray('.proj-card');
-      cards.forEach((card) => {
-        gsap.fromTo(
-          card,
-          { x: 84, opacity: 0.15 },
-          {
-            x: 0,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 90%',
-              end: 'top 56%',
-              scrub: true,
-              invalidateOnRefresh: true
-            }
-          }
-        );
-      });
-    });
+    }, sectionRef);
 
     ScrollTrigger.refresh();
-    return () => mm.revert();
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
