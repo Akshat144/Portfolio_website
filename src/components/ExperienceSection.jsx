@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award } from 'lucide-react';
 import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
+import RevealHeading from './RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,15 +10,10 @@ function parseCert(raw, idx) {
   const parts = raw.split('—').map((s) => s.trim());
   const issuer = parts.length > 1 ? parts[0] : 'Credential';
   const title = parts.length > 1 ? parts.slice(1).join(' — ') : raw;
-  const initials = issuer
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
 
   let category = 'Core CS';
-  if (/ai|genai|data/i.test(title)) category = 'AI & Data';
+  if (/\b(ai|genai|analytics)\b/i.test(title)) category = 'AI & Data';
+  else if (/data structures|algorithms/i.test(title)) category = 'Core CS';
   else if (/python|java|c programming|software/i.test(title)) category = 'Engineering';
   else if (/robotics|design|hackshield/i.test(title)) category = 'Applied';
 
@@ -26,7 +21,6 @@ function parseCert(raw, idx) {
     num: String(idx + 1).padStart(2, '0'),
     issuer,
     title,
-    initials,
     category
   };
 }
@@ -45,7 +39,6 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
     const t = i / stepsPerLoop;
     const angle = t * Math.PI * 2;
     const x = cx + Math.sin(angle) * rx;
-    // Uniform vertical progression minus cos*ry creates genuine overlapping coiled loops
     const y = ry + t * pitch - Math.cos(angle) * ry * 0.62;
     parts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`);
   }
@@ -53,10 +46,19 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
   return parts.join(' ');
 }
 
+const CATEGORIES = ['All', 'AI & Data', 'Engineering', 'Core CS', 'Applied'];
+
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
+  const [filter, setFilter] = useState('All');
+
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
+  const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
+  const visibleCreds = useMemo(
+    () => (filter === 'All' ? credentials : credentials.filter((c) => c.category === filter)),
+    [credentials, filter]
+  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -68,7 +70,6 @@ export default function ExperienceSection() {
           strokeDashoffset: length
         });
 
-        // scrub: true with uniform pitch locks the leading red coil tip right at the vertical middle (50%) of the screen
         gsap.to(path, {
           strokeDashoffset: 0,
           ease: 'none',
@@ -92,33 +93,18 @@ export default function ExperienceSection() {
           start: 'top 76%'
         }
       });
-
-      gsap.from('.cred-card', {
-        y: 24,
-        opacity: 0,
-        duration: 0.65,
-        ease: 'power3.out',
-        stagger: 0.06,
-        scrollTrigger: {
-          trigger: '.creds-grid',
-          start: 'top 84%'
-        }
-      });
     }, ref);
 
     return () => ctx.revert();
   }, []);
 
-  const credentials = CERTIFICATIONS.map(parseCert);
-
   return (
     <section id="experience" ref={ref} className="timeline-section">
       <div className="timeline-inner">
         <div className="timeline-head">
-          <div className="section-eyebrow">04 / Experience</div>
-          <h2 className="section-title">
+          <RevealHeading eyebrow="04 / Experience" className="section-title">
             Roles &amp; <span className="dim">Leadership</span>
-          </h2>
+          </RevealHeading>
         </div>
 
         <div className="timeline-wrap timeline-spiral-wrap">
@@ -177,37 +163,34 @@ export default function ExperienceSection() {
 
         <div className="certs-block">
           <div className="certs-header-row">
-            <div>
-              <div className="section-eyebrow" style={{ marginBottom: 8 }}>
-                04.1 / Verified Credentials
-              </div>
-              <h3 className="certs-heading">
-                Certifications &amp; <span className="dim">Training</span>
-              </h3>
+            <RevealHeading eyebrow="04.1 / Verified Credentials" as="h3" className="certs-heading">
+              Certifications &amp; <span className="dim">Training</span>
+            </RevealHeading>
+
+            <div className="cert-filters" role="tablist" aria-label="Filter certifications">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === cat}
+                  className={`cert-filter-btn ${filter === cat ? 'active' : ''}`}
+                  onClick={() => setFilter(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="creds-grid">
-            {credentials.map((cred) => (
-              <article key={cred.title} className="cred-card">
-                <div className="cred-top">
-                  <div className="cred-monogram" aria-hidden="true">
-                    {cred.initials}
-                  </div>
-                  <div className="cred-meta">
-                    <span className="cred-num">{cred.num}</span>
-                    <span className="cred-cat">{cred.category}</span>
-                  </div>
-                </div>
-                <div className="cred-body">
-                  <div className="cred-issuer">{cred.issuer}</div>
-                  <h4 className="cred-title">{cred.title}</h4>
-                </div>
-                <div className="cred-foot">
-                  <Award size={13} aria-hidden="true" />
-                  <span>Verified Credential</span>
-                </div>
-              </article>
+          <div className="cert-index">
+            {visibleCreds.map((cred) => (
+              <div key={cred.title} className="cert-row">
+                <span className="cert-row-num">{cred.num}</span>
+                <span className="cert-row-title">{cred.title}</span>
+                <span className="cert-row-issuer">{cred.issuer}</span>
+                <span className="cert-row-cat">{cred.category}</span>
+              </div>
             ))}
           </div>
         </div>

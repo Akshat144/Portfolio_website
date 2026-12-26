@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HACKATHONS } from '../data/portfolioData';
+import RevealHeading from './RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,10 +41,9 @@ export default function AchievementsSection() {
     <section id="achievements" ref={ref} className="wins-stack-section">
       <div className="wins-stack-inner">
         <div className="wins-stack-head sticky-wins-head">
-          <div className="section-eyebrow">03 / Proof &amp; Rankings</div>
-          <h2 className="section-title">
+          <RevealHeading eyebrow="03 / Proof & Rankings" className="section-title">
             Competitive <span className="dim">Wins</span>
-          </h2>
+          </RevealHeading>
         </div>
 
         <div className="wins-stack">

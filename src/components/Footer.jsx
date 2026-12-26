@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Loader2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import RevealHeading from './RevealHeading';
 
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
 
@@ -86,10 +87,9 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div>
-            <div className="section-eyebrow">05 / Contact</div>
-            <h2 className="footer-headline">
+            <RevealHeading eyebrow="05 / Contact" className="footer-headline">
               Let’s build something <span>real</span>.
-            </h2>
+            </RevealHeading>
 
             <div className="footer-email-row">
               <button type="button" className="copy-email-btn" onClick={copyEmail}>

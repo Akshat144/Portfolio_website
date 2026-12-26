@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import RevealHeading from './RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,10 +88,9 @@ export default function AboutSection() {
     <section id="about" ref={ref} className="about-section">
       <div className="about-compact-inner">
         <div className="about-compact-head">
-          <div className="section-eyebrow">01 / Approach</div>
-          <h2 className="about-statement">
+          <RevealHeading eyebrow="01 / Approach" className="about-statement">
             Less demo fluff. <span className="accent">Real systems</span> that ship.
-          </h2>
+          </RevealHeading>
         </div>
 
         <div className="approach-grid">

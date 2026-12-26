@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
+import RevealHeading from './RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,12 +66,9 @@ export default function ProjectsSection() {
   return (
     <section id="projects" ref={sectionRef} className="projects-pin-section">
       <div className="projects-head">
-        <div>
-          <div className="section-eyebrow">02 / Selected Work</div>
-          <h2 className="section-title">
-            Shipped <span className="dim">Projects</span>
-          </h2>
-        </div>
+        <RevealHeading eyebrow="02 / Selected Work" className="section-title">
+          Shipped <span className="dim">Projects</span>
+        </RevealHeading>
       </div>
 
       <div ref={trackRef} className="projects-track">
