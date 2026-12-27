@@ -104,22 +104,22 @@ export default function Hero({ ready }) {
   return (
     <section id="home" ref={heroRef} className="hero hero-editorial">
       <div ref={stageRef} className="hero-editorial-stage">
-        {/* Giant Name spanning across the top, center aligned */}
-        <h1 className="hero-giant-name">
-          <span className="hero-mask">
-            <span className="hero-line-in">
-              AKSHAT AGRAWAL<span className="accent">.</span>
+        {/* Editorial header stack matching reference: full-width name + flanking role line */}
+        <div className="hero-top-stack">
+          <h1 className="hero-giant-name">
+            <span className="hero-mask">
+              <span className="hero-line-in">AKSHAT AGRAWAL</span>
             </span>
-          </span>
-        </h1>
+          </h1>
 
-        {/* Occupation wrapped tightly on left & right of the cutout portrait */}
-        <div className="hero-occupation" aria-hidden="true">
-          <span className="hero-occ-word hero-occ-left">AI SYSTEMS</span>
-          <span className="hero-occ-word hero-occ-right">ENGINEER</span>
+          <div className="hero-occupation" aria-hidden="true">
+            <span className="hero-occ-word hero-occ-left">AI SYSTEMS</span>
+            <span className="hero-occ-gap" />
+            <span className="hero-occ-word hero-occ-right">ENGINEER</span>
+          </div>
         </div>
 
-        {/* Center Background-Removed Portrait Cutout */}
+        {/* Center Background-Removed Portrait Cutout overlapping the name */}
         <div className="hero-cutout-pos">
           <div ref={cutoutRef} className="hero-cutout-wrap">
             <img
@@ -130,28 +130,41 @@ export default function Hero({ ready }) {
           </div>
         </div>
 
-        {/* Left-side content stack */}
-        <div className="hero-left-panel">
-          <div className="hero-role-row hero-fade-in">
-            <span className="hero-role-slash">//</span>
-            <span key={roleIdx} className="hero-role-text">
-              {ROLES[roleIdx]}
-            </span>
+        {/* Bottom row: bio + side-by-side CTAs on left, quiet proof + scroll cue on right */}
+        <div className="hero-bottom-row">
+          <div className="hero-left-panel">
+            <div className="hero-role-row hero-fade-in">
+              <span className="hero-role-slash">//</span>
+              <span key={roleIdx} className="hero-role-text">
+                {ROLES[roleIdx]}
+              </span>
+            </div>
+
+            <p className="hero-desc hero-fade-in">
+              Computer Science (AI) undergraduate shipping grounded RAG pipelines, multi-agent
+              platforms, and voice-first products engineered to survive real users.
+            </p>
+
+            <div className="hero-actions hero-fade-in">
+              <a href="#projects" className="btn-primary btn-fill-white">
+                <span>Explore Selected Work</span>
+                <ArrowDownRight size={16} />
+              </a>
+              <a href="#contact" className="btn-ghost btn-fill-red">
+                <span>Let’s Talk</span>
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
           </div>
 
-          <p className="hero-desc hero-fade-in">
-            Computer Science (AI) undergraduate shipping grounded RAG pipelines, multi-agent
-            platforms, and voice-first products engineered to survive real users.
-          </p>
-
-          <div className="hero-actions hero-fade-in">
-            <a href="#projects" className="btn-primary btn-fill-white">
-              <span>Explore Selected Work</span>
-              <ArrowDownRight size={16} />
-            </a>
-            <a href="#contact" className="btn-ghost btn-fill-red">
-              <span>Let’s Talk</span>
-              <ArrowUpRight size={16} />
+          <div className="hero-right-panel hero-fade-in">
+            <div className="hero-proof-line">
+              CodeChef #253 <span className="sep">·</span> Nexus AI #182{' '}
+              <span className="sep">·</span> Indore, IN
+            </div>
+            <a href="#projects" className="hero-scroll-hint">
+              <span>Scroll to explore</span>
+              <ArrowDownRight size={13} strokeWidth={1.75} />
             </a>
           </div>
         </div>

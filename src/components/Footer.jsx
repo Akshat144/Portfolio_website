@@ -114,6 +114,10 @@ export default function Footer() {
               </RevealHeading>
             </div>
 
+            <p className="footer-availability">
+              Open to AI engineering internships &amp; freelance builds · Replies within 24h
+            </p>
+
             <div className="footer-email-row">
               <button type="button" className="copy-email-btn" onClick={copyEmail}>
                 {copied ? <Check size={15} /> : <Copy size={15} />}

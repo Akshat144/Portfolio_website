@@ -1,3 +1,12 @@
+// TEMPORARY: Replace these preview imports (or set image to '/assets/your-shot.webp')
+// with your real project screenshots when ready.
+import previewTelecomRag from '../assets/images/proj_telecom_rag_1798364122247.jpg';
+import previewEduAgent from '../assets/images/proj_eduagent_1798364122756.jpg';
+import previewBolKirana from '../assets/images/proj_bolkirana_1798364122478.jpg';
+import previewInAmigos from '../assets/images/proj_inamigos_1798364123427.jpg';
+import previewBinanceBot from '../assets/images/proj_binance_bot_1798364123237.jpg';
+import previewJobApplyer from '../assets/images/proj_job_applyer_1798364123721.jpg';
+
 export const PROFILE = {
   name: 'Akshat Agrawal',
   shortName: 'Akshat',
@@ -48,11 +57,14 @@ export const PROJECTS = [
     year: '2026',
     metric: '+35%',
     metricLabel: 'Retrieval accuracy vs baseline LLM',
+    shortSummary:
+      'LangChain + Qwen3-32B RAG agent across 3 knowledge sources; cuts alarm-log mapping by 50%.',
     summary:
       'Production RAG agent powered by Qwen3-32B via Groq and LangChain across 3 structured knowledge sources. Cuts manual alarm-log mapping time by 50% for billing and connectivity diagnostics.',
     stack: ['Python', 'LangChain', 'Qwen3-32B', 'Groq', 'Vector DB', 'Streamlit'],
     liveUrl: 'https://telecom-support-rag-assistant-jshmssimurx7uv77s3ct3p.streamlit.app/',
     repoUrl: 'https://github.com/Akshat144/Telecom-Support-RAG-Assistant',
+    image: previewTelecomRag, // TEMPORARY dark-mode UI preview
     tone: 'dark'
   },
   {
@@ -62,11 +74,14 @@ export const PROJECTS = [
     year: '2026',
     metric: '50+',
     metricLabel: 'Custom ATS resumes generated',
+    shortSummary:
+      'Multi-agent Gemini platform running HR and technical mock interviews; cuts prep time by 40%.',
     summary:
       'Multi-agent AI interview prep platform orchestrating realistic HR and technical rounds with adaptive feedback via Gemini API. Cut interview prep time by 40%.',
     stack: ['Python', 'Gemini API', 'Multi-Agent', 'Streamlit'],
     liveUrl: 'https://ai-projects-c6nshazm99p5xquumf8mks.streamlit.app/',
     repoUrl: 'https://github.com/Akshat144/Edu-Agent',
+    image: previewEduAgent, // TEMPORARY dark-mode UI preview
     tone: 'red'
   },
   {
@@ -76,11 +91,14 @@ export const PROJECTS = [
     year: '2026',
     metric: 'HI / EN',
     metricLabel: 'Voice-first local ordering',
+    shortSummary:
+      'Hindi/English voice ordering for kirana shops with mid-sentence edits and an offline counter ledger.',
     summary:
       'Neighbourhood kirana ordering designed for elderly and less tech-savvy users in Hindi or English—handling mid-sentence corrections, offline-ready shopkeeper counter dashboard, and voice Khata ledger.',
     stack: ['JavaScript', 'Voice AI', 'Docker', 'Vercel'],
     liveUrl: 'https://bolkirana.vercel.app',
     repoUrl: 'https://github.com/Akshat144/BolKirana',
+    image: previewBolKirana, // TEMPORARY dark-mode UI preview
     tone: 'dark'
   },
   {
@@ -90,11 +108,14 @@ export const PROJECTS = [
     year: '2026',
     metric: '15+',
     metricLabel: 'Interactive story modules',
+    shortSummary:
+      'Interactive side-scrolling nonprofit story site with touch controls, shipped in a 2-week sprint.',
     summary:
       'Side-scrolling storytelling website turning a nonprofit’s initiatives into a guided journey—shipped in a 2-week remote sprint with responsive keyboard and touch controls.',
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     liveUrl: 'https://in-amigos-website-sigma.vercel.app/',
     repoUrl: 'https://github.com/Akshat144/InAmigos-Website',
+    image: previewInAmigos, // TEMPORARY dark-mode UI preview
     tone: 'green'
   },
   {
@@ -104,11 +125,14 @@ export const PROJECTS = [
     year: '2026',
     metric: '100%',
     metricLabel: 'Pre-transmission order validation',
+    shortSummary:
+      'Modular Python CLI with pre-flight validation on USDT-M Futures; cuts API overhead by 25%.',
     summary:
       'Modular Python CLI placing Market and Limit orders on Binance USDT-M Futures Testnet. Client-side validation catches every invalid parameter before hitting the exchange, cutting API overhead by 25%.',
     stack: ['Python', 'python-binance', 'Typer', 'Rich', 'REST APIs'],
     liveUrl: null,
     repoUrl: 'https://github.com/Akshat144/AI-TRADING-BOT',
+    image: previewBinanceBot, // TEMPORARY dark-mode UI preview
     tone: 'dark'
   },
   {
@@ -118,11 +142,14 @@ export const PROJECTS = [
     year: '2026',
     metric: 'AUTO',
     metricLabel: 'End-to-end tracking pipeline',
+    shortSummary:
+      'Automated job tracker uniting a Vite/Express UI, Firestore state, Python scraper, and Gmail alerts.',
     summary:
       'Full-stack job discovery and application tracker pairing a TypeScript/Vite interface, Express server, Firebase/Firestore state, Python scraper, and Gmail Apps Script status updates.',
     stack: ['TypeScript', 'Vite', 'Express', 'Firebase', 'Python'],
     liveUrl: null,
     repoUrl: 'https://github.com/Akshat144/job_applyer',
+    image: previewJobApplyer, // TEMPORARY dark-mode UI preview
     tone: 'dark'
   }
 ];
@@ -163,37 +190,55 @@ export const HACKATHONS = [
     rank: '#253',
     scale: 'of 25,000+',
     title: 'CodeChef Starters 252',
-    detail: 'Global Rank · Rated Division 4 · Score 700'
+    detail: 'Global Rank · Rated Division 4 · Score 700',
+    description:
+      'Finished in the top ~1% of more than 25,000 global participants in CodeChef Starters 252, solving algorithmic challenges under strict time pressure.',
+    image: null
   },
   {
     rank: '#182',
     scale: 'of 20,000+',
     title: 'Nexus AI Quiz Ignite 2026',
-    detail: 'National AI leaderboard finish'
+    detail: 'National AI leaderboard finish',
+    description:
+      'Secured a top-200 national rank among 20,000+ contenders testing applied AI engineering, LLM architecture, and core machine learning fundamentals.',
+    image: null
   },
   {
     rank: 'R2',
     scale: 'Round 2',
     title: 'Adobe University Hackathon',
-    detail: '2026 · Brand Visibility Case Study'
+    detail: '2026 · Brand Visibility Case Study',
+    description:
+      'Advanced to Round 2 of the Adobe University Hackathon with a structured brand visibility strategy and interactive product case study.',
+    image: null
   },
   {
     rank: 'SIH',
     scale: 'Internal Round',
     title: 'Smart India Hackathon 2025',
-    detail: 'Team Bug_Busters · SIH25040 ARGO Ocean Data AI'
+    detail: 'Team Bug_Busters · SIH25040 ARGO Ocean Data AI',
+    description:
+      'Built an AI exploration prototype for ARGO oceanography datasets under Problem Statement SIH25040 with Team Bug_Busters during the university internal round.',
+    image: null
   },
   {
     rank: '05',
     scale: 'Nov 2026',
     title: 'November Hackathon Sprint',
-    detail: 'Completed 5 hackathons in one month (incl. AGNITIA ’26)'
+    detail: 'Completed 5 hackathons in one month (incl. AGNITIA ’26)',
+    description:
+      'Shipped five end-to-end hackathon builds across a single intense month including AGNITIA ’26, rapidly iterating across AI, web, and product prototypes.',
+    image: null
   },
   {
     rank: 'HM',
     scale: 'Award',
     title: 'Model United Nations',
-    detail: 'Honourable Mention · CDGI / MUN Factory (France)'
+    detail: 'Honourable Mention · CDGI / MUN Factory (France)',
+    description:
+      'Awarded Honourable Mention representing France at CDGI / MUN Factory, recognized for structured policy research, diplomacy, and persuasive debate.',
+    image: null
   }
 ];
 

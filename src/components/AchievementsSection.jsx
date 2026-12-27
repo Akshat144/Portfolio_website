@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HACKATHONS } from '../data/portfolioData';
@@ -9,6 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function AchievementsSection() {
   const ref = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -18,7 +19,7 @@ export default function AchievementsSection() {
         const nextCard = cards[i + 1];
         gsap.to(card, {
           scale: 0.94,
-          opacity: 0.65,
+          opacity: 0.62,
           ease: 'none',
           scrollTrigger: {
             trigger: nextCard,
@@ -29,7 +30,7 @@ export default function AchievementsSection() {
         });
       });
       gsap.fromTo(
-        '.wins-stack',
+        '.wins-stack, .wins-showcase-eyebrow, .wins-showcase-deck',
         { opacity: 0, y: 26 },
         {
           opacity: 1,
@@ -52,16 +53,23 @@ export default function AchievementsSection() {
       const cards = Array.from(root.querySelectorAll('.win-stack-card'));
       if (!cards.length) return;
       const focusLine = window.innerHeight * 0.56;
-      let activeIdx = -1;
+      let nextActive = -1;
       cards.forEach((card, idx) => {
         const rect = card.getBoundingClientRect();
         if (rect.top <= focusLine && rect.bottom > 80) {
-          activeIdx = idx;
+          nextActive = idx;
         }
       });
       cards.forEach((card, idx) => {
-        card.classList.toggle('is-focused', idx === activeIdx);
+        card.classList.toggle('is-focused', idx === nextActive);
       });
+
+      if (nextActive >= 0) {
+        setActiveIdx(nextActive);
+      } else {
+        const firstRect = cards[0].getBoundingClientRect();
+        setActiveIdx(firstRect.top > focusLine ? 0 : cards.length - 1);
+      }
 
       const head = root.querySelector('.wins-stack-head');
       if (head && cards.length > 1) {
@@ -98,11 +106,7 @@ export default function AchievementsSection() {
     };
   }, []);
 
-  const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
+  const totalCount = String(HACKATHONS.length).padStart(2, '0');
 
   return (
     <section id="achievements" ref={ref} className="wins-stack-section">
@@ -113,30 +117,57 @@ export default function AchievementsSection() {
           </RevealHeading>
         </div>
 
-        <div className="wins-stack">
-          {HACKATHONS.map((item, idx) => (
-            <article
-              key={item.title}
-              className="win-stack-card"
-              style={{
-                '--idx': idx,
-                zIndex: idx + 1
-              }}
-              onMouseMove={handleMove}
-            >
-              <div className="win-card-top">
-                <div className="win-rank">{item.rank}</div>
-                <div className="win-index">
-                  {String(idx + 1).padStart(2, '0')} / {String(HACKATHONS.length).padStart(2, '0')}
+        <div className="wins-layout">
+          <div className="wins-stack">
+            {HACKATHONS.map((item, idx) => (
+              <article
+                key={item.title}
+                className="win-stack-card"
+                style={{
+                  '--idx': idx,
+                  zIndex: idx + 1
+                }}
+                onClick={() => setActiveIdx(idx)}
+              >
+                <div className="win-card-top">
+                  <div className="win-rank">{item.rank}</div>
+                  <div className="win-index">
+                    {String(idx + 1).padStart(2, '0')} / {totalCount}
+                  </div>
                 </div>
-              </div>
-              <div className="win-card-bottom">
-                <div className="win-scale">{item.scale}</div>
-                <h3 className="win-title">{item.title}</h3>
-                <p className="win-detail">{item.detail}</p>
-              </div>
-            </article>
-          ))}
+                <div className="win-card-bottom">
+                  <div className="win-scale">{item.scale}</div>
+                  <h3 className="win-title">{item.title}</h3>
+                  <p className="win-detail">{item.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <aside className="wins-showcase" aria-label="Achievement context">
+            <div className="wins-showcase-eyebrow">Context &amp; Impact</div>
+            <div className="wins-showcase-deck">
+              {HACKATHONS.map((item, idx) => (
+                <div
+                  key={item.title}
+                  className={`wins-showcase-slide${idx === activeIdx ? ' is-active' : ''}`}
+                  aria-hidden={idx !== activeIdx}
+                >
+                  <p className="wins-showcase-desc">{item.description || item.detail}</p>
+                  {item.image && (
+                    <div className="wins-media-slot">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="wins-media-img"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </aside>
         </div>
       </div>
     </section>

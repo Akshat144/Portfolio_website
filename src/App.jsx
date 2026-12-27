@@ -32,6 +32,7 @@ export default function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
     });
 
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
 
     const raf = (time) => lenis.raf(time * 1000);
@@ -40,6 +41,7 @@ export default function App() {
 
     return () => {
       gsap.ticker.remove(raf);
+      if (window.__lenis === lenis) delete window.__lenis;
       lenis.destroy();
     };
   }, []);
@@ -48,6 +50,7 @@ export default function App() {
     <>
       <Scene3D />
       <div className="ambient-vignette" aria-hidden="true" />
+      <div className="film-grain-overlay" aria-hidden="true" />
       {showLoader && <Preloader onReveal={handleReveal} onDone={handleLoaderDone} />}
       <div className="content-layer">
         <Navbar />

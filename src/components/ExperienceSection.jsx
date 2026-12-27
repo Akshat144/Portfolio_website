@@ -153,8 +153,8 @@ export default function ExperienceSection() {
               <path
                 d={spiralPath}
                 fill="none"
-                stroke="rgba(255, 255, 255, 0.14)"
-                strokeWidth="2"
+                stroke="rgba(255, 255, 255, 0.12)"
+                strokeWidth="1.5"
                 vectorEffect="non-scaling-stroke"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -163,20 +163,13 @@ export default function ExperienceSection() {
                 ref={spiralPathRef}
                 d={spiralPath}
                 fill="none"
-                stroke="url(#spiralGrad)"
-                strokeWidth="2.5"
+                stroke="#dc2626"
+                strokeWidth="1.8"
                 vectorEffect="non-scaling-stroke"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="timeline-spiral-active"
               />
-              <defs>
-                <linearGradient id="spiralGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#dc2626" />
-                  <stop offset="50%" stopColor="#ef4444" />
-                  <stop offset="100%" stopColor="#f43f5e" />
-                </linearGradient>
-              </defs>
             </svg>
 
             {EXPERIENCE.map((item, idx) => (
