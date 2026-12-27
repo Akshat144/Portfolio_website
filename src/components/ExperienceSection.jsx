@@ -64,7 +64,16 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
-  const [openIdx, setOpenIdx] = useState(0);
+  const [openSet, setOpenSet] = useState(() => new Set(CERTIFICATIONS.map((_, i) => i)));
+
+  const toggleCert = (idx) => {
+    setOpenSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
 
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
   const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
@@ -296,7 +305,7 @@ export default function ExperienceSection() {
 
           <ul className="cert-ledger">
             {credentials.map((cred, idx) => {
-              const isOpen = openIdx === idx;
+              const isOpen = openSet.has(idx);
               return (
                 <li
                   key={cred.title}
@@ -306,7 +315,7 @@ export default function ExperienceSection() {
                     type="button"
                     className="cert-ledger-trigger"
                     aria-expanded={isOpen}
-                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                    onClick={() => toggleCert(idx)}
                   >
                     <div className="cert-ledger-main">
                       <span className="cert-ledger-num">{cred.num}</span>
