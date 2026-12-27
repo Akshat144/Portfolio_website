@@ -316,22 +316,53 @@ export default function Scene3D() {
     updateScroll();
 
     const startTime = performance.now();
+    let prevTime = startTime;
     let rafId = 0;
     let ribbonW = 0;
+    let prevScroll = scroll;
+    let spinAngleY = 0;
+    let innerSpinY = 0;
+    let lockAngleY = null;
+    let lockInnerAngleY = null;
+
     const tiltXRad = THREE.MathUtils.degToRad(10);
     const tiltZRad = THREE.MathUtils.degToRad(15);
+    const minHeroPitchRad = THREE.MathUtils.degToRad(8);
+    const maxHeroPitchRad = THREE.MathUtils.degToRad(30);
+
+    let smoothRotY = 0;
+    let smoothRotX = 0;
+    let smoothInnerRotY = 0;
+    let smoothInnerRotZ = 0;
+    let smoothTiltX = tiltXRad;
+    let smoothTiltZ = tiltZRad;
+    let smoothCamX = 0;
+    let smoothCamY = 0;
+    let smoothCamZ = camera.position.z;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const elapsed = (performance.now() - startTime) * 0.001;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) * 0.001));
+      prevTime = now;
+      const elapsed = (now - startTime) * 0.001;
 
-      mouse.x += (targetMouse.x - mouse.x) * 0.055;
-      mouse.y += (targetMouse.y - mouse.y) * 0.055;
-      scroll += (targetScroll - scroll) * 0.06;
+      const mouseEase = 1 - Math.exp(-3.8 * dt);
+      const scrollEase = 1 - Math.exp(-3.4 * dt);
+      const ribbonEase = 1 - Math.exp(-2.8 * dt);
+      const rotEase = 1 - Math.exp(-3.2 * dt);
+      const camEase = 1 - Math.exp(-3.0 * dt);
+
+      mouse.x += (targetMouse.x - mouse.x) * mouseEase;
+      mouse.y += (targetMouse.y - mouse.y) * mouseEase;
+      scroll += (targetScroll - scroll) * scrollEase;
+
+      const dScroll = scroll - prevScroll;
+      prevScroll = scroll;
 
       // Measure Hero + Shipped Projects scroll zones (including GSAP pin-spacer).
       // Strictly clamp morph to 0 at the top of the page / while viewing the Hero
-      // so the initial state is ALWAYS the intact single tilted planet (10° X / 10° Z).
+      // so the initial state is ALWAYS the intact single tilted planet (10° X / 15° Z).
       let targetRibbon = 0;
       const scrollY = window.scrollY || 0;
       const projectsEl = document.getElementById('projects');
@@ -341,14 +372,14 @@ export default function Scene3D() {
         const rect = pinHost.getBoundingClientRect();
         const vh = window.innerHeight || 1;
         const heroPast = heroEl
-          ? 1 - smoothstep(vh * 0.22, vh * 0.72, heroEl.getBoundingClientRect().bottom)
+          ? 1 - smoothstep(vh * 0.16, vh * 0.72, heroEl.getBoundingClientRect().bottom)
           : 1;
-        const enterR = (1 - smoothstep(vh * 0.08, vh * 0.62, rect.top)) * heroPast;
-        const exitR = smoothstep(vh * 0.06, vh * 0.72, rect.bottom);
+        const enterR = (1 - smoothstep(vh * 0.02, vh * 0.72, rect.top)) * heroPast;
+        const exitR = smoothstep(-vh * 0.05, vh * 0.85, rect.bottom);
         targetRibbon = Math.max(0, Math.min(1, Math.min(enterR, exitR)));
       }
-      ribbonW += (targetRibbon - ribbonW) * 0.08;
-      if (scrollY <= 12 && ribbonW < 0.005) ribbonW = 0;
+      ribbonW += (targetRibbon - ribbonW) * ribbonEase;
+      if (scrollY <= 12 && ribbonW < 0.004) ribbonW = 0;
 
       const w1 = smoothstep(0.14, 0.36, scroll);
       const w2 = smoothstep(0.42, 0.62, scroll);
@@ -363,16 +394,27 @@ export default function Scene3D() {
       const activeScale = baseScale + (1 - baseScale) * ribbonW;
       worldGroup.scale.setScalar(activeScale);
 
-      // Dynamic camera choreography synced to scroll (levels smoothly during Shipped Projects)
+      // Gentle clamped mouse parallax (keeps camera from dropping flat to the ring plane)
+      const clampedMouseX = THREE.MathUtils.clamp(mouse.x, -0.85, 0.85);
+      const clampedMouseY = THREE.MathUtils.clamp(mouse.y, -0.85, 0.85);
+
       const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.8;
       const normalZ = isPhone ? baseZ + 2.2 : isWide ? baseZ : baseZ + 1.6;
       const ribbonZ = isPhone ? 10.6 : 9.2;
-      camera.position.z = normalZ + (ribbonZ - normalZ) * ribbonW;
-      camera.position.x =
-        (mouse.x * 0.65 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 1.1 * (1 - w3)) *
+      const targetCamZ = normalZ + (ribbonZ - normalZ) * ribbonW;
+      const targetCamX =
+        (clampedMouseX * 0.32 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 0.85 * (1 - w3)) *
         (1 - ribbonW);
-      camera.position.y =
-        (mouse.y * 0.45 * (1 - w3 * 0.6) + w2 * 0.2 - w3 * 0.25) * (1 - ribbonW);
+      const targetCamY =
+        (THREE.MathUtils.clamp(clampedMouseY * 0.42, -0.1, 0.42) * (1 - w3 * 0.6) +
+          w2 * 0.16 -
+          w3 * 0.2) *
+        (1 - ribbonW);
+
+      smoothCamZ += (targetCamZ - smoothCamZ) * camEase;
+      smoothCamX += (targetCamX - smoothCamX) * camEase;
+      smoothCamY += (targetCamY - smoothCamY) * camEase;
+      camera.position.set(smoothCamX, smoothCamY, smoothCamZ);
       camera.lookAt(0, 0, 0);
 
       // Match ribbon vertical span cleanly to the viewport top/bottom edges
@@ -454,22 +496,85 @@ export default function Scene3D() {
       }
       innerAttr.needsUpdate = true;
 
-      // Smoothly preserve 10° X / 10° Z axial tilt outside Shipped Projects,
-      // and level horizontally while framing Shipped Projects with top/bottom ribbons
-      tiltGroup.rotation.x = tiltXRad * (1 - ribbonW);
-      tiltGroup.rotation.z = tiltZRad * (1 - ribbonW);
+      // Smoothly maintain 10° X / 15° Z tilt (clamped Z drift) outside Shipped Projects,
+      // and level gently while framing Shipped Projects with top/bottom ribbons.
+      const mouseRollZ = THREE.MathUtils.clamp(clampedMouseX * 0.04, -0.045, 0.045);
+      const targetTiltX = tiltXRad * (1 - ribbonW);
+      const targetTiltZ = THREE.MathUtils.clamp(
+        tiltZRad + mouseRollZ * (1 - w3 * 0.6),
+        THREE.MathUtils.degToRad(12),
+        THREE.MathUtils.degToRad(18)
+      ) * (1 - ribbonW);
 
-      const spinY = elapsed * 0.1 + scroll * Math.PI * 2.0 + mouse.x * 0.2 * (1 - w3 * 0.6);
-      worldGroup.rotation.y = spinY * (1 - ribbonW);
-      worldGroup.rotation.x =
-        (Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.15 + w1 * 0.42 - w2 * 0.34) *
-        (1 - w3 * 0.9) *
+      smoothTiltX += (targetTiltX - smoothTiltX) * ribbonEase;
+      smoothTiltZ += (targetTiltZ - smoothTiltZ) * ribbonEase;
+      tiltGroup.rotation.x = smoothTiltX;
+      tiltGroup.rotation.z = smoothTiltZ;
+
+      // Decoupled continuous spin with shortest-arc ribbon lock so entering/exiting
+      // Shipped Projects NEVER whips or unwinds accumulated elapsed/scroll rotation.
+      const freeWeight = 1 - smoothstep(0.0, 0.75, ribbonW);
+      if (targetRibbon > 0.08) {
+        if (lockAngleY === null) {
+          lockAngleY = Math.round(spinAngleY / Math.PI) * Math.PI;
+        }
+        if (lockInnerAngleY === null) {
+          lockInnerAngleY = Math.round(innerSpinY / Math.PI) * Math.PI;
+        }
+      } else if (targetRibbon < 0.04 && ribbonW < 0.04) {
+        lockAngleY = null;
+        lockInnerAngleY = null;
+      }
+
+      const lockEase = 1 - Math.exp(-2.2 * dt);
+      if (lockAngleY === null) {
+        spinAngleY += (dt * 0.09 + dScroll * Math.PI * 0.55) * freeWeight;
+      } else {
+        spinAngleY += (lockAngleY - spinAngleY) * lockEase;
+      }
+      if (lockInnerAngleY === null) {
+        innerSpinY -= (dt * 0.07 + dScroll * Math.PI * 0.2) * freeWeight;
+      } else {
+        innerSpinY += (lockInnerAngleY - innerSpinY) * lockEase;
+      }
+
+      const targetRotY =
+        spinAngleY + clampedMouseX * 0.12 * (1 - w3 * 0.6) * freeWeight;
+
+      // Restrict X pitch so the Saturn ring stays clearly tilted and never flattens edge-on
+      const idleBobX = Math.sin(elapsed * 0.2) * 0.026;
+      const mousePitchX = THREE.MathUtils.clamp(
+        clampedMouseY >= 0 ? clampedMouseY * 0.24 : clampedMouseY * 0.05,
+        -0.032,
+        0.24
+      );
+      const scrollPitchX = w1 * 0.26 - w2 * 0.14;
+      const camPitchRad = Math.atan2(smoothCamY, Math.max(1, smoothCamZ));
+      const heroSafeMinExtraX = minHeroPitchRad - tiltXRad - camPitchRad;
+      const heroSafeMaxExtraX = maxHeroPitchRad - tiltXRad - camPitchRad;
+      const rawExtraX = idleBobX + mousePitchX;
+      const clampedHeroExtraX = THREE.MathUtils.clamp(
+        rawExtraX,
+        heroSafeMinExtraX,
+        heroSafeMaxExtraX
+      );
+      const targetRotX =
+        (clampedHeroExtraX * (1 - w1) + (rawExtraX + scrollPitchX) * w1) *
+        (1 - w3 * 0.85) *
         (1 - ribbonW);
 
-      // Inner core rotates calmly outside Shipped Projects and flattens along the ribbons
-      innerPoints.rotation.y = (-elapsed * 0.08 - scroll * Math.PI * 0.25) * (1 - ribbonW);
-      innerPoints.rotation.z =
-        (Math.sin(elapsed * 0.12) * 0.08 + w1 * 0.16) * (1 - w3) * (1 - ribbonW);
+      smoothRotY += (targetRotY - smoothRotY) * rotEase;
+      smoothRotX += (targetRotX - smoothRotX) * rotEase;
+      worldGroup.rotation.y = smoothRotY;
+      worldGroup.rotation.x = smoothRotX;
+
+      // Inner core rotates calmly outside Shipped Projects and settles smoothly along ribbons
+      const targetInnerZ =
+        (Math.sin(elapsed * 0.12) * 0.05 + w1 * 0.14) * (1 - w3) * (1 - ribbonW);
+      smoothInnerRotY += (innerSpinY - smoothInnerRotY) * rotEase;
+      smoothInnerRotZ += (targetInnerZ - smoothInnerRotZ) * rotEase;
+      innerPoints.rotation.y = smoothInnerRotY;
+      innerPoints.rotation.z = smoothInnerRotZ;
 
       // Center the 3D planet cleanly behind the centered editorial Hero portrait cutout
       // and lift it upward in the Hero section before settling back to center on scroll
@@ -486,7 +591,7 @@ export default function Scene3D() {
       starMat.opacity = 0.36;
 
       stars.rotation.y = elapsed * 0.015;
-      stars.rotation.x = mouse.y * 0.04;
+      stars.rotation.x = clampedMouseY * 0.03;
 
       renderer.render(scene, camera);
     };

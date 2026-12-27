@@ -4,14 +4,28 @@ import { PROFILE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
 import { bindStickyOverlap } from '../utils/stickyHeading';
 
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
+
+function buildComposePayload(form) {
+  const name = form.name.trim() || 'Visitor';
+  const email = form.email.trim();
+  const message = form.message.trim();
+  const subject = `Portfolio message from ${name}`;
+  const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+  const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { subject, body, mailtoUrl, gmailUrl };
+}
 
 export default function Footer() {
   const [copied, setCopied] = useState(false);
+  const [msgCopied, setMsgCopied] = useState(false);
   const [time, setTime] = useState('');
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | fallback
   const [feedback, setFeedback] = useState('');
+  const [draftLinks, setDraftLinks] = useState(null);
 
   useEffect(() => {
     const tick = () => {
@@ -56,36 +70,70 @@ export default function Footer() {
     }
   };
 
+  const copyMessageDraft = async () => {
+    if (!draftLinks) return;
+    try {
+      await navigator.clipboard.writeText(`To: ${PROFILE.email}\nSubject: ${draftLinks.subject}\n\n${draftLinks.body}`);
+      setMsgCopied(true);
+      setTimeout(() => setMsgCopied(false), 2200);
+    } catch {
+      setMsgCopied(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === 'sending') return;
 
+    const compose = buildComposePayload(form);
     setStatus('sending');
     setFeedback('');
+    setDraftLinks(null);
+    setMsgCopied(false);
 
     try {
-      const formData = new FormData();
-      formData.append('name', form.name.trim());
-      formData.append('email', form.email.trim());
-      formData.append('message', form.message.trim());
-      formData.append(
-        '_subject',
-        `Portfolio message from ${form.name.trim() || 'Visitor'}`
-      );
-      formData.append('_template', 'table');
+      if (WEB3FORMS_KEY) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            name: form.name.trim(),
+            email: form.email.trim(),
+            message: form.message.trim(),
+            subject: compose.subject,
+            from_name: form.name.trim() || 'Portfolio Visitor'
+          })
+        });
 
-      const res = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json'
-        },
-        body: formData
-      });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) {
+          throw new Error(data.message || 'Direct send unavailable.');
+        }
+      } else {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            message: form.message.trim(),
+            _subject: compose.subject,
+            _template: 'table',
+            _captcha: 'false'
+          })
+        });
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || data.success === 'false' || data.success === false) {
-        throw new Error(data.message || 'Could not send message right now.');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Direct send unavailable.');
+        }
       }
 
       setStatus('sent');
@@ -94,11 +142,11 @@ export default function Footer() {
       setTimeout(() => {
         setStatus('idle');
       }, 4500);
-    } catch (err) {
-      setStatus('error');
+    } catch {
+      setDraftLinks(compose);
+      setStatus('fallback');
       setFeedback(
-        err?.message ||
-          `Sending failed. Please copy ${PROFILE.email} and email directly.`
+        'Direct delivery isn’t available right now. Send your message in one click below—everything is pre-filled.'
       );
     }
   };
@@ -198,12 +246,39 @@ export default function Footer() {
             </button>
 
             {feedback && (
-              <p
-                className={`form-feedback ${status === 'error' ? 'is-error' : 'is-success'}`}
+              <div
+                className={`form-feedback ${
+                  status === 'fallback' ? 'is-fallback' : 'is-success'
+                }`}
                 role="status"
               >
-                {feedback}
-              </p>
+                <p>{feedback}</p>
+                {status === 'fallback' && draftLinks && (
+                  <div className="form-fallback-actions">
+                    <a
+                      href={draftLinks.gmailUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="form-fallback-btn"
+                    >
+                      <span>Open in Gmail</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                    <a href={draftLinks.mailtoUrl} className="form-fallback-btn">
+                      <span>Mail App</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                    <button
+                      type="button"
+                      className="form-fallback-btn"
+                      onClick={copyMessageDraft}
+                    >
+                      {msgCopied ? <Check size={13} /> : <Copy size={13} />}
+                      <span>{msgCopied ? 'Copied' : 'Copy Message'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </form>
         </div>
