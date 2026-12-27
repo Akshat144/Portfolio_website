@@ -226,7 +226,7 @@ export default function Scene3D() {
     const tiltGroup = new THREE.Group();
     tiltGroup.rotation.order = 'ZYX';
     tiltGroup.rotation.x = THREE.MathUtils.degToRad(10);
-    tiltGroup.rotation.z = THREE.MathUtils.degToRad(10);
+    tiltGroup.rotation.z = THREE.MathUtils.degToRad(15);
     scene.add(tiltGroup);
 
     const worldGroup = new THREE.Group();
@@ -319,7 +319,7 @@ export default function Scene3D() {
     let rafId = 0;
     let ribbonW = 0;
     const tiltXRad = THREE.MathUtils.degToRad(10);
-    const tiltZRad = THREE.MathUtils.degToRad(10);
+    const tiltZRad = THREE.MathUtils.degToRad(15);
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
@@ -475,7 +475,7 @@ export default function Scene3D() {
       // and lift it upward in the Hero section before settling back to center on scroll
       worldGroup.position.x = 0;
       const heroLift =
-        (1 - smoothstep(0, 0.22, scroll)) * (isPhone ? 0.85 : isWide ? 0.48 : 0.72);
+        (1 - smoothstep(0, 0.22, scroll)) * (isPhone ? 0.85 : isWide ? 0.14 : 0.72);
       tiltGroup.position.y = heroLift * (1 - ribbonW);
 
       // Keep particles continuously visible (zero fade-out)

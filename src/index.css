@@ -2640,13 +2640,13 @@ button {
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
   .hero {
-    min-height: auto;
-    padding: 58px clamp(12px, 3vw, 24px) 18px;
+    min-height: 100svh;
+    padding: 58px clamp(12px, 3vw, 24px) 22px;
     justify-content: stretch;
   }
   .hero-editorial-stage {
     flex: 1 1 auto;
-    min-height: auto;
+    min-height: calc(100svh - 80px);
     padding-top: clamp(20px, 4vh, 36px);
     padding-bottom: 0;
     gap: 0;
@@ -2728,10 +2728,10 @@ button {
     order: 4;
     max-width: 100%;
     width: 100%;
-    margin-top: clamp(20px, 3vh, 32px);
+    margin-top: auto;
     margin-bottom: 0;
     padding-left: 0;
-    padding-bottom: clamp(4px, 1vh, 12px);
+    padding-bottom: clamp(10px, 2vh, 22px);
     border-left: none;
     text-align: center;
     display: flex;
@@ -2830,12 +2830,12 @@ button {
     top: 50px;
   }
   .hero {
-    min-height: auto;
-    padding: 52px 10px 16px;
+    min-height: 100svh;
+    padding: 52px 10px 22px;
     justify-content: stretch;
   }
   .hero-editorial-stage {
-    min-height: auto;
+    min-height: calc(100svh - 74px);
     gap: 0;
     padding-top: clamp(18px, 3.5vh, 30px);
     padding-bottom: 0;
@@ -2864,7 +2864,7 @@ button {
     opacity: 0.92;
   }
   .hero-left-panel {
-    margin-top: clamp(18px, 2.8vh, 28px);
+    margin-top: auto;
   }
   .hero-role-row {
     font-size: 11px;
