@@ -257,6 +257,8 @@ button {
 }
 
 .nav-cta {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -268,12 +270,32 @@ button {
   font-size: 13px;
   font-weight: 500;
   color: #fff;
-  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-cta.btn-fill-red::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.nav-cta.btn-fill-red:hover::before {
+  transform: scaleX(1);
 }
 
 .nav-cta:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: var(--surface-hover);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 .nav-right {
@@ -1787,9 +1809,10 @@ button {
    ========================================= */
 .cert-map {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 54px 36px;
+  align-items: center;
   padding: 28px 0 40px;
 }
 
@@ -1821,10 +1844,10 @@ button {
 .cert-node-card {
   position: relative;
   z-index: 2;
-  width: min(340px, 44%);
+  width: 100%;
   padding: 16px 18px;
   border-radius: 14px;
-  background: rgba(15, 15, 19, 0.88);
+  background: rgba(15, 15, 19, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1832,29 +1855,31 @@ button {
   align-items: center;
   gap: 14px;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, transform 0.25s ease;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
 }
 
-.cert-node-card.pos-0 { margin-left: 0%; }
-.cert-node-card.pos-1 { margin-left: 42%; }
-.cert-node-card.pos-2 { margin-left: 6%; }
-.cert-node-card.pos-3 { margin-left: 2%; }
-.cert-node-card.pos-4 { margin-left: 46%; }
-.cert-node-card.pos-5 { margin-left: 64%; }
-.cert-node-card.pos-6 { margin-left: 34%; }
-.cert-node-card.pos-7 { margin-left: 6%; }
-.cert-node-card.pos-8 { margin-left: 36%; }
+/* Flower cluster: DSA centered (row 2, col 2) with 4 petals on its corners */
+.cert-node-card.slot-tl     { grid-row: 1; grid-column: 1; }
+.cert-node-card.slot-tr     { grid-row: 1; grid-column: 3; }
+.cert-node-card.slot-center { grid-row: 2; grid-column: 2; }
+.cert-node-card.slot-bl     { grid-row: 3; grid-column: 1; }
+.cert-node-card.slot-br     { grid-row: 3; grid-column: 3; }
 
-.cert-node-card.is-lit {
-  border-color: rgba(239, 68, 68, 0.72);
-  background: rgba(26, 15, 17, 0.92);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px rgba(220, 38, 38, 0.26), inset 0 0 18px rgba(220, 38, 38, 0.08);
-}
+/* Lower connected set flowing from bottom-left (slot-bl) */
+.cert-node-card.slot-c5     { grid-row: 4; grid-column: 1; margin-top: 22px; }
+.cert-node-card.slot-c6     { grid-row: 4; grid-column: 2; margin-top: 22px; }
+.cert-node-card.slot-c7     { grid-row: 5; grid-column: 2; }
+.cert-node-card.slot-c8     { grid-row: 5; grid-column: 3; }
 
-.cert-node-card.is-current,
+/* Border-only glow (no full-body background tint or inner inset glow) */
+.cert-node-card.is-lit,
 .cert-node-card:hover {
-  border-color: rgba(239, 68, 68, 0.95);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65), 0 0 34px rgba(239, 68, 68, 0.38), inset 0 0 22px rgba(220, 38, 38, 0.12);
+  border-color: rgba(239, 68, 68, 0.88);
+  background: rgba(15, 15, 19, 0.9);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.28), 0 0 14px rgba(239, 68, 68, 0.32), 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+.cert-node-card:hover {
   transform: translateY(-2px);
 }
 
@@ -1978,12 +2003,16 @@ button {
 
 @media (max-width: 820px) {
   .cert-map {
+    display: flex;
+    flex-direction: column;
     gap: 24px;
     padding: 16px 0 28px;
   }
   .cert-node-card {
     width: 100%;
-    margin-left: 0 !important;
+    grid-row: auto !important;
+    grid-column: auto !important;
+    margin-top: 0 !important;
   }
 }
 

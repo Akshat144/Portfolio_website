@@ -53,9 +53,9 @@ export default function Navbar() {
             href={PROFILE.resume}
             target="_blank"
             rel="noreferrer"
-            className="nav-cta"
+            className="nav-cta btn-fill-red"
           >
-            Resume <ArrowUpRight size={16} strokeWidth={1.5} />
+            <span>Resume</span> <ArrowUpRight size={16} strokeWidth={1.5} />
           </a>
 
           <button

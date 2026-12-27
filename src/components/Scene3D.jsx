@@ -306,7 +306,7 @@ export default function Scene3D() {
       const w3 = smoothstep(0.68, 0.88, scroll);
       const isWide = window.innerWidth > 900;
       const isPhone = window.innerWidth <= 640;
-      const heroBoost = isWide ? (1 - smoothstep(0, 0.25, scroll)) * 0.42 : 0;
+      const heroBoost = isWide ? (1 - smoothstep(0, 0.25, scroll)) * 0.22 : 0;
       const worldScale = isPhone ? 0.62 : isWide ? 1 + heroBoost : 0.74;
       const sizeScale = isPhone ? 0.78 : isWide ? 1 : 0.88;
 

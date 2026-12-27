@@ -6,18 +6,35 @@ import { CERTIFICATIONS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Staggered constellation offsets (desktop column placement % from left)
-const DESKTOP_POSITIONS = [
-  'pos-0', // left
-  'pos-1', // center
-  'pos-2', // mid-left
-  'pos-3', // left-low
-  'pos-4', // right-mid
-  'pos-5', // far-right
-  'pos-6', // center-right
-  'pos-7', // mid-left
-  'pos-8'  // center
+// Explicit flower graph: DSA (1) is center hub connected to all 4 corners (0, 2, 3, 4);
+// bottom-left petal (3) connects down to the next chain (5 -> 6 -> 7 -> 8).
+const FLOWER_EDGES = [
+  { from: 1, to: 0, step: 1 }, // center -> top-left petal
+  { from: 1, to: 2, step: 1 }, // center -> top-right petal
+  { from: 1, to: 3, step: 1 }, // center -> bottom-left petal
+  { from: 1, to: 4, step: 1 }, // center -> bottom-right petal
+  { from: 3, to: 5, step: 2 }, // bottom-left petal -> next set start
+  { from: 5, to: 6, step: 3 },
+  { from: 6, to: 7, step: 4 },
+  { from: 7, to: 8, step: 5 }
 ];
+
+// Card grid placement classes (desktop 3-column flower + lower chain)
+const SLOT_CLASSES = [
+  'slot-tl',     // 0: Google (Top-Left petal)
+  'slot-center', // 1: GFG DSA (Center hub)
+  'slot-tr',     // 2: freeCodeCamp (Top-Right petal)
+  'slot-bl',     // 3: HackerRank (Bottom-Left petal — connects downward)
+  'slot-br',     // 4: Oracle (Bottom-Right petal)
+  'slot-c5',     // 5: Tata Forage
+  'slot-c6',     // 6: IIT Bombay
+  'slot-c7',     // 7: MANIT Bhopal
+  'slot-c8'      // 8: MU ACM
+];
+
+// Activation step order (0 = center DSA, 1 = 4 petals, 2..5 = lower chain)
+const CARD_STEP = [1, 0, 1, 1, 1, 2, 3, 4, 5];
+const MAX_STEP = 5;
 
 function getIssuerMeta(issuer) {
   const key = issuer.toLowerCase();
@@ -49,67 +66,82 @@ function parseCert(raw, idx) {
     issuer,
     title,
     category,
-    posClass: DESKTOP_POSITIONS[idx % DESKTOP_POSITIONS.length],
+    slotClass: SLOT_CLASSES[idx] || '',
     meta: getIssuerMeta(issuer)
   };
 }
 
-function computeConnectorPaths(container, cardEls) {
+function computeFlowerPaths(container, cardEls) {
   if (!container || cardEls.length < 2) return { width: 0, height: 0, links: [] };
   const cRect = container.getBoundingClientRect();
   const width = container.offsetWidth;
   const height = container.offsetHeight;
+  const isMobile = width <= 820;
+
+  const edges = isMobile
+    ? Array.from({ length: cardEls.length - 1 }, (_, i) => ({ from: i, to: i + 1, step: i + 1 }))
+    : FLOWER_EDGES;
+
   const links = [];
 
-  for (let i = 0; i < cardEls.length - 1; i++) {
-    const a = cardEls[i];
-    const b = cardEls[i + 1];
-    if (!a || !b) continue;
+  edges.forEach(({ from, to, step }) => {
+    const a = cardEls[from];
+    const b = cardEls[to];
+    if (!a || !b) return;
     const ra = a.getBoundingClientRect();
     const rb = b.getBoundingClientRect();
 
-    const axCenter = ra.left - cRect.left + ra.width / 2;
-    const ayCenter = ra.top - cRect.top + ra.height / 2;
-    const bxCenter = rb.left - cRect.left + rb.width / 2;
-    const byCenter = rb.top - cRect.top + rb.height / 2;
+    const ax = ra.left - cRect.left + ra.width / 2;
+    const ay = ra.top - cRect.top + ra.height / 2;
+    const bx = rb.left - cRect.left + rb.width / 2;
+    const by = rb.top - cRect.top + rb.height / 2;
+    const dx = bx - ax;
+    const dy = by - ay;
 
-    const dx = bxCenter - axCenter;
     let x1;
     let y1;
     let x2;
     let y2;
     let d;
 
-    if (Math.abs(dx) < 220) {
-      // Nearly stacked or modest horizontal offset: smooth S-curve from bottom of A to top of B
-      x1 = axCenter + (dx >= 0 ? ra.width * 0.2 : -ra.width * 0.2);
+    if (isMobile || Math.abs(dx) < 80) {
+      // Clean vertical curve along left edge (mobile) or straight down (desktop bridge)
+      x1 = isMobile ? ra.left - cRect.left + 26 : ax;
       y1 = ra.bottom - cRect.top;
-      x2 = bxCenter + (dx >= 0 ? -rb.width * 0.2 : rb.width * 0.2);
+      x2 = isMobile ? rb.left - cRect.left + 26 : bx;
       y2 = rb.top - cRect.top;
       const midY = (y1 + y2) / 2;
       d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-    } else if (dx > 0) {
-      // Flowing down-right
-      x1 = ra.right - cRect.left;
-      y1 = ayCenter + ra.height * 0.18;
-      x2 = rb.left - cRect.left;
-      y2 = byCenter - rb.height * 0.12;
-      const cx = (x1 + x2) / 2;
-      d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx.toFixed(1)} ${y1.toFixed(1)}, ${cx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    } else if (from === 1) {
+      // Center DSA hub radiating out smoothly to each of its 4 corner petals
+      x1 = dx > 0 ? ra.right - cRect.left : ra.left - cRect.left;
+      y1 = ay + (dy > 0 ? ra.height * 0.2 : -ra.height * 0.2);
+      x2 = bx + (dx > 0 ? -rb.width * 0.16 : rb.width * 0.16);
+      y2 = dy > 0 ? rb.top - cRect.top : rb.bottom - cRect.top;
+      const cx1 = x1 + (dx > 0 ? 48 : -48);
+      d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${y1.toFixed(1)}, ${x2.toFixed(1)} ${y1.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    } else if (Math.abs(dy) > Math.abs(dx)) {
+      // Smooth S-curve downward
+      x1 = ax;
+      y1 = ra.bottom - cRect.top;
+      x2 = bx;
+      y2 = rb.top - cRect.top;
+      const midY = (y1 + y2) / 2;
+      d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     } else {
-      // Flowing down-left
-      x1 = ra.left - cRect.left;
-      y1 = ayCenter + ra.height * 0.18;
-      x2 = rb.right - cRect.left;
-      y2 = byCenter - rb.height * 0.12;
-      const cx = (x1 + x2) / 2;
-      d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx.toFixed(1)} ${y1.toFixed(1)}, ${cx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      // Smooth horizontal S-curve
+      x1 = dx > 0 ? ra.right - cRect.left : ra.left - cRect.left;
+      y1 = ay;
+      x2 = dx > 0 ? rb.left - cRect.left : rb.right - cRect.left;
+      y2 = by;
+      const midX = (x1 + x2) / 2;
+      d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${midX.toFixed(1)} ${y1.toFixed(1)}, ${midX.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     }
 
-    links.push({ d, x1, y1, x2, y2 });
-  }
+    links.push({ d, x1, y1, x2, y2, step, isMobile });
+  });
 
-  return { width, height, links };
+  return { width, height, links, isMobile };
 }
 
 export default function CertTimelineMap() {
@@ -119,14 +151,14 @@ export default function CertTimelineMap() {
   const dotStartRefs = useRef([]);
   const dotEndRefs = useRef([]);
   const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
-  const [geom, setGeom] = useState({ width: 0, height: 0, links: [] });
+  const [geom, setGeom] = useState({ width: 0, height: 0, links: [], isMobile: false });
 
   useLayoutEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     const recalc = () => {
-      setGeom(computeConnectorPaths(map, cardRefs.current));
+      setGeom(computeFlowerPaths(map, cardRefs.current));
     };
 
     recalc();
@@ -149,10 +181,6 @@ export default function CertTimelineMap() {
 
     const ctx = gsap.context(() => {
       const cards = cardRefs.current.filter(Boolean);
-      const total = cards.length;
-      const linkCount = geom.links.length;
-
-      // Initialize all active connector paths hidden (strokeDashoffset = length)
       const lengths = activePathRefs.current.map((p) => {
         if (!p) return 0;
         const len = p.getTotalLength();
@@ -160,33 +188,32 @@ export default function CertTimelineMap() {
         return len;
       });
 
-      // Scroll-driven progressive connection & per-card glow (reverses cleanly on scroll up!)
+      const totalSteps = geom.isMobile ? cards.length - 1 : MAX_STEP;
+
       ScrollTrigger.create({
         trigger: map,
-        start: 'top 68%',
+        start: 'top 70%',
         end: 'bottom 58%',
         scrub: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
-          // Current active card index along the timeline
-          const scaled = p * linkCount;
+          const scaled = p * totalSteps;
 
-          // Progressive card lighting: cards light up as the connector arrives at them
+          // Light up cards progressively (desktop: DSA center first, then 4 petals, then lower chain)
           cards.forEach((card, idx) => {
             if (!card) return;
-            const threshold = idx === 0 ? 0.02 : (idx - 0.12) / linkCount;
-            const isConnected = p >= threshold;
-            const isCurrent = p > 0.01 && Math.abs(scaled - idx) < 0.65;
-            card.classList.toggle('is-lit', isConnected);
-            card.classList.toggle('is-current', isCurrent);
+            const step = geom.isMobile ? idx : CARD_STEP[idx];
+            const threshold = step === 0 ? 0.02 : (step - 0.12) / totalSteps;
+            card.classList.toggle('is-lit', p >= threshold);
           });
 
-          // Draw each curved SVG connector segment sequentially
-          activePathRefs.current.forEach((pathEl, i) => {
+          // Draw each curved connector sequentially by step
+          geom.links.forEach((link, i) => {
+            const pathEl = activePathRefs.current[i];
             if (!pathEl) return;
             const len = lengths[i] || 0;
-            const segProgress = Math.max(0, Math.min(1, scaled - i));
+            const segProgress = Math.max(0, Math.min(1, scaled - (link.step - 1)));
             pathEl.style.strokeDashoffset = `${len * (1 - segProgress)}`;
 
             const startDot = dotStartRefs.current[i];
@@ -194,11 +221,6 @@ export default function CertTimelineMap() {
             if (startDot) startDot.classList.toggle('is-lit', segProgress > 0.04);
             if (endDot) endDot.classList.toggle('is-lit', segProgress >= 0.96);
           });
-
-          // Subtle edge safety for final card at 100%
-          if (p >= 0.98 && cards[total - 1]) {
-            cards[total - 1].classList.add('is-lit');
-          }
         }
       });
     }, mapRef);
@@ -208,7 +230,7 @@ export default function CertTimelineMap() {
   }, [geom]);
 
   return (
-    <div ref={mapRef} className="cert-map">
+    <div ref={mapRef} className="cert-map cert-flower-grid">
       {geom.width > 0 && geom.height > 0 && (
         <svg
           className="cert-map-svg"
@@ -227,7 +249,6 @@ export default function CertTimelineMap() {
 
           {geom.links.map((link, i) => (
             <g key={`link-${i}`}>
-              {/* Faint separated dotted track */}
               <path
                 d={link.d}
                 fill="none"
@@ -236,7 +257,6 @@ export default function CertTimelineMap() {
                 strokeDasharray="4 7"
                 strokeLinecap="round"
               />
-              {/* Glowing progressive crimson connector */}
               <path
                 ref={(el) => {
                   activePathRefs.current[i] = el;
@@ -248,7 +268,6 @@ export default function CertTimelineMap() {
                 strokeLinecap="round"
                 className="cert-conn-active"
               />
-              {/* Junction anchor dots on card edges */}
               <circle
                 ref={(el) => {
                   dotStartRefs.current[i] = el;
@@ -280,7 +299,7 @@ export default function CertTimelineMap() {
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
-            className={`cert-node-card ${cred.posClass}`}
+            className={`cert-node-card ${cred.slotClass}`}
           >
             <div className={`cert-node-badge ${cred.meta.tone}`} aria-hidden="true">
               {Icon ? <Icon size={20} strokeWidth={1.9} /> : <span>{cred.meta.mark}</span>}
