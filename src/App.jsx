@@ -6,7 +6,6 @@ import Scene3D from './components/Scene3D';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import AboutSection from './components/AboutSection';
 import ProjectsSection from './components/ProjectsSection';
 import AchievementsSection from './components/AchievementsSection';
 import ExperienceSection from './components/ExperienceSection';
@@ -54,7 +53,6 @@ export default function App() {
         <Navbar />
         <main>
           <Hero ready={ready} />
-          <AboutSection />
           <ProjectsSection />
           <AchievementsSection />
           <ExperienceSection />

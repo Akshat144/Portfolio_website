@@ -92,7 +92,7 @@ export default function AchievementsSection() {
     <section id="achievements" ref={ref} className="wins-stack-section">
       <div className="wins-stack-inner">
         <div className="wins-stack-head sticky-wins-head">
-          <RevealHeading eyebrow="03 / Proof & Rankings" className="section-title">
+          <RevealHeading eyebrow="02 / Proof & Rankings" className="section-title">
             Competitive <span className="dim">Wins</span>
           </RevealHeading>
         </div>

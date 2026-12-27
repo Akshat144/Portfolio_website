@@ -80,7 +80,7 @@ export default function ProjectsSection() {
   return (
     <section id="projects" ref={sectionRef} className="projects-pin-section">
       <div className="projects-head">
-        <RevealHeading eyebrow="02 / Selected Work" className="section-title">
+        <RevealHeading eyebrow="01 / Selected Work" className="section-title">
           Shipped <span className="dim">Projects</span>
         </RevealHeading>
       </div>

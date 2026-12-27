@@ -227,7 +227,7 @@ export default function ExperienceSection() {
       <div className="timeline-inner">
         <div className="roles-sticky-group">
           <div className="timeline-head">
-            <RevealHeading eyebrow="04 / Experience" className="section-title">
+            <RevealHeading eyebrow="03 / Experience" className="section-title">
               Roles &amp; <span className="dim">Leadership</span>
             </RevealHeading>
           </div>
@@ -289,7 +289,7 @@ export default function ExperienceSection() {
 
         <div className="certs-block">
           <div className="certs-header-row">
-            <RevealHeading eyebrow="04.1 / Verified Credentials" className="section-title">
+            <RevealHeading eyebrow="03.1 / Verified Credentials" className="section-title">
               Certifications &amp; <span className="dim">Training</span>
             </RevealHeading>
           </div>

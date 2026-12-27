@@ -109,7 +109,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-copy">
             <div className="footer-head">
-              <RevealHeading eyebrow="05 / Contact" className="footer-headline">
+              <RevealHeading eyebrow="04 / Contact" className="footer-headline">
                 Let’s build something <span>real</span>.
               </RevealHeading>
             </div>

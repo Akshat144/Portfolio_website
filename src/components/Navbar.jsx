@@ -42,7 +42,6 @@ export default function Navbar() {
         </a>
 
         <nav className="nav-center" aria-label="Primary navigation">
-          <a href="#about">About</a>
           <a href="#projects">Projects</a>
           <a href="#achievements">Achievements</a>
           <a href="#experience">Experience</a>
@@ -72,7 +71,6 @@ export default function Navbar() {
 
         {menuOpen && (
           <nav className="nav-mobile-drawer" aria-label="Mobile navigation">
-            <a href="#about" onClick={closeMenu}>About</a>
             <a href="#projects" onClick={closeMenu}>Projects</a>
             <a href="#achievements" onClick={closeMenu}>Achievements</a>
             <a href="#experience" onClick={closeMenu}>Experience</a>
