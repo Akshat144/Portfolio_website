@@ -315,7 +315,7 @@ export default function Scene3D() {
     window.addEventListener('resize', onResize);
     updateScroll();
 
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
     let rafId = 0;
     let ribbonW = 0;
     const tiltXRad = THREE.MathUtils.degToRad(10);
@@ -323,7 +323,7 @@ export default function Scene3D() {
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const elapsed = (performance.now() - startTime) * 0.001;
 
       mouse.x += (targetMouse.x - mouse.x) * 0.055;
       mouse.y += (targetMouse.y - mouse.y) * 0.055;

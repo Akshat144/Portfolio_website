@@ -67,39 +67,37 @@ export default function ExperienceSection() {
         });
       }
 
-      gsap.fromTo(
-        '.timeline-wrap',
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.timeline-head',
-            start: 'top 64%',
-            end: 'top 46%',
-            scrub: true,
-            invalidateOnRefresh: true
-          }
-        }
-      );
+      const revealOnce = (targetSelector, triggerSelector) => {
+        const targets = gsap.utils.toArray(targetSelector, ref.current);
+        const triggerEl = ref.current?.querySelector(triggerSelector);
+        if (!targets.length || !triggerEl) return;
 
-      gsap.fromTo(
-        '.cert-map',
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.certs-header-row',
-            start: 'top 64%',
-            end: 'top 46%',
-            scrub: true,
-            invalidateOnRefresh: true
-          }
+        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const rect = triggerEl.getBoundingClientRect();
+        if (prefersReduced || rect.top <= window.innerHeight * 0.92) {
+          gsap.set(targets, { opacity: 1, y: 0, clearProps: 'opacity,transform' });
+          return;
         }
-      );
+
+        gsap.set(targets, { opacity: 0, y: 26 });
+        ScrollTrigger.create({
+          trigger: triggerEl,
+          start: 'top 90%',
+          once: true,
+          onEnter: () => {
+            gsap.to(targets, {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              ease: 'power3.out',
+              clearProps: 'opacity,transform'
+            });
+          }
+        });
+      };
+
+      revealOnce('.timeline-wrap', '.timeline-head');
+      revealOnce('.cert-map', '.certs-header-row');
     }, ref);
 
     const root = ref.current;

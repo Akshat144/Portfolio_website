@@ -13,24 +13,37 @@ export default function RevealHeading({
   const wrapRef = useRef(null);
 
   useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return undefined;
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.rh-line',
-        { yPercent: 115, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          ease: 'none',
-          stagger: 0.08,
-          scrollTrigger: {
-            trigger: wrapRef.current,
-            start: 'top 80%',
-            end: 'top 55%',
-            scrub: true,
-            invalidateOnRefresh: true
-          }
+      const lines = gsap.utils.toArray('.rh-line', wrap);
+      if (!lines.length) return;
+
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const rect = wrap.getBoundingClientRect();
+
+      if (prefersReduced || rect.top <= window.innerHeight * 0.94) {
+        gsap.set(lines, { yPercent: 0, opacity: 1, clearProps: 'opacity,transform' });
+        return;
+      }
+
+      gsap.set(lines, { yPercent: 105, opacity: 0 });
+      ScrollTrigger.create({
+        trigger: wrap,
+        start: 'top 92%',
+        once: true,
+        onEnter: () => {
+          gsap.to(lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.55,
+            ease: 'power3.out',
+            stagger: 0.06,
+            clearProps: 'opacity,transform'
+          });
         }
-      );
+      });
     }, wrapRef);
 
     return () => ctx.revert();

@@ -56,7 +56,6 @@ export default function ProjectsSection() {
           trigger: section,
           start: 'top 88%',
           once: true,
-          toggleActions: 'play none none none',
           onEnter: () => {
             gsap.to(cards, {
               opacity: 1,

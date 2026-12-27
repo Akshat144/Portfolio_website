@@ -223,10 +223,10 @@ button {
 }
 
 .nav.scrolled {
-  background: rgba(7, 7, 8, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
 }
 
 .nav-logo {
@@ -2660,9 +2660,9 @@ button {
     order: 1;
     position: relative;
     z-index: 2;
-    font-size: clamp(1.48rem, 7.45vw, 4.3rem);
-    letter-spacing: -0.025em;
-    transform: translateX(6px);
+    font-size: clamp(1.62rem, 8.15vw, 4.65rem);
+    letter-spacing: -0.035em;
+    transform: translateX(2px);
     margin-bottom: 8px;
   }
   .hero-occupation {
@@ -2691,7 +2691,7 @@ button {
     grid-column: 3;
     justify-self: start;
     text-align: left;
-    padding: 0 0 0 11px;
+    padding: 0 0 0 15px;
   }
   .hero-occ-word {
     font-size: clamp(0.92rem, 3.35vw, 1.48rem);
@@ -2730,7 +2730,7 @@ button {
     order: 4;
     max-width: 100%;
     width: 100%;
-    margin-top: 14px;
+    margin-top: 28px;
     margin-bottom: 0;
     padding-left: 0;
     padding-bottom: clamp(28px, 5svh, 52px);
@@ -2779,7 +2779,7 @@ button {
     padding: 28px 0 24px;
   }
   .projects-head {
-    margin-bottom: 14px;
+    margin-bottom: 34px;
     gap: 12px;
   }
   .projects-controls {
@@ -2792,7 +2792,7 @@ button {
     align-items: stretch;
     width: max-content;
     gap: 16px;
-    padding: 8px 18px 18px;
+    padding: 24px 18px 22px;
   }
   .proj-card {
     width: min(84vw, 336px);
@@ -2844,9 +2844,9 @@ button {
     justify-content: flex-start;
   }
   .hero-giant-name {
-    font-size: clamp(1.5rem, 7.65vw, 3.15rem);
-    letter-spacing: -0.03em;
-    transform: translateX(6px);
+    font-size: clamp(1.62rem, 8.2vw, 3.4rem);
+    letter-spacing: -0.04em;
+    transform: translateX(2px);
     margin-bottom: 8px;
   }
   .hero-cutout-pos {
@@ -2867,7 +2867,7 @@ button {
     opacity: 0.92;
   }
   .hero-left-panel {
-    margin-top: 14px;
+    margin-top: 28px;
     padding-left: 8px;
     padding-right: 8px;
     padding-bottom: clamp(28px, 5svh, 52px);

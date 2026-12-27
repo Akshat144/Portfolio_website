@@ -29,22 +29,34 @@ export default function AchievementsSection() {
           }
         });
       });
-      gsap.fromTo(
+      const winsTargets = gsap.utils.toArray(
         '.wins-stack, .wins-showcase-eyebrow, .wins-showcase-deck',
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.wins-stack-head',
-            start: 'top 64%',
-            end: 'top 46%',
-            scrub: true,
-            invalidateOnRefresh: true
-          }
-        }
+        ref.current
       );
+      const winsTrigger = ref.current?.querySelector('.wins-stack-head');
+      if (winsTargets.length && winsTrigger) {
+        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const rect = winsTrigger.getBoundingClientRect();
+        if (prefersReduced || rect.top <= window.innerHeight * 0.92) {
+          gsap.set(winsTargets, { opacity: 1, y: 0, clearProps: 'opacity,transform' });
+        } else {
+          gsap.set(winsTargets, { opacity: 0, y: 26 });
+          ScrollTrigger.create({
+            trigger: winsTrigger,
+            start: 'top 90%',
+            once: true,
+            onEnter: () => {
+              gsap.to(winsTargets, {
+                opacity: 1,
+                y: 0,
+                duration: 0.55,
+                ease: 'power3.out',
+                clearProps: 'opacity,transform'
+              });
+            }
+          });
+        }
+      }
     }, ref);
 
     const root = ref.current;
