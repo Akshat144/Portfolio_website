@@ -1,44 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BadgeCheck, Plus } from 'lucide-react';
-import { CERTIFICATIONS, EXPERIENCE } from '../data/portfolioData';
+import { EXPERIENCE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
+import CertTimelineMap from './CertTimelineMap';
 import { bindStickyOverlap } from '../utils/stickyHeading';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const CERT_NOTES = {
-  'AI for Data Analysis (Coursera)': 'Applied AI workflows for exploratory analysis, insights generation, and structured reporting.',
-  'Data Structures & Algorithms': 'Problem-solving foundation across trees, graphs, dynamic programming, and complexity tuning.',
-  'Python Developer': 'Production Python fundamentals, automation scripts, data parsing, and clean modular design.',
-  'Software Engineer & Java': 'Core software engineering assessments covering OOP, Java collections, and algorithmic rigor.',
-  'Java Foundations': 'Oracle-verified mastery of Java syntax, types, control flow, and object-oriented patterns.',
-  'GenAI Data Analytics': 'Industry simulation exploring generative AI analytics pipelines and business storytelling.',
-  'C Programming Training': 'Low-level systems fluency covering pointers, memory management, and compiled execution.',
-  'Robotics Workshop': 'Hands-on hardware/software integration workshop hosted by MANIT Bhopal.',
-  'HackShield & Design Unlocked': 'Competitive security & product design workshops organized by MU ACM.'
-};
-
-function parseCert(raw, idx) {
-  const parts = raw.split('—').map((s) => s.trim());
-  const issuer = parts.length > 1 ? parts[0] : 'Credential';
-  const title = parts.length > 1 ? parts.slice(1).join(' — ') : raw;
-
-  let category = 'Core CS';
-  if (/\b(ai|genai|analytics)\b/i.test(title)) category = 'AI & Data';
-  else if (/data structures|algorithms/i.test(title)) category = 'Core CS';
-  else if (/python|java|c programming|software/i.test(title)) category = 'Engineering';
-  else if (/robotics|design|hackshield/i.test(title)) category = 'Applied';
-
-  return {
-    num: String(idx + 1).padStart(2, '0'),
-    issuer,
-    title,
-    category,
-    note: CERT_NOTES[title] || `Verified ${category.toLowerCase()} credential awarded by ${issuer}.`
-  };
-}
 
 // Generate a true coiled spring / helix spiral SVG path with uniform vertical pitch
 function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
@@ -64,19 +32,8 @@ function buildCoiledSpiralPath(loops = 11, width = 56, height = 1000) {
 export default function ExperienceSection() {
   const ref = useRef(null);
   const spiralPathRef = useRef(null);
-  const [openSet, setOpenSet] = useState(() => new Set(CERTIFICATIONS.map((_, i) => i)));
-
-  const toggleCert = (idx) => {
-    setOpenSet((prev) => {
-      const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx);
-      else next.add(idx);
-      return next;
-    });
-  };
 
   const spiralPath = useMemo(() => buildCoiledSpiralPath(11, 56, 1000), []);
-  const credentials = useMemo(() => CERTIFICATIONS.map(parseCert), []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -103,7 +60,6 @@ export default function ExperienceSection() {
               const activeIdx = Math.min(total - 1, Math.max(0, Math.floor(self.progress * total)));
               const inRange = self.progress > 0.02 && self.progress < 0.99;
               cards.forEach((card, idx) => {
-                // Only light up the single card currently in focus with the spiral tip
                 card.classList.toggle('is-lit', inRange && idx === activeIdx);
               });
             }
@@ -129,7 +85,7 @@ export default function ExperienceSection() {
       );
 
       gsap.fromTo(
-        '.cert-ledger',
+        '.cert-map',
         { opacity: 0, y: 26 },
         {
           opacity: 1,
@@ -144,49 +100,6 @@ export default function ExperienceSection() {
           }
         }
       );
-
-      // Unique clip-path curtain unmask + hairline sweep for Certifications ledger list
-      const rows = gsap.utils.toArray('.cert-ledger-item');
-      rows.forEach((row) => {
-        const line = row.querySelector('.cert-ledger-line');
-        const main = row.querySelector('.cert-ledger-main');
-
-        if (main) {
-          gsap.fromTo(
-            main,
-            { clipPath: 'inset(0 100% 0 0)', opacity: 0.15 },
-            {
-              clipPath: 'inset(0 0% 0 0)',
-              opacity: 1,
-              duration: 0.65,
-              ease: 'power3.out',
-              clearProps: 'clipPath',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 80%',
-                once: true
-              }
-            }
-          );
-        }
-
-        if (line) {
-          gsap.fromTo(
-            line,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.75,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 80%',
-                once: true
-              }
-            }
-          );
-        }
-      });
     }, ref);
 
     const root = ref.current;
@@ -200,53 +113,20 @@ export default function ExperienceSection() {
         },
         {
           head: root.querySelector('.certs-header-row'),
-          content: root.querySelector('.cert-ledger'),
+          content: root.querySelector('.cert-map'),
           offset: -4
         }
       ];
     });
 
-    const updateFocusedCert = () => {
-      if (!root) return;
-      const certRows = Array.from(root.querySelectorAll('.cert-ledger-item'));
-      if (!certRows.length) return;
-      const focusLine = window.innerHeight * 0.56;
-      let activeIdx = -1;
-      let closestDist = Infinity;
-
-      certRows.forEach((row, idx) => {
-        const rect = row.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.7 && rect.bottom >= 120) {
-          const center = rect.top + rect.height / 2;
-          const dist = Math.abs(center - focusLine);
-          if (dist < closestDist) {
-            closestDist = dist;
-            activeIdx = idx;
-          }
-        }
-      });
-
-      certRows.forEach((row, idx) => {
-        row.classList.toggle('is-lit', idx === activeIdx);
-      });
-    };
-
-    const handleRefresh = () => {
-      ScrollTrigger.refresh();
-      updateFocusedCert();
-    };
-    window.addEventListener('scroll', updateFocusedCert, { passive: true });
-    window.addEventListener('resize', updateFocusedCert);
+    const handleRefresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', handleRefresh);
     if (document.fonts?.ready) {
       document.fonts.ready.then(handleRefresh);
     }
     ScrollTrigger.refresh();
-    updateFocusedCert();
 
     return () => {
-      window.removeEventListener('scroll', updateFocusedCert);
-      window.removeEventListener('resize', updateFocusedCert);
       window.removeEventListener('load', handleRefresh);
       unbindOverlap();
       ctx.revert();
@@ -325,44 +205,7 @@ export default function ExperienceSection() {
             </RevealHeading>
           </div>
 
-          <ul className="cert-ledger">
-            {credentials.map((cred, idx) => {
-              const isOpen = openSet.has(idx);
-              return (
-                <li
-                  key={cred.title}
-                  className={`cert-ledger-item ${isOpen ? 'is-open' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="cert-ledger-trigger"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleCert(idx)}
-                  >
-                    <div className="cert-ledger-main">
-                      <span className="cert-ledger-num">{cred.num}</span>
-                      <span className="cert-ledger-title">{cred.title}</span>
-                      <span className="cert-ledger-issuer">{cred.issuer}</span>
-                      <span className="cert-ledger-toggle" aria-hidden="true">
-                        <Plus size={15} />
-                      </span>
-                    </div>
-                  </button>
-
-                  <div className="cert-ledger-panel">
-                    <div className="cert-ledger-panel-inner">
-                      <span className="cert-ledger-verified">
-                        <BadgeCheck size={13} /> {cred.category}
-                      </span>
-                      <p className="cert-ledger-note">{cred.note}</p>
-                    </div>
-                  </div>
-
-                  <span className="cert-ledger-line" aria-hidden="true" />
-                </li>
-              );
-            })}
-          </ul>
+          <CertTimelineMap />
         </div>
       </div>
     </section>
