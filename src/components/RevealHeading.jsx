@@ -24,8 +24,8 @@ export default function RevealHeading({
           stagger: 0.08,
           scrollTrigger: {
             trigger: wrapRef.current,
-            start: 'top 98%',
-            end: 'top 80%',
+            start: 'top 80%',
+            end: 'top 55%',
             scrub: true,
             invalidateOnRefresh: true
           }

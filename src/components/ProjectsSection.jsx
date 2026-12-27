@@ -46,6 +46,23 @@ export default function ProjectsSection() {
         }
       });
 
+      gsap.fromTo(
+        track,
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.projects-head',
+            start: 'top 64%',
+            end: 'top 46%',
+            scrub: true,
+            invalidateOnRefresh: true
+          }
+        }
+      );
+
       updateFocusedCard(0);
     }, sectionRef);
 

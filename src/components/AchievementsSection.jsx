@@ -28,6 +28,22 @@ export default function AchievementsSection() {
           }
         });
       });
+      gsap.fromTo(
+        '.wins-stack',
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.wins-stack-head',
+            start: 'top 64%',
+            end: 'top 46%',
+            scrub: true,
+            invalidateOnRefresh: true
+          }
+        }
+      );
     }, ref);
 
     const root = ref.current;

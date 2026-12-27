@@ -1752,8 +1752,7 @@ button {
 }
 
 .cert-ledger-item:hover .cert-ledger-line,
-.cert-ledger-item.is-lit .cert-ledger-line,
-.cert-ledger-item.is-open .cert-ledger-line {
+.cert-ledger-item.is-lit .cert-ledger-line {
   opacity: 0;
 }
 

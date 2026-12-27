@@ -111,17 +111,39 @@ export default function ExperienceSection() {
         });
       }
 
-      gsap.from('.timeline-card', {
-        y: 28,
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power2.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: '.timeline-wrap',
-          start: 'top 95%'
+      gsap.fromTo(
+        '.timeline-wrap',
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.timeline-head',
+            start: 'top 64%',
+            end: 'top 46%',
+            scrub: true,
+            invalidateOnRefresh: true
+          }
         }
-      });
+      );
+
+      gsap.fromTo(
+        '.cert-ledger',
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.certs-header-row',
+            start: 'top 64%',
+            end: 'top 46%',
+            scrub: true,
+            invalidateOnRefresh: true
+          }
+        }
+      );
 
       // Unique clip-path curtain unmask + hairline sweep for Certifications ledger list
       const rows = gsap.utils.toArray('.cert-ledger-item');
@@ -141,7 +163,7 @@ export default function ExperienceSection() {
               clearProps: 'clipPath',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 94%',
+                start: 'top 80%',
                 once: true
               }
             }
@@ -158,7 +180,7 @@ export default function ExperienceSection() {
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 94%',
+                start: 'top 80%',
                 once: true
               }
             }
@@ -194,7 +216,7 @@ export default function ExperienceSection() {
 
       certRows.forEach((row, idx) => {
         const rect = row.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.8 && rect.bottom >= 85) {
+        if (rect.top <= window.innerHeight * 0.7 && rect.bottom >= 120) {
           const center = rect.top + rect.height / 2;
           const dist = Math.abs(center - focusLine);
           if (dist < closestDist) {
