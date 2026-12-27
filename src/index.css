@@ -397,13 +397,13 @@ button {
   z-index: 2;
   width: 100%;
   margin: 0 auto;
-  padding-left: clamp(56px, 9.2vw, 130px);
+  padding-left: clamp(44px, 6.2vw, 84px);
   text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 9.1vw, 8.9rem);
-  font-weight: 700;
-  letter-spacing: -0.042em;
-  line-height: 0.9;
+  font-family: 'Monument Extended', var(--font-display);
+  font-size: clamp(2.15rem, 6.1vw, 5.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
   color: #fff;
   text-transform: uppercase;
   white-space: nowrap;
@@ -424,14 +424,14 @@ button {
 
 .hero-occupation {
   position: absolute;
-  top: clamp(202px, 34.5vh, 276px);
+  top: clamp(204px, 35vh, 278px);
   left: 0;
   right: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1fr minmax(260px, 330px) 1fr;
+  grid-template-columns: 1fr minmax(108px, 134px) 1fr;
   align-items: center;
-  padding-right: clamp(28px, 4.2vw, 56px);
+  padding-right: clamp(22px, 3.4vw, 44px);
   pointer-events: none;
   user-select: none;
 }
@@ -440,23 +440,23 @@ button {
   grid-column: 1;
   justify-self: end;
   text-align: right;
-  padding-right: clamp(14px, 1.8vw, 28px);
+  padding-right: 0;
 }
 
 .hero-occ-right {
   grid-column: 3;
   justify-self: start;
   text-align: left;
-  padding-left: clamp(14px, 1.8vw, 28px);
+  padding-left: 0;
 }
 
 .hero-occ-word {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.75vw, 2.55rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: 'Monument Extended', var(--font-display);
+  font-size: clamp(0.95rem, 1.85vw, 1.68rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.74);
+  color: rgba(245, 245, 247, 0.82);
   line-height: 1;
   white-space: nowrap;
   text-shadow: 0 4px 20px rgba(7, 7, 8, 0.85);
@@ -2035,7 +2035,7 @@ button {
     align-items: center;
   }
   .hero-giant-name {
-    font-size: clamp(2.15rem, 8.6vw, 4.4rem);
+    font-size: clamp(1.38rem, 6vw, 3rem);
     padding-left: 0;
   }
   .hero-occupation {
@@ -2043,7 +2043,7 @@ button {
     top: auto;
     display: flex;
     justify-content: center;
-    gap: 14px;
+    gap: 10px;
     padding: 0;
   }
   .hero-occ-left,
@@ -2054,8 +2054,8 @@ button {
     padding: 0;
   }
   .hero-occ-word {
-    font-size: clamp(0.88rem, 2.8vw, 1.35rem);
-    letter-spacing: 0.16em;
+    font-size: clamp(0.68rem, 2.2vw, 1rem);
+    letter-spacing: 0.08em;
   }
   .hero-cutout-pos {
     position: relative;
