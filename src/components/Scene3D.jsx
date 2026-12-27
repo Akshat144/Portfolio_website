@@ -14,6 +14,7 @@ function buildOuterFormations(count) {
   const torusKnot = new Float32Array(count * 3);
   const tunnel = new Float32Array(count * 3);
   const helix = new Float32Array(count * 3);
+  const ribbon = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -73,6 +74,15 @@ function buildOuterFormations(count) {
     helix[i3 + 1] = (t - 0.5) * 9.8;
     helix[i3 + 2] = Math.sin(hAngle) * hRadius;
 
+    // 5. Projects Formation: Dual Top & Bottom Horizontal Border Ribbon Streams
+    const isTop = i % 2 === 0 ? 1 : -1;
+    const rxFrac = ((i * 0.61803398875) % 1) * 2 - 1; // evenly distributed -1..1
+    const rWave = Math.sin(rxFrac * Math.PI * 2.2 + isTop * 1.1) * 0.22;
+    const rSpread = Math.sin(i * 12.9898) * 0.34;
+    ribbon[i3] = rxFrac * 10.5;
+    ribbon[i3 + 1] = isTop * 3.15 + rWave + rSpread;
+    ribbon[i3 + 2] = Math.cos(i * 7.13) * 1.1;
+
     // Layered shades of red + crisp neutral white/slate
     if (i % 9 === 0) {
       tmpColor.copy(deepRed);
@@ -93,7 +103,7 @@ function buildOuterFormations(count) {
     colors[i3 + 2] = tmpColor.b;
   }
 
-  return { sphere, torusKnot, tunnel, helix, colors };
+  return { sphere, torusKnot, tunnel, helix, ribbon, colors };
 }
 
 function buildInnerFormations(count) {
@@ -101,6 +111,7 @@ function buildInnerFormations(count) {
   const lissajous = new Float32Array(count * 3);
   const innerTunnel = new Float32Array(count * 3);
   const neuralRings = new Float32Array(count * 3);
+  const innerRibbon = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -149,6 +160,14 @@ function buildInnerFormations(count) {
     neuralRings[i3 + 1] = tierY;
     neuralRings[i3 + 2] = Math.sin(ra) * tierR;
 
+    // 5. Projects Formation: Fine Crimson Inner Streams along Top & Bottom Edges
+    const iTop = i % 2 === 0 ? 1 : -1;
+    const ixFrac = ((i * 0.38196601125) % 1) * 2 - 1;
+    const iWave = Math.cos(ixFrac * Math.PI * 2.6 - iTop * 0.8) * 0.18;
+    innerRibbon[i3] = ixFrac * 9.8;
+    innerRibbon[i3 + 1] = iTop * 3.0 + iWave + Math.cos(i * 9.7) * 0.22;
+    innerRibbon[i3 + 2] = Math.sin(i * 5.3) * 0.8;
+
     // Multi-shade crimson/ruby/rose glowing inner core palette (no yellow/gold)
     if (i % 3 === 0) {
       tmpColor.copy(brightRed);
@@ -167,7 +186,7 @@ function buildInnerFormations(count) {
     colors[i3 + 2] = tmpColor.b;
   }
 
-  return { coreSphere, lissajous, innerTunnel, neuralRings, colors };
+  return { coreSphere, lissajous, innerTunnel, neuralRings, innerRibbon, colors };
 }
 
 export default function Scene3D() {
@@ -204,8 +223,14 @@ export default function Scene3D() {
     );
     camera.position.set(0, 0, 9.2);
 
+    const tiltGroup = new THREE.Group();
+    tiltGroup.rotation.order = 'ZYX';
+    tiltGroup.rotation.x = THREE.MathUtils.degToRad(10);
+    tiltGroup.rotation.z = THREE.MathUtils.degToRad(10);
+    scene.add(tiltGroup);
+
     const worldGroup = new THREE.Group();
-    scene.add(worldGroup);
+    tiltGroup.add(worldGroup);
 
     // Outer Morphing Particle Cloud (3,200 dots)
     const outerForm = buildOuterFormations(OUTER_COUNT);
@@ -292,6 +317,9 @@ export default function Scene3D() {
 
     const clock = new THREE.Clock();
     let rafId = 0;
+    let ribbonW = 0;
+    const tiltXRad = THREE.MathUtils.degToRad(10);
+    const tiltZRad = THREE.MathUtils.degToRad(10);
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
@@ -301,64 +329,161 @@ export default function Scene3D() {
       mouse.y += (targetMouse.y - mouse.y) * 0.055;
       scroll += (targetScroll - scroll) * 0.06;
 
+      // Measure Hero + Shipped Projects scroll zones (including GSAP pin-spacer).
+      // Strictly clamp morph to 0 at the top of the page / while viewing the Hero
+      // so the initial state is ALWAYS the intact single tilted planet (10° X / 10° Z).
+      let targetRibbon = 0;
+      const scrollY = window.scrollY || 0;
+      const projectsEl = document.getElementById('projects');
+      const heroEl = document.getElementById('home');
+      if (scrollY > 24 && projectsEl) {
+        const pinHost = projectsEl.closest('.pin-spacer') || projectsEl;
+        const rect = pinHost.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const heroPast = heroEl
+          ? 1 - smoothstep(vh * 0.22, vh * 0.72, heroEl.getBoundingClientRect().bottom)
+          : 1;
+        const enterR = (1 - smoothstep(vh * 0.08, vh * 0.62, rect.top)) * heroPast;
+        const exitR = smoothstep(vh * 0.06, vh * 0.72, rect.bottom);
+        targetRibbon = Math.max(0, Math.min(1, Math.min(enterR, exitR)));
+      }
+      ribbonW += (targetRibbon - ribbonW) * 0.08;
+      if (scrollY <= 12 && ribbonW < 0.005) ribbonW = 0;
+
       const w1 = smoothstep(0.14, 0.36, scroll);
       const w2 = smoothstep(0.42, 0.62, scroll);
       const w3 = smoothstep(0.68, 0.88, scroll);
       const isWide = window.innerWidth > 900;
       const isPhone = window.innerWidth <= 640;
       const heroBoost = isWide ? (1 - smoothstep(0, 0.25, scroll)) * 0.22 : 0;
-      const worldScale = isPhone ? 0.62 : isWide ? 1 + heroBoost : 0.74;
+      const baseScale = isPhone ? 0.62 : isWide ? 1 + heroBoost : 0.74;
       const sizeScale = isPhone ? 0.78 : isWide ? 1 : 0.88;
 
-      worldGroup.scale.setScalar(worldScale);
+      // Smoothly level scale to 1.0 when morphing into edge ribbons so top/bottom framing fits cleanly
+      const activeScale = baseScale + (1 - baseScale) * ribbonW;
+      worldGroup.scale.setScalar(activeScale);
 
-      // Morph outer cloud
+      // Dynamic camera choreography synced to scroll (levels smoothly during Shipped Projects)
+      const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.8;
+      const normalZ = isPhone ? baseZ + 2.2 : isWide ? baseZ : baseZ + 1.6;
+      const ribbonZ = isPhone ? 10.6 : 9.2;
+      camera.position.z = normalZ + (ribbonZ - normalZ) * ribbonW;
+      camera.position.x =
+        (mouse.x * 0.65 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 1.1 * (1 - w3)) *
+        (1 - ribbonW);
+      camera.position.y =
+        (mouse.y * 0.45 * (1 - w3 * 0.6) + w2 * 0.2 - w3 * 0.25) * (1 - ribbonW);
+      camera.lookAt(0, 0, 0);
+
+      // Match ribbon vertical span cleanly to the viewport top/bottom edges
+      const halfVisH = camera.position.z * Math.tan(THREE.MathUtils.degToRad(24));
+      const ribbonYScale = (halfVisH * 0.82) / 3.15;
+      const ribbonXScale = Math.max(0.55, Math.min(1.15, (halfVisH * camera.aspect * 1.08) / 10.0));
+
+      // Morph outer cloud (with live flowing wave along the top/bottom borders when ribbonW > 0)
       const outerAttr = outerGeo.attributes.position;
       const oArr = outerAttr.array;
-      for (let i = 0; i < OUTER_COUNT * 3; i++) {
-        let val = outerForm.sphere[i];
-        val = val + (outerForm.torusKnot[i] - val) * w1;
-        val = val + (outerForm.tunnel[i] - val) * w2;
-        val = val + (outerForm.helix[i] - val) * w3;
-        oArr[i] = val;
+      for (let i = 0; i < OUTER_COUNT; i++) {
+        const i3 = i * 3;
+        let vx = outerForm.sphere[i3];
+        let vy = outerForm.sphere[i3 + 1];
+        let vz = outerForm.sphere[i3 + 2];
+
+        vx = vx + (outerForm.torusKnot[i3] - vx) * w1;
+        vy = vy + (outerForm.torusKnot[i3 + 1] - vy) * w1;
+        vz = vz + (outerForm.torusKnot[i3 + 2] - vz) * w1;
+
+        vx = vx + (outerForm.tunnel[i3] - vx) * w2;
+        vy = vy + (outerForm.tunnel[i3 + 1] - vy) * w2;
+        vz = vz + (outerForm.tunnel[i3 + 2] - vz) * w2;
+
+        vx = vx + (outerForm.helix[i3] - vx) * w3;
+        vy = vy + (outerForm.helix[i3 + 1] - vy) * w3;
+        vz = vz + (outerForm.helix[i3 + 2] - vz) * w3;
+
+        if (ribbonW > 0.001) {
+          const rx = outerForm.ribbon[i3] * ribbonXScale;
+          const wave = Math.sin(rx * 0.55 + elapsed * 0.95 + (i % 2 === 0 ? 0 : Math.PI)) * 0.16;
+          const ry = outerForm.ribbon[i3 + 1] * ribbonYScale + wave;
+          const rz = outerForm.ribbon[i3 + 2];
+          vx += (rx - vx) * ribbonW;
+          vy += (ry - vy) * ribbonW;
+          vz += (rz - vz) * ribbonW;
+        }
+
+        oArr[i3] = vx;
+        oArr[i3 + 1] = vy;
+        oArr[i3 + 2] = vz;
       }
       outerAttr.needsUpdate = true;
 
       // Morph inner core cloud
       const innerAttr = innerGeo.attributes.position;
       const iArr = innerAttr.array;
-      for (let i = 0; i < INNER_COUNT * 3; i++) {
-        let val = innerForm.coreSphere[i];
-        val = val + (innerForm.lissajous[i] - val) * w1;
-        val = val + (innerForm.innerTunnel[i] - val) * w2;
-        val = val + (innerForm.neuralRings[i] - val) * w3;
-        iArr[i] = val;
+      for (let i = 0; i < INNER_COUNT; i++) {
+        const i3 = i * 3;
+        let vx = innerForm.coreSphere[i3];
+        let vy = innerForm.coreSphere[i3 + 1];
+        let vz = innerForm.coreSphere[i3 + 2];
+
+        vx = vx + (innerForm.lissajous[i3] - vx) * w1;
+        vy = vy + (innerForm.lissajous[i3 + 1] - vy) * w1;
+        vz = vz + (innerForm.lissajous[i3 + 2] - vz) * w1;
+
+        vx = vx + (innerForm.innerTunnel[i3] - vx) * w2;
+        vy = vy + (innerForm.innerTunnel[i3 + 1] - vy) * w2;
+        vz = vz + (innerForm.innerTunnel[i3 + 2] - vz) * w2;
+
+        vx = vx + (innerForm.neuralRings[i3] - vx) * w3;
+        vy = vy + (innerForm.neuralRings[i3 + 1] - vy) * w3;
+        vz = vz + (innerForm.neuralRings[i3 + 2] - vz) * w3;
+
+        if (ribbonW > 0.001) {
+          const rx = innerForm.innerRibbon[i3] * ribbonXScale;
+          const wave = Math.cos(rx * 0.65 - elapsed * 1.15) * 0.14;
+          const ry = innerForm.innerRibbon[i3 + 1] * ribbonYScale + wave;
+          const rz = innerForm.innerRibbon[i3 + 2];
+          vx += (rx - vx) * ribbonW;
+          vy += (ry - vy) * ribbonW;
+          vz += (rz - vz) * ribbonW;
+        }
+
+        iArr[i3] = vx;
+        iArr[i3 + 1] = vy;
+        iArr[i3 + 2] = vz;
       }
       innerAttr.needsUpdate = true;
 
-      // Dynamic camera choreography synced to scroll
-      const baseZ = 9.2 - w1 * 1.1 - w2 * 2.4 + w3 * 2.8;
-      camera.position.z = isPhone ? baseZ + 2.2 : isWide ? baseZ : baseZ + 1.6;
-      camera.position.x = mouse.x * 0.65 * (1 - w3 * 0.6) + Math.sin(scroll * Math.PI * 2) * 1.1 * (1 - w3);
-      camera.position.y = mouse.y * 0.45 * (1 - w3 * 0.6) + w2 * 0.2 - w3 * 0.25;
-      camera.lookAt(0, 0, 0);
+      // Smoothly preserve 10° X / 10° Z axial tilt outside Shipped Projects,
+      // and level horizontally while framing Shipped Projects with top/bottom ribbons
+      tiltGroup.rotation.x = tiltXRad * (1 - ribbonW);
+      tiltGroup.rotation.z = tiltZRad * (1 - ribbonW);
 
-      // Outer world rotation — stays calm and upright on Experience/Certifications (w3)
-      worldGroup.rotation.y = elapsed * 0.1 + scroll * Math.PI * 2.0 + mouse.x * 0.2 * (1 - w3 * 0.6);
+      const spinY = elapsed * 0.1 + scroll * Math.PI * 2.0 + mouse.x * 0.2 * (1 - w3 * 0.6);
+      worldGroup.rotation.y = spinY * (1 - ribbonW);
       worldGroup.rotation.x =
-        (Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.15 + w1 * 0.42 - w2 * 0.34) * (1 - w3 * 0.9);
+        (Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.15 + w1 * 0.42 - w2 * 0.34) *
+        (1 - w3 * 0.9) *
+        (1 - ribbonW);
 
-      // Inner core rotates calmly with fewer scroll rotations and no rapid unwind on w3
-      innerPoints.rotation.y = -elapsed * 0.08 - scroll * Math.PI * 0.25;
-      innerPoints.rotation.z = (Math.sin(elapsed * 0.12) * 0.08 + w1 * 0.16) * (1 - w3);
+      // Inner core rotates calmly outside Shipped Projects and flattens along the ribbons
+      innerPoints.rotation.y = (-elapsed * 0.08 - scroll * Math.PI * 0.25) * (1 - ribbonW);
+      innerPoints.rotation.z =
+        (Math.sin(elapsed * 0.12) * 0.08 + w1 * 0.16) * (1 - w3) * (1 - ribbonW);
 
       // Center the 3D planet cleanly behind the centered editorial Hero portrait cutout
+      // and lift it upward in the Hero section before settling back to center on scroll
       worldGroup.position.x = 0;
+      const heroLift =
+        (1 - smoothstep(0, 0.22, scroll)) * (isPhone ? 0.85 : isWide ? 0.48 : 0.72);
+      tiltGroup.position.y = heroLift * (1 - ribbonW);
 
+      // Keep particles continuously visible (zero fade-out)
       outerMat.size = (0.062 + w2 * 0.02 - w3 * 0.01) * sizeScale;
       outerMat.opacity = 0.88 - w3 * 0.28;
       innerMat.size = (0.056 + Math.sin(elapsed * 1.8) * 0.006 - w3 * 0.008) * sizeScale;
       innerMat.opacity = 0.9 - w3 * 0.42;
+      starMat.opacity = 0.36;
 
       stars.rotation.y = elapsed * 0.015;
       stars.rotation.x = mouse.y * 0.04;
