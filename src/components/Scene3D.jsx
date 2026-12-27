@@ -348,9 +348,9 @@ export default function Scene3D() {
       worldGroup.rotation.x =
         (Math.sin(elapsed * 0.2) * 0.08 + mouse.y * 0.15 + w1 * 0.42 - w2 * 0.34) * (1 - w3 * 0.9);
 
-      // Inner core counter-rotates smoothly on Hero/About/Projects, stays strictly upright (no Z-tilt) on w3
-      innerPoints.rotation.y = -elapsed * 0.28 - scroll * Math.PI * 1.2 * (1 - w3 * 0.5);
-      innerPoints.rotation.z = (elapsed * 0.14 + w1 * 0.72) * (1 - w3);
+      // Inner core rotates calmly with fewer scroll rotations and no rapid unwind on w3
+      innerPoints.rotation.y = -elapsed * 0.08 - scroll * Math.PI * 0.25;
+      innerPoints.rotation.z = (Math.sin(elapsed * 0.12) * 0.08 + w1 * 0.16) * (1 - w3);
 
       // Center the 3D planet cleanly behind the centered editorial Hero portrait cutout
       worldGroup.position.x = 0;
