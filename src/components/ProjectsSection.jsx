@@ -7,6 +7,32 @@ import RevealHeading from './RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CLONE_COUNT = 3;
+const TOTAL_PROJECTS = PROJECTS.length;
+const LOOP_ITEMS = [
+  // Tail clones placed to the left of project 01 so the left side is never blank
+  ...PROJECTS.slice(-CLONE_COUNT).map((project, i) => ({
+    project,
+    realIdx: TOTAL_PROJECTS - CLONE_COUNT + i,
+    loopKey: `pre-${project.id}-${i}`,
+    isClone: true
+  })),
+  // Primary project cards (centered from 01 -> 06 during scroll)
+  ...PROJECTS.map((project, i) => ({
+    project,
+    realIdx: i,
+    loopKey: `main-${project.id}`,
+    isClone: false
+  })),
+  // Head clones placed to the right of project 06 for continuous infinity framing
+  ...PROJECTS.slice(0, CLONE_COUNT).map((project, i) => ({
+    project,
+    realIdx: i,
+    loopKey: `post-${project.id}-${i}`,
+    isClone: true
+  }))
+];
+
 export default function ProjectsSection() {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
@@ -23,7 +49,10 @@ export default function ProjectsSection() {
       const cards = gsap.utils.toArray('.proj-card', section);
       if (!cards.length) return;
 
-      const total = cards.length;
+      const total = PROJECTS.length;
+      const firstRealIdx = CLONE_COUNT;
+      const lastRealIdx = CLONE_COUNT + total - 1;
+
       const updateActiveIndex = (nextIdx) => {
         if (nextIdx !== activeIdxRef.current) {
           activeIdxRef.current = nextIdx;
@@ -37,11 +66,11 @@ export default function ProjectsSection() {
         const vw = window.innerWidth;
         const vc = vw / 2;
         const centers = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
-        const firstCenter = centers[0] ?? 0;
-        const lastCenter = centers[centers.length - 1] ?? firstCenter;
+        const firstCenter = centers[firstRealIdx] ?? centers[0] ?? 0;
+        const lastCenter = centers[lastRealIdx] ?? centers[centers.length - 1] ?? firstCenter;
         const step =
-          centers.length > 1
-            ? Math.max(120, (lastCenter - firstCenter) / (centers.length - 1))
+          total > 1
+            ? Math.max(120, (lastCenter - firstCenter) / (total - 1))
             : Math.max(240, cards[0].offsetWidth + 24);
         const startX = vc - firstCenter;
         const endX = vc - lastCenter;
@@ -114,7 +143,8 @@ export default function ProjectsSection() {
           card.dataset.active = i === closestIdx ? 'true' : 'false';
         });
 
-        updateActiveIndex(Math.min(total - 1, Math.max(0, closestIdx)));
+        const closestRealIdx = Number(cards[closestIdx]?.dataset.realIndex ?? 0);
+        updateActiveIndex(Math.min(total - 1, Math.max(0, closestRealIdx)));
       };
 
       measure();
@@ -235,19 +265,23 @@ export default function ProjectsSection() {
 
       <div className="projects-stage">
         <div ref={trackRef} className="projects-track">
-          {PROJECTS.map((project, idx) => {
+          {LOOP_ITEMS.map(({ project, realIdx, loopKey, isClone }, loopIdx) => {
             const visibleStack = project.stack.slice(0, 3);
             const overflowCount = Math.max(0, project.stack.length - visibleStack.length);
 
             return (
               <article
-                key={project.id}
+                key={loopKey}
                 className={`proj-card${project.image ? ' has-bg-image' : ''}`}
-                data-active={idx === 0 ? 'true' : 'false'}
+                data-active={loopIdx === CLONE_COUNT ? 'true' : 'false'}
+                data-real-index={realIdx}
+                data-clone={isClone ? 'true' : 'false'}
+                aria-hidden={isClone ? 'true' : undefined}
                 onClick={() => setActive(project)}
-                role="button"
-                tabIndex={0}
+                role={isClone ? undefined : 'button'}
+                tabIndex={isClone ? -1 : 0}
                 onKeyDown={(e) => {
+                  if (isClone) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     setActive(project);
@@ -270,7 +304,7 @@ export default function ProjectsSection() {
               <div className="proj-card-body">
                 <div className="proj-top">
                   <span>
-                    {String(idx + 1).padStart(2, '0')} · {project.code}
+                    {String(realIdx + 1).padStart(2, '0')} · {project.code}
                   </span>
                   <span className="proj-status">
                     <span className={`dot ${project.liveUrl ? '' : 'repo'}`} />
