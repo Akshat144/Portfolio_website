@@ -1076,7 +1076,7 @@ button {
 .projects-track {
   display: flex;
   align-items: stretch;
-  gap: 28px;
+  gap: 10px;
   padding: 36px 0 48px;
   width: max-content;
   will-change: transform;
@@ -3006,7 +3006,7 @@ button {
     flex-wrap: nowrap;
     align-items: stretch;
     width: max-content;
-    gap: 16px;
+    gap: 6px;
     padding: 24px 0 36px;
   }
   .proj-card {
