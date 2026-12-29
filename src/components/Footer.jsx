@@ -4,8 +4,9 @@ import { PROFILE } from '../data/portfolioData';
 import RevealHeading from './RevealHeading';
 import { bindStickyOverlap } from '../utils/stickyHeading';
 
-const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
+const WEB3FORMS_KEY = (
+  import.meta.env.VITE_WEB3FORMS_KEY || '61409bed-3ba1-4e1d-b26b-2519647af581'
+).trim();
 
 function buildComposePayload(form) {
   const name = form.name.trim() || 'Visitor';
@@ -102,58 +103,39 @@ export default function Footer() {
     setMsgCopied(false);
 
     try {
-      if (WEB3FORMS_KEY) {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            name: form.name.trim(),
-            email: form.email.trim(),
-            message: form.message.trim(),
-            subject: compose.subject,
-            from_name: form.name.trim() || 'Portfolio Visitor'
-          })
-        });
+      const payload = new FormData();
+      payload.append('access_key', WEB3FORMS_KEY);
+      payload.append('name', form.name.trim());
+      payload.append('email', form.email.trim());
+      payload.append('message', form.message.trim());
+      payload.append('subject', compose.subject);
+      payload.append('from_name', form.name.trim() || 'Portfolio Visitor');
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === false) {
-          throw new Error(data.message || 'Direct send unavailable.');
-        }
-      } else {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            email: form.email.trim(),
-            message: form.message.trim(),
-            _subject: compose.subject,
-            _template: 'table',
-            _captcha: 'false'
-          })
-        });
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json'
+        },
+        body: payload
+      });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === 'false' || data.success === false) {
-          throw new Error(data.message || 'Direct send unavailable.');
-        }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || 'Direct delivery is unavailable right now.');
       }
 
       setSenderFirstName(firstName);
       setForm({ name: '', email: '', message: '' });
       setStatus('sent');
-    } catch {
+    } catch (err) {
       setDraftLinks(compose);
       setStatus('fallback');
+      const reason =
+        err?.message && err.message.length < 120
+          ? err.message
+          : 'Direct delivery isn’t available right now.';
       setFeedback(
-        'Direct delivery isn’t available right now. Send your message in one click below—everything is pre-filled.'
+        `${reason} You can send your pre-filled message in one click below.`
       );
     }
   };
