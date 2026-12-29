@@ -20,58 +20,163 @@ export default function ProjectsSection() {
       const section = sectionRef.current;
       if (!track || !section) return;
 
-      const total = PROJECTS.length;
-      const updateActiveIndex = (progress = 0) => {
-        if (!total) return;
-        const clamped = Math.max(0, Math.min(1, progress));
-        const nextIdx = Math.min(total - 1, Math.max(0, Math.round(clamped * (total - 1))));
+      const cards = gsap.utils.toArray('.proj-card', section);
+      if (!cards.length) return;
+
+      const total = cards.length;
+      const updateActiveIndex = (nextIdx) => {
         if (nextIdx !== activeIdxRef.current) {
           activeIdxRef.current = nextIdx;
           setActiveIdx(nextIdx);
         }
       };
 
-      const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 32);
+      let bounds = { startX: 0, endX: 0, travel: 0, vc: 0, centers: [], step: 400 };
 
-      gsap.to(track, {
-        x: () => -getDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          pin: true,
-          scrub: 0.6,
-          start: 'top top',
-          end: () => `+=${Math.max(700, getDistance())}`,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => updateActiveIndex(self.progress),
-          onRefresh: (self) => updateActiveIndex(self.progress)
-        }
-      });
+      const measure = () => {
+        const vw = window.innerWidth;
+        const vc = vw / 2;
+        const centers = cards.map((card) => card.offsetLeft + card.offsetWidth / 2);
+        const firstCenter = centers[0] ?? 0;
+        const lastCenter = centers[centers.length - 1] ?? firstCenter;
+        const step =
+          centers.length > 1
+            ? Math.max(120, (lastCenter - firstCenter) / (centers.length - 1))
+            : Math.max(240, cards[0].offsetWidth + 24);
+        const startX = vc - firstCenter;
+        const endX = vc - lastCenter;
+        const travel = Math.max(0, startX - endX);
+        bounds = { startX, endX, travel, vc, centers, step };
+        return bounds;
+      };
 
-      const cards = gsap.utils.toArray('.proj-card', section);
-      const sectionRect = section.getBoundingClientRect();
-      if (sectionRect.top > window.innerHeight * 0.9) {
-        gsap.set(cards, { opacity: 0, y: 20 });
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top 88%',
-          once: true,
-          onEnter: () => {
-            gsap.to(cards, {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              ease: 'power3.out',
-              stagger: 0.06,
-              clearProps: 'opacity,transform'
-            });
+      const applyFocus = (trackX) => {
+        const { vc, centers, step } = bounds;
+        const isMobile = window.innerWidth <= 768;
+        let closestIdx = 0;
+        let closestDist = Infinity;
+
+        cards.forEach((card, i) => {
+          const cardScreenCenter = centers[i] + trackX;
+          const dist = Math.abs(cardScreenCenter - vc) / step;
+
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestIdx = i;
           }
+
+          // Smooth falloff curves matching the reference zoom & background fade
+          const t1 = Math.min(1, dist);
+          const easeFocus = Math.pow(1 - t1, 1.35); // 1 at center -> 0 at 1 card away
+          const farFactor = Math.min(1, Math.max(0, dist - 1));
+
+          const activeScale = isMobile ? 1.03 : 1.08;
+          const nearScale = isMobile ? 0.88 : 0.84;
+          const farScale = isMobile ? 0.82 : 0.75;
+          const scale =
+            dist <= 1
+              ? nearScale + (activeScale - nearScale) * easeFocus
+              : nearScale - (nearScale - farScale) * farFactor;
+
+          const activeY = isMobile ? -6 : -12;
+          const nearY = isMobile ? 12 : 22;
+          const farY = isMobile ? 18 : 34;
+          const yOffset =
+            dist <= 1
+              ? nearY + (activeY - nearY) * easeFocus
+              : nearY + (farY - nearY) * farFactor;
+
+          const opacity =
+            dist <= 1
+              ? 0.56 + 0.44 * easeFocus
+              : Math.max(0.28, 0.56 - 0.28 * farFactor);
+
+          const imgGray = Math.min(1, Math.pow(t1, 0.82));
+          const cardGray = Math.min(0.92, Math.pow(t1, 0.9) * 0.92);
+          const imgOpacity =
+            dist <= 1
+              ? 0.2 + 0.34 * easeFocus
+              : Math.max(0.1, 0.2 - 0.1 * farFactor);
+          const imgScale = 1 + 0.08 * easeFocus;
+
+          card.style.setProperty('--focus', easeFocus.toFixed(3));
+          card.style.setProperty('--card-scale', scale.toFixed(4));
+          card.style.setProperty('--card-y', `${yOffset.toFixed(1)}px`);
+          card.style.setProperty('--card-opacity', opacity.toFixed(3));
+          card.style.setProperty('--card-gray', cardGray.toFixed(3));
+          card.style.setProperty('--img-gray', imgGray.toFixed(3));
+          card.style.setProperty('--img-opacity', imgOpacity.toFixed(3));
+          card.style.setProperty('--img-scale', imgScale.toFixed(4));
+          card.style.zIndex = String(Math.round(20 - Math.min(15, dist * 6)));
         });
-      } else {
-        gsap.set(cards, { opacity: 1, y: 0, clearProps: 'opacity,transform' });
+
+        cards.forEach((card, i) => {
+          card.dataset.active = i === closestIdx ? 'true' : 'false';
+        });
+
+        updateActiveIndex(Math.min(total - 1, Math.max(0, closestIdx)));
+      };
+
+      measure();
+      gsap.set(track, { x: bounds.startX });
+      applyFocus(bounds.startX);
+
+      const tween = gsap.fromTo(
+        track,
+        { x: () => measure().startX },
+        {
+          x: () => bounds.endX,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            pin: true,
+            scrub: 0.65,
+            start: 'top top',
+            end: () => `+=${Math.max(900, measure().travel * 1.15)}`,
+            invalidateOnRefresh: true,
+            onUpdate: () => {
+              const currentX = Number(gsap.getProperty(track, 'x')) || 0;
+              applyFocus(currentX);
+            },
+            onRefresh: () => {
+              const currentX = Number(gsap.getProperty(track, 'x')) || bounds.startX;
+              applyFocus(currentX);
+            }
+          }
+        }
+      );
+
+      // Gentle entrance on the stage wrapper so per-card focus transforms stay undisturbed
+      const stage = section.querySelector('.projects-stage');
+      if (stage) {
+        const sectionRect = section.getBoundingClientRect();
+        if (sectionRect.top > window.innerHeight * 0.9) {
+          gsap.set(stage, { opacity: 0, y: 24 });
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top 88%',
+            once: true,
+            onEnter: () => {
+              gsap.to(stage, {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                ease: 'power3.out',
+                clearProps: 'opacity,transform'
+              });
+            }
+          });
+        } else {
+          gsap.set(stage, { opacity: 1, y: 0, clearProps: 'opacity,transform' });
+        }
       }
 
-      updateActiveIndex(0);
+      // Ensure initial state is applied cleanly
+      applyFocus(Number(gsap.getProperty(track, 'x')) || bounds.startX);
+
+      return () => {
+        tween.kill();
+      };
     }, sectionRef);
 
     const handleRefresh = () => ScrollTrigger.refresh();
@@ -128,37 +233,39 @@ export default function ProjectsSection() {
         </div>
       </div>
 
-      <div ref={trackRef} className="projects-track">
-        {PROJECTS.map((project, idx) => {
-          const visibleStack = project.stack.slice(0, 3);
-          const overflowCount = Math.max(0, project.stack.length - visibleStack.length);
+      <div className="projects-stage">
+        <div ref={trackRef} className="projects-track">
+          {PROJECTS.map((project, idx) => {
+            const visibleStack = project.stack.slice(0, 3);
+            const overflowCount = Math.max(0, project.stack.length - visibleStack.length);
 
-          return (
-            <article
-              key={project.id}
-              className={`proj-card${project.image ? ' has-bg-image' : ''}`}
-              onClick={() => setActive(project)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setActive(project);
-                }
-              }}
-            >
-              <div className="proj-card-bg" aria-hidden="true">
-                {project.image && (
-                  <img
-                    src={project.image}
-                    alt=""
-                    className="proj-card-bg-img"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                <div className="proj-card-bg-scrim" />
-              </div>
+            return (
+              <article
+                key={project.id}
+                className={`proj-card${project.image ? ' has-bg-image' : ''}`}
+                data-active={idx === 0 ? 'true' : 'false'}
+                onClick={() => setActive(project)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActive(project);
+                  }
+                }}
+              >
+                <div className="proj-card-bg" aria-hidden="true">
+                  {project.image && (
+                    <img
+                      src={project.image}
+                      alt=""
+                      className="proj-card-bg-img"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  <div className="proj-card-bg-scrim" />
+                </div>
 
               <div className="proj-card-body">
                 <div className="proj-top">
@@ -203,6 +310,7 @@ export default function ProjectsSection() {
             </article>
           );
         })}
+        </div>
       </div>
 
       {active && (

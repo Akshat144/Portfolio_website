@@ -1065,38 +1065,70 @@ button {
   color: rgba(255, 255, 255, 0.25);
 }
 
+.projects-stage {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+}
+
 .projects-track {
   display: flex;
   align-items: stretch;
-  gap: 22px;
-  padding: 10px clamp(20px, 5vw, 72px) 18px;
+  gap: 28px;
+  padding: 36px 0 48px;
   width: max-content;
   will-change: transform;
 }
 
 .proj-card {
+  --focus: 0;
+  --card-scale: 1;
+  --card-y: 0px;
+  --card-opacity: 1;
+  --card-gray: 0.92;
+  --img-gray: 1;
+  --img-opacity: 0.2;
+  --img-scale: 1;
   width: clamp(320px, 31vw, 404px);
   min-height: 0;
   height: auto;
   flex-shrink: 0;
   background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 24px 24px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transform: translate3d(0, var(--card-y), 0) scale(var(--card-scale));
+  transform-origin: center center;
+  opacity: var(--card-opacity);
+  filter: grayscale(var(--card-gray));
+  will-change: transform, opacity, filter;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
   cursor: pointer;
+}
+
+.proj-card[data-active='true'] {
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(220, 38, 38, 0.18);
 }
 
 .proj-card:hover,
 .proj-card:focus-visible {
   outline: none;
-  border-color: rgba(239, 68, 68, 0.78);
-  box-shadow: 0 0 22px rgba(220, 38, 38, 0.2);
+  border-color: rgba(239, 68, 68, 0.85);
+  filter: grayscale(max(0, calc(var(--card-gray) - 0.55)));
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.75),
+    0 0 34px rgba(220, 38, 38, 0.28);
 }
 
 .proj-card-bg {
@@ -1104,7 +1136,7 @@ button {
   top: 0;
   left: 0;
   right: 0;
-  height: 58%;
+  height: 70%;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -1116,15 +1148,18 @@ button {
   object-fit: cover;
   object-position: center top;
   display: block;
-  filter: grayscale(1) contrast(1.04);
-  opacity: 0.18;
-  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: grayscale(var(--img-gray)) contrast(1.06) brightness(0.9);
+  opacity: var(--img-opacity);
+  transform: scale(var(--img-scale));
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+  transition: opacity 0.25s ease, filter 0.3s ease;
 }
 
 .proj-card:hover .proj-card-bg-img,
 .proj-card:focus-visible .proj-card-bg-img {
-  opacity: 0.35;
-  transform: scale(1.03);
+  opacity: min(0.68, calc(var(--img-opacity) + 0.14));
+  filter: grayscale(max(0, calc(var(--img-gray) - 0.35))) contrast(1.08) brightness(0.94);
 }
 
 .proj-card-bg-scrim {
@@ -1132,9 +1167,9 @@ button {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 10, 0.42) 0%,
-    rgba(10, 10, 10, 0.82) 64%,
-    #0a0a0a 100%
+    rgba(10, 10, 10, 0.34) 0%,
+    rgba(10, 10, 10, 0.78) 54%,
+    #0a0a0a 96%
   );
 }
 
@@ -2961,6 +2996,10 @@ button {
   .projects-controls {
     padding-bottom: 0;
   }
+  .projects-stage {
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
   .projects-track {
     display: flex;
     flex-direction: row;
@@ -2968,7 +3007,7 @@ button {
     align-items: stretch;
     width: max-content;
     gap: 16px;
-    padding: 24px 18px 22px;
+    padding: 24px 0 36px;
   }
   .proj-card {
     width: min(84vw, 336px);
