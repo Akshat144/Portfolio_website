@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -159,8 +160,15 @@ export default function Hero({ ready }) {
 
           <div className="hero-right-panel hero-fade-in">
             <div className="hero-proof-line">
-              CodeChef #253 <span className="sep">·</span> Nexus AI #182{' '}
-              <span className="sep">·</span> Indore, IN
+              <a href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn <ArrowUpRight size={12} />
+              </a>
+              <a href={PROFILE.github} target="_blank" rel="noreferrer">
+                GitHub <ArrowUpRight size={12} />
+              </a>
+              <a href={PROFILE.linktree} target="_blank" rel="noreferrer">
+                Linktree <ArrowUpRight size={12} />
+              </a>
             </div>
             <a href="#projects" className="hero-scroll-hint">
               <span>Scroll to explore</span>

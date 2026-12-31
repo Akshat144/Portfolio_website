@@ -616,6 +616,9 @@ button {
 }
 
 .hero-proof-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.09em;
@@ -623,6 +626,18 @@ button {
   color: rgba(245, 245, 247, 0.66);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.hero-proof-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-soft);
+  transition: color 0.2s ease;
+}
+
+.hero-proof-line a:hover {
+  color: var(--accent-bright);
 }
 
 .hero-proof-line .sep {
