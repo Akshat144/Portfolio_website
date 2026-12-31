@@ -1,11 +1,11 @@
-// TEMPORARY: Replace these preview imports (or set image to '/assets/your-shot.webp')
-// with your real project screenshots when ready.
-import previewTelecomRag from '../assets/images/proj_telecom_rag_1798364122247.jpg';
-import previewEduAgent from '../assets/images/proj_eduagent_1798364122756.jpg';
-import previewBolKirana from '../assets/images/proj_bolkirana_1798364122478.jpg';
-import previewInAmigos from '../assets/images/proj_inamigos_1798364123427.jpg';
-import previewBinanceBot from '../assets/images/proj_binance_bot_1798364123237.jpg';
-import previewJobApplyer from '../assets/images/proj_job_applyer_1798364123721.jpg';
+// Project screenshots
+import previewTelecomRag from '../assets/images/proj_telecom_rag.jpg';
+import previewEduAgent from '../assets/images/proj_eduagent.jpg';
+import previewBolKirana from '../assets/images/proj_bolkirana_1798364122478.jpg'; // TEMPORARY: awaiting BolKirana screenshot
+import previewInAmigos from '../assets/images/proj_inamigos.jpg';
+import previewBinanceBot from '../assets/images/proj_binance_bot_1798364123237.jpg'; // TEMPORARY: awaiting Binance Bot screenshot
+import previewJobApplyer from '../assets/images/proj_job_applyer.jpg';
+import winMunImage from '../assets/images/win_mun_honourable_mention.jpg';
 
 export const PROFILE = {
   name: 'Akshat Agrawal',
@@ -64,7 +64,7 @@ export const PROJECTS = [
     stack: ['Python', 'LangChain', 'Qwen3-32B', 'Groq', 'Vector DB', 'Streamlit'],
     liveUrl: 'https://telecom-support-rag-assistant-jshmssimurx7uv77s3ct3p.streamlit.app/',
     repoUrl: 'https://github.com/Akshat144/Telecom-Support-RAG-Assistant',
-    image: previewTelecomRag, // TEMPORARY dark-mode UI preview
+    image: previewTelecomRag,
     tone: 'dark'
   },
   {
@@ -81,7 +81,7 @@ export const PROJECTS = [
     stack: ['Python', 'Gemini API', 'Multi-Agent', 'Streamlit'],
     liveUrl: 'https://ai-projects-c6nshazm99p5xquumf8mks.streamlit.app/',
     repoUrl: 'https://github.com/Akshat144/Edu-Agent',
-    image: previewEduAgent, // TEMPORARY dark-mode UI preview
+    image: previewEduAgent,
     tone: 'red'
   },
   {
@@ -115,7 +115,7 @@ export const PROJECTS = [
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     liveUrl: 'https://in-amigos-website-sigma.vercel.app/',
     repoUrl: 'https://github.com/Akshat144/InAmigos-Website',
-    image: previewInAmigos, // TEMPORARY dark-mode UI preview
+    image: previewInAmigos,
     tone: 'green'
   },
   {
@@ -149,7 +149,7 @@ export const PROJECTS = [
     stack: ['TypeScript', 'Vite', 'Express', 'Firebase', 'Python'],
     liveUrl: null,
     repoUrl: 'https://github.com/Akshat144/job_applyer',
-    image: previewJobApplyer, // TEMPORARY dark-mode UI preview
+    image: previewJobApplyer,
     tone: 'dark'
   }
 ];
@@ -238,7 +238,7 @@ export const HACKATHONS = [
     detail: 'Honourable Mention · CDGI / MUN Factory (France)',
     description:
       'Awarded Honourable Mention representing France at CDGI / MUN Factory, recognized for structured policy research, diplomacy, and persuasive debate.',
-    image: null
+    image: winMunImage
   }
 ];
 
